@@ -82,6 +82,7 @@
     const result=ready.call(this);
     if(this.options.mazeId!==course.id)return result;
     const g=this.game, mp=!!this.options.gameId;
+    g.craft.angle=0;
     g.craft.fire=()=>{};g.craft.placeWall=()=>{};
     for(const bot of g.world.drones)driver(bot,this.options.aiDifficulty||'normal');
     const geometry=new THREE.CubeGeometry(1,1,1);
@@ -93,6 +94,7 @@
         mesh.position.set(gate.x+side*gate.dz,y,gate.z-side*gate.dx);g.scene.add(mesh);
       };
       add(-course.halfWidth,320,72,640);add(course.halfWidth,320,72,640);add(0,630,course.halfWidth*2,64);
+      add(0,3,course.halfWidth*2,6);
       return mat;
     });
     const run=active={count:0,finish:null};const key='hover-switchback-v1:'+g.craftProfile.modelName+':'+Number(Hover.retro);
