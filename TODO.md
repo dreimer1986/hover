@@ -1,6 +1,6 @@
 # Geplante Erweiterungen / Planned improvements
 
-**Stand / Updated: 27.11.2026 · v0.6.0.** Punkte 1–7 sind implementiert. Die offenen Abnahmepunkte zum veröffentlichten Stand wurden auf Wunsch des Nutzers geschlossen; damit werden keine zusätzlichen, hier nicht dokumentierten Testläufe behauptet. Karteneditor, Rennen, Standalone-Version und weitere offene Funktionen bleiben spätere Vorhaben. / Items 1–7 are implemented. Outstanding acceptance items for the published release were closed at the user's request; this does not claim additional undocumented test runs. The map editor, racing, standalone edition and other unchecked features remain future work.
+**Stand / Updated: 02.12.2026 · v0.7.0.** Punkte 1–7 sind implementiert. Die offenen Abnahmepunkte zum veröffentlichten Stand wurden auf Wunsch des Nutzers geschlossen; damit werden keine zusätzlichen, hier nicht dokumentierten Testläufe behauptet. Karteneditor, Rennen, Standalone-Version und weitere offene Funktionen bleiben spätere Vorhaben. / Items 1–7 are implemented. Outstanding acceptance items for the published release were closed at the user's request; this does not claim additional undocumented test runs. The map editor, racing, standalone edition and other unchecked features remain future work.
 
 Vorgeschlagene Reihenfolge / Suggested order: Einstellungen und Pause → vollständige Controller-Bedienung → Werkstatt-Testfahrt → Multiplayer-Komfort → Bestzeiten → Karteneditor. Rennstrecken zunächst technisch erproben, dann Zeitfahren, danach Multiplayer-Rennen; Renn-KI zuletzt und separat. / Settings and pause → full controller navigation → workshop test drive → multiplayer usability → personal records → map editor. Validate track feasibility first, then time trials, multiplayer races, and finally racing AI as a separate project.
 
@@ -80,6 +80,8 @@ Umsetzung und Bedienung / Implementation and controls: [Deutsch](FEATURES.md) ·
 
 ## 9. Rennmodus und größere Strecken / Racing and larger tracks
 
+**Spielbare Basis 0.7.0 / Playable foundation:** Switchback Circuit, Einzelspieler und Multiplayer, drei fliegende Runden, zwölf gerichtete Tore, Rundenanzeige, persönliche Solo-Bestzeit und eigene Renn-KI in Modern/Retro. Waffenvarianten, zusätzliche Strecken und Rücksetzen zum Checkpoint bleiben offen. / Single and multiplayer, three flying laps, twelve directional gates, lap HUD, personal solo best and racing AI in Modern/Retro. Armed variants, additional tracks and checkpoint recovery remain open.
+
 ### Technische Prüfung vor Umsetzung / Technical validation before implementation
 
 Die folgende Tabelle beschreibt den ursprünglichen technischen Ausgangspunkt. Die Prüfungen in diesem Abschnitt gehören zur künftigen Entwicklung des Rennmodus und sind keine offenen Abnahmepunkte für v0.5.2. Diese Befunde stammen aus einer Quellcodeprüfung, nicht aus einem Großkarten-Belastungstest. / The table below records the original technical baseline. Checks in this section belong to future racing development, not outstanding v0.5.2 acceptance. These findings come from source inspection, not large-map stress testing.
@@ -98,7 +100,7 @@ Quellen im Repository / Repository references: [Spielcode / Game code](web/2019-
 - [x] Kollisionssuche über die gesamte Kartenausdehnung in der erweiterten Fassung; Archivfassungen unverändert / Collision lookup across the full map extent in the extended edition; archived editions unchanged.
 - [x] Kollisionen an alten und neuen Bereichsgrenzen prüfen; außerhalb der alten Fläche dürfen keine Wände aus der Suche verschwinden / Verify old and new boundaries; walls outside the old region must remain collidable.
 - [ ] Multiplayer-Positionsgrenzen passend erweitern beziehungsweise kartenbezogen prüfen; Validierung beibehalten / Extend or map-scope multiplayer position limits while retaining validation.
-- [ ] Einfache Teststrecke mit langen Geraden und weiten Kurven erstellen; zunächst auch innerhalb der bisherigen Fläche erproben / Build a simple course with long straights and sweeping turns; first also test within the existing area.
+- [x] Einfache Teststrecke mit langen Geraden und weiten Kurven erstellen; zunächst auch innerhalb der bisherigen Fläche erproben / Build a simple course with long straights and sweeping turns; first also test within the existing area.
 - [ ] Ladezeit, Speicher, Bildrate und Kollisionen auf PC und Mobilgeräten messen / Measure load time, memory, frame rate and collision behaviour on PC and mobile devices.
 - [ ] Größere Fläche und höhere Detaildichte getrennt testen; daraus belastbare Grenzen ableiten / Test physical extent and detail density separately to establish practical limits.
 - [ ] Bei Bedarf abschnittsweise Darstellung beziehungsweise Ausblenden entfernter Streckenbereiche ergänzen / Add section-based rendering or distant-section culling if needed.
@@ -106,18 +108,18 @@ Quellen im Repository / Repository references: [Spielcode / Game code](web/2019-
 
 ### Spielregeln und Ausbau / Rules and rollout
 
-- [ ] Zuerst Zeitfahren auf einer einfachen Teststrecke / Start with time trials on a simple test course.
+- [x] Zuerst Zeitfahren auf einer einfachen Teststrecke / Start with time trials on a simple test course.
 - [ ] Startaufstellung und Countdown / Starting grid and countdown.
-- [ ] Checkpoints in vorgeschriebener Reihenfolge und mit Überfahrtrichtung; Abkürzungen dürfen keine gültige Runde ergeben / Ordered directional checkpoints; shortcuts must not count as valid laps.
+- [x] Checkpoints in vorgeschriebener Reihenfolge und mit Überfahrtrichtung; Abkürzungen dürfen keine gültige Runde ergeben / Ordered directional checkpoints; shortcuts must not count as valid laps.
 - [ ] Rundenanzahl, Rundenzähler, Rundenzeiten, Gesamtzeit und Platzierung / Lap count, lap counter, lap times, total time and race position.
 - [ ] Zurücksetzen zum letzten gültigen Streckenpunkt / Reset to the last valid track point.
 - [ ] Eigenes Renn-HUD statt Flaggenanzeigen / Race HUD replacing flag indicators.
 - [ ] Regeln für Waffen, platzierbare Hindernisse und Extras festlegen / Define rules for weapons, deployable obstacles and pickups.
-- [ ] Modern und Retro berücksichtigen / Support both Modern and Retro.
-- [ ] Danach Multiplayer-Rennen mit den vorhandenen bis zu acht Spielern / Then add multiplayer races for the existing maximum of eight players.
+- [x] Modern und Retro berücksichtigen / Support both Modern and Retro.
+- [x] Danach Multiplayer-Rennen mit den vorhandenen bis zu acht Spielern / Then add multiplayer races for the existing maximum of eight players.
 - [ ] Rennfortschritt, Checkpointfolge und Ergebnisse serverseitig prüfen / Validate progress, checkpoint order and results on the server.
 - [ ] Rennrunden in die bestehende dauerhafte Lobby und Kartenrotation integrieren / Integrate races with persistent lobbies and map rotation.
-- [ ] Renn-KI separat und zuletzt prüfen; die vorhandene Flaggen-/Verfolger-KI kann nicht unverändert mitfahren / Evaluate racing AI separately and last; existing flag/pursuit AI cannot race unchanged.
+- [x] Renn-KI separat und zuletzt prüfen; die vorhandene Flaggen-/Verfolger-KI kann nicht unverändert mitfahren / Evaluate racing AI separately and last; existing flag/pursuit AI cannot race unchanged.
 
 ## 10. Standalone Windows / ReactOS
 

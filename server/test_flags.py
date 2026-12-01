@@ -5,7 +5,7 @@ from server.app import MAPS, select_flags
 
 class FlagPlacementTests(unittest.TestCase):
     def test_elevated_positions_are_available_to_both_teams(self):
-        for maze in MAPS.values():
+        for maze in (m for m in MAPS.values() if m['Flags']):
             for count in range(3, 7):
                 for first_team in ('RED', 'BLUE'):
                     with self.subTest(count=count, first_team=first_team), patch('server.app.secrets.SystemRandom') as random:

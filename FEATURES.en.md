@@ -63,3 +63,5 @@ In a multiplayer lobby, the host selects red/blue bot counts and difficulty, the
 Bots collect flags and pickups, use stairs and perform required jumps. Their flag points and round wins appear in the shared score table. The host browser runs their normal craft physics and must remain open and active. The server checks bot-control permissions, pickup distances, flags and scores. As with human movement, this is not fully server-authoritative anti-cheat. When the host leaves, the current round aborts, a remaining human becomes host and can start another round with bots. No bot-only lobby is left behind.
 
 Guests see dimmed, disabled host settings with an explanatory note. Map voting remains available.
+
+**Time trial:** Start Switchback Circuit under ☰ → Time trial, alone or with AI. Three flying laps, twelve directional gates including start/finish; the next gate glows turquoise. Personal best totals are stored per craft and graphics mode. In multiplayer the host selects Switchback Circuit as the arena. Each racer is timed from crossing the line. When everyone finishes the lobby displays standings by elapsed time. Requires server 0.7.0 or later.
