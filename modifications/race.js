@@ -34,11 +34,21 @@
     return height>=0&&height<=640&&Math.abs((a.x+k*(b.x-a.x)-g.x)*g.dz-(a.z+k*(b.z-a.z)-g.z)*g.dx)<=course.halfWidth;
   }
   // Tune live race instances only. Network prediction and the host use the same profile.
-  const tuned=new WeakSet();
+  const pacing=HoverRacePacing(course.corners);
+  const tuned=new WeakMap();
   function tune(craft){
     if(!craft||tuned.has(craft))return;
-    tuned.add(craft);
-    Object.assign(craft,HoverRaceProfile(craft));
+    const base=HoverRaceProfile(craft);
+    tuned.set(craft,{base,factor:1});
+    Object.assign(craft,base);
+  }
+  function adjust(craft,target,dt){
+    if(!craft)return;
+    tune(craft);
+    const state=tuned.get(craft);
+    state.factor+=(target-state.factor)*(-Math.expm1(-dt/1.5));
+    craft.maxSpeed=Math.max(1832/20,Math.min(2015/20,state.base.maxSpeed*state.factor));
+    craft.acceleration=state.base.acceleration*state.factor;
   }
   function driver(controller,difficulty) {
     const c=controller.craft||controller.craftObj;
@@ -93,7 +103,7 @@
   document.body.append(hud);hud.querySelector('button').onclick=()=>api.showHome();
   let active=null;
   function advance(count,time){if(active){active.count=count;active.finish=time;}}
-  window.HoverRace={advance,driver,tune};
+  window.HoverRace={advance,driver,tune,field(rows){if(active)active.factors=pacing.factors(rows);}};
   const proto=Hover.views.GameView.prototype,init=proto.initialize,ready=proto.onSoundAndGameReady,remove=proto.remove;
   proto.initialize=function(){
     if(this.options.mazeId===course.id)this.mazeIds=[course.id];
@@ -131,13 +141,33 @@
       const marker=new THREE.MeshBasicMaterial({color:0xffe682});
       return {mat,marker:add(0,690,360,55,marker)};
     });
-    const run=active={count:0,finish:null};const key='hover-switchback-v2:'+g.craftProfile.modelName+':'+Number(Hover.retro);
+    const run=active={count:0,finish:null,factors:new Map()};
+    const bots=g.world.drones.map(d=>({craft:d.craft,count:0,previous:d.craft.position.clone()}));
+    const key=(bots.length?'hover-switchback-pack-v1:':'hover-switchback-solo-v3:')+g.craftProfile.modelName+':'+Number(Hover.retro);
     let elapsed=0,lapStart=0,lastLap=0,completedLaps=0,highlight=-1,best=Number(localStorage.getItem(key))||0;
     hud.hidden=false;hud.querySelector('button').hidden=true;
     const update=g.updatePhysics;
     g.updatePhysics=function(dt){
       const previous=g.craft.position.clone();
+      const network=window.HoverMultiplayer;
+      if(mp){
+        adjust(g.craft,run.factors.get(network.playerId)??1,dt);
+        for(const p of Object.values(g.players.players)){
+          const target=run.factors.get(p.ConnectionId)??1;
+          adjust(p.craftObj,target,dt);
+          adjust(p.controller?.actualCraft,target,dt);
+        }
+      } else if(bots.length){
+        const row=(id,craft,count)=>({id,count,x:craft.position.x,z:craft.position.z,finished:count>size*course.laps});
+        const rows=[row(g.craft,g.craft,run.count),...bots.map(b=>row(b.craft,b.craft,b.count))];
+        run.factors=pacing.factors(rows);
+        for(const r of rows)adjust(r.id,run.factors.get(r.id)??1,dt);
+      }
       const ret=update.call(this,dt);
+      for(const b of bots){
+        if(b.count<=size*course.laps&&crosses(b.previous,b.craft.position,gates[b.count%size]))b.count++;
+        b.previous.copy(b.craft.position);
+      }
       if(run.count>0&&run.finish===null)elapsed+=dt;
       if(!mp&&run.finish===null&&crosses(previous,g.craft.position,gates[run.count%size])){
         run.count++;

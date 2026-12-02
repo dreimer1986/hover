@@ -41,7 +41,7 @@ def crosses_gate(previous, current, index):
     return abs(lateral) <= COURSE['halfWidth'] and 0 <= previous['Y'] + t*(current['Y']-previous['Y']) <= 640
 
 
-VERSION = '0.7.1'
+VERSION = '0.7.2'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:
@@ -461,6 +461,18 @@ class Service:
                         for player in room['players']:
                             player.lobby_ready = player.bot
                         await self.broadcast(room, 'roundEnded', self.info(room), standings)
+                now = time.monotonic()
+                if room['phase'] == 'playing' and now >= room.get('nextRaceField', 0):
+                    room['nextRaceField'] = now + .25
+                    field = []
+                    for racer in room['players']:
+                        if not racer.state:
+                            continue
+                        entry = room['raceProgress'][racer.id]
+                        pos = racer.state['Position']
+                        field.append(dict(id=racer.id, count=entry['gate'], finished=entry['time'] is not None,
+                                          x=pos['X'], z=pos['Z']))
+                    await self.broadcast(room, 'raceField', field)
             return [p.state | {'ConnectionId': p.id, 'Name': p.name, 'Team': p.team, 'Profile': p.profile} for p in room['players'] if p is not c and p.state]
         if method in ('capturedFlag', 'uncapturedFlag'):
             pos = vector(args[0]); capture = method == 'capturedFlag'

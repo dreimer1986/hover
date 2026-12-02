@@ -236,6 +236,7 @@
       Hover.router.setCurrentView(new Hover.views.GameView({gameId:room.code,mazeId:room.maze,retro:room.retro,aiDifficulty:room.aiDifficulty,playerName:$('mp-name').value.trim(),craftProfile:Hover.Profiles.fromId(room.players.find(p=>p.id===playerId).profile)}));
       setTimeout(()=>{if(game&&generation===launchGeneration)game.useMazeId(room.maze);},0);return;
     }
+    if(event==='raceField'){window.HoverRace?.field(args[0]);return;}
     if(event==='raceGate'){if(args[0]===playerId)window.HoverRace?.advance(args[1],args[2]);return;}
     if(event==='roundEnded'&&args[1]){room=args[0];showLobby(args[1].map(([name,time],i)=>`${i+1}. ${name} · ${time.toFixed(2)} s`).join('   '));return;}
     if(event==='roundEnded'){

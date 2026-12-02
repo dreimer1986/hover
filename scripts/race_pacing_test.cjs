@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const course=require('../modifications/race-course.json');
+const {factors,progress}=require('../modifications/race-pacing.js')(course.corners);
+const car=(id,count,x,z)=>({id,count,x,z,finished:false});
+const front=car('first',13,3072,9800),back=car('last',1,3072,9800);
+assert(progress(front)>progress(back));
+assert.deepEqual([...factors([front,back]).values()],[1.08,.96]);
+assert.equal(factors([back]).size,0);
+assert.equal(factors([back,{...front,finished:true}]).size,0);
+assert.equal(factors([back,{...front,count:0}]).size,0);
+assert.deepEqual([...factors([back,{...back,id:'close',z:9700}]).values()],[1,1]);
