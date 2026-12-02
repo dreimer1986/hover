@@ -64,4 +64,6 @@ Bots sammeln Flaggen und Extras, nutzen Treppen und erforderliche Sprünge. Sie 
 
 Gäste sehen die Vorgaben des Gastgebers mit abgedunkelten, gesperrten Steuerelementen und einem erklärenden Hinweis. Die Kartenabstimmung bleibt verfügbar.
 
-**Zeitfahren:** Unter ☰ → Zeitfahren kann man Switchback Circuit solo oder mit KI starten. Drei Runden ab Überfahrt der Startlinie, zwölf gerichtete Tore einschließlich Start/Ziel, nächstes Tor türkis. Persönliche Gesamtbestzeit nach Schiff und Grafikmodus. Im Multiplayer wählt der Gastgeber Switchback Circuit als Arena. Zeiten zählen individuell ab Startlinie; wenn alle im Ziel sind, erscheint die nach Zeit sortierte Liste in der Lobby. Server ab 0.7.0 erforderlich.
+**Zeitfahren:** Unter ☰ → Zeitfahren kann man Switchback Circuit solo oder mit KI starten. Drei Runden ab Überfahrt der Startlinie, zwölf gerichtete Tore einschließlich Start/Ziel, nächstes Tor mit gelber Markierung. Persönliche Gesamtbestzeit nach Schiff und Grafikmodus. Im Multiplayer wählt der Gastgeber Switchback Circuit als Arena. Zeiten zählen individuell ab Startlinie; wenn alle im Ziel sind, erscheint die nach Zeit sortierte Liste in der Lobby. Server ab 0.7.0 erforderlich.
+
+Rennprofil: Auch eigene Schiffe erhalten automatisch 50 % mehr Höchstgeschwindigkeit und 65 % mehr Beschleunigung. Die Werkstatt zeigt die berechneten Rennwerte. Lenkung und Gleitverhalten folgen dem Grundprofil. Rote Tore werden beim Passieren grün und zu Rundenbeginn zurückgesetzt. Start/Ziel ist kariert. Schnellere Rennzeiten haben eine eigene Bestzeitenkategorie.

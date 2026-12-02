@@ -22,7 +22,11 @@
  HoverEnhanced.controls.get('modern-launcher').querySelector('.modern-card').appendChild(panel);
  const $=id=>panel.querySelector('#'+id),message=text=>$('craft-status').textContent=text;
  let db=null,policy=null,draft=null,draftEntry=null,sourceDraft=null,pendingTransform=false,pendingImport=false,working=false,importRenderer=null,importScene,importCamera,importGroup=null;
- function profile(entry){const result={id:entry.id,modelName:'Custom_'+entry.hash};for(const [k,[a,b]]of Object.entries(policy.parameters))result[k]=a+(b-a)*entry.points[k]/10;return result;}
+ function handling(allocation){
+  return Object.fromEntries(Object.entries(policy.parameters).map(([k,[lo,hi]])=>
+   [k,lo+(hi-lo)*allocation[k]/policy.steps]));
+ }
+ function profile(entry){return {id:entry.id,modelName:'Custom_'+entry.hash,...handling(entry.points)};}
  const key=e=>'custom_'+e.hash;
  async function prepare(entry){
   if(native.has(entry.hash))return native.get(entry.hash);
@@ -42,7 +46,12 @@
  function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  async function action(fn){if(working)return;working=true;panel.setAttribute('aria-busy','true');try{message(t('Bitte warten …','Please wait …'));await fn();}catch(e){message(e.message);}finally{working=false;panel.setAttribute('aria-busy','false');if(pendingImport){pendingImport=pendingTransform=false;action(importModel);}else if(pendingTransform){pendingTransform=false;action(refreshTransform);}}}
  function points(){return Object.fromEntries(Object.keys(policy.parameters).map(k=>[k,Number($('point-'+k).value)]));}
- function budget(){const used=Object.values(points()).reduce((a,b)=>a+b,0);$('craft-budget').textContent=t('Punkte: ','Points: ')+used+' / '+policy.budget;$('craft-budget').classList.toggle('over-budget',used>policy.budget);for(const k of Object.keys(policy.parameters))$('point-value-'+k).textContent=$('point-'+k).value;}
+ const raceStats=document.createElement('p');
+ $('craft-budget').after(raceStats);
+ function budget(){
+  const race=HoverRaceProfile(handling(points()));
+  raceStats.textContent=t('Rennprofil · Tempo ','Race profile · Speed ')+Math.round(race.maxSpeed*20)+t(' Einh./s · Beschleunigung ',' units/s · Acceleration ')+Math.round(race.acceleration*400)+t(' Einh./s²',' units/s²');
+const used=Object.values(points()).reduce((a,b)=>a+b,0);$('craft-budget').textContent=t('Punkte: ','Points: ')+used+' / '+policy.budget;$('craft-budget').classList.toggle('over-budget',used>policy.budget);for(const k of Object.keys(policy.parameters))$('point-value-'+k).textContent=$('point-'+k).value;}
  function fill(d){$('craft-name').value=d.name;for(const [k,v]of Object.entries(d.points))$('point-'+k).value=v;budget();}
  function disposePreview(group){group.traverse(o=>{o.geometry?.dispose();o.material?.map?.dispose();o.material?.dispose();});}
  async function previewImported(e){

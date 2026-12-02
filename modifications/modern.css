@@ -288,3 +288,7 @@ html:not(.modern-wide) .modern #dash-top { transform:scale(var(--preference-hud,
 
 #race-hud { position:fixed; z-index:90; left:50%; top:1rem; transform:translateX(-50%); text-align:center; background:#0b1528e8; color:white; border-bottom:3px solid #00e9ad; padding:.45rem 1rem; font:600 1rem/1.35 sans-serif; font-variant-numeric:tabular-nums; pointer-events:none; }
 #race-hud button { pointer-events:auto; }
+
+.race-view #flag_counts,.race-view #dash-top { display:none !important; }
+
+.race-view #dash_top { background-image:none !important; }

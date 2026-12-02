@@ -92,3 +92,5 @@ Choose a lobby name and optionally enable **Show publicly in the lobby list** wh
 An editor is feasible, best based on existing Maze data rather than an arbitrary OBJ model. The engine needs explicit walls/floors, texture assignments, heights, spawn points, flags, items and other gameplay objects in addition to geometry.
 
 A useful first editor would offer a grid/top-down view with wall and floor heights, exporting the same structured map definition. The existing Hover engine could provide a 3D preview. Validation should check accessible spawn/flag positions, enough flag locations per team and sensible collision boundaries. OBJ/GLTF could later supply decorative models; automatically producing fair, playable arenas from them would be a separate, substantially larger project. A map editor is not included in this release.
+
+Race profile: All crafts, including imports, gain 50% top speed and 65% acceleration. The workshop previews the derived values. Steering and coasting follow the base profile. Red gates turn green when passed and reset each lap. A chequered banner marks the finish. The faster ruleset has separate personal records.

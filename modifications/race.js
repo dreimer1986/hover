@@ -33,18 +33,48 @@
     const k=-before/(after-before),height=a.y+k*(b.y-a.y);
     return height>=0&&height<=640&&Math.abs((a.x+k*(b.x-a.x)-g.x)*g.dz-(a.z+k*(b.z-a.z)-g.z)*g.dx)<=course.halfWidth;
   }
+  // Tune live race instances only. Network prediction and the host use the same profile.
+  const tuned=new WeakSet();
+  function tune(craft){
+    if(!craft||tuned.has(craft))return;
+    tuned.add(craft);
+    Object.assign(craft,HoverRaceProfile(craft));
+  }
   function driver(controller,difficulty) {
     const c=controller.craft||controller.craftObj;
+    tune(c);
     let target=1;
+    const pace={easy:.70,normal:.87,hard:1}[difficulty]||.87;
     controller.update=function(dt){
       const p=c.position,b=corners[target],dx=b.X-p.x,dz=b.Z-p.z;
-      if(Math.hypot(dx,dz)<520)target=(target+1)%size;
-      const desired=Math.atan2(-(dx-c.velocity.x*.4),-(dz-c.velocity.z*.4));
+      const distance=Math.max(1,Math.hypot(dx,dz));
+      const speed=Math.hypot(c.velocity.x,c.velocity.z);
+      if(distance<Math.min(840,450+speed*.23))target=(target+1)%size;
+      // Brake before the bend; use the ship's thrust to redirect existing momentum.
+      const limit=Math.min(c.maxSpeed*20*pace,Math.sqrt(600**2+2*c.acceleration*230*distance));
+      const desired=Math.atan2(-(dx/distance*limit-c.velocity.x*.78),-(dz/distance*limit-c.velocity.z*.78));
       const delta=Math.atan2(Math.sin(desired-c.angle),Math.cos(desired-c.angle));
-      const steer=Math.max(-1,Math.min(1,-2*(delta-c.turnRate*5)));
-      const limit=Math.abs(delta)>.65?100:({easy:450,normal:620,hard:800}[difficulty]||620);
-      c.update(dt,steer,Math.abs(delta)<1.1&&Math.hypot(c.velocity.x,c.velocity.z)<limit?.65:0);
+      const steer=Math.max(-1,Math.min(1,-2.8*(delta-c.turnRate*2.6)));
+      c.update(dt,steer,Math.abs(delta)<.95&&speed<limit?1:0);
     };
+  }
+  function finishBanner(retro){
+    const canvas=document.createElement('canvas');
+    canvas.width=128;canvas.height=32;
+    const ctx=canvas.getContext('2d');
+    for(let y=0;y<4;y++)for(let x=0;x<16;x++){
+      ctx.fillStyle=(x+y)%2?'#141421':'#ffffff';
+      ctx.fillRect(x*8,y*8,8,8);
+    }
+    const texture=new THREE.Texture(canvas);
+    texture.magFilter=THREE.NearestFilter;texture.needsUpdate=true;
+    const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,
+      transparent:!retro,opacity:retro?1:.32,depthWrite:retro});
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(course.halfWidth*2,retro?180:490),material);
+    const gate=gates[0];
+    mesh.rotation.y=Math.atan2(gate.dx,gate.dz);
+    mesh.position.set(gate.x,retro?540:365,gate.z);
+    return mesh;
   }
   const panel=document.createElement('div');
   panel.innerHTML='<p>'+t('Drei fliegende Runden. Durchfahre jedes leuchtende Tor der Reihe nach.','Three flying laps. Cross each highlighted gate in order.')+'</p><label><input type="checkbox" class="race-retro"> Retro</label> <label><input type="checkbox" class="race-bot" checked> '+t('KI mitfahren lassen','Race with AI')+'</label> <button type="button">▶ Switchback Circuit</button>';
@@ -63,7 +93,7 @@
   document.body.append(hud);hud.querySelector('button').onclick=()=>api.showHome();
   let active=null;
   function advance(count,time){if(active){active.count=count;active.finish=time;}}
-  window.HoverRace={advance,driver};
+  window.HoverRace={advance,driver,tune};
   const proto=Hover.views.GameView.prototype,init=proto.initialize,ready=proto.onSoundAndGameReady,remove=proto.remove;
   proto.initialize=function(){
     if(this.options.mazeId===course.id)this.mazeIds=[course.id];
@@ -82,22 +112,26 @@
     const result=ready.call(this);
     if(this.options.mazeId!==course.id)return result;
     const g=this.game, mp=!!this.options.gameId;
+    this.el.classList.add('race-view');
+    tune(g.craft);
     g.craft.angle=0;
     g.craft.fire=()=>{};g.craft.placeWall=()=>{};
     for(const bot of g.world.drones)driver(bot,this.options.aiDifficulty||'normal');
     const geometry=new THREE.CubeGeometry(1,1,1);
+    g.scene.add(finishBanner(Hover.retro));
     const arches=gates.map(gate=>{
       const mat=new THREE.MeshBasicMaterial({color:0x42658a});
-      const add=(side,y,width,height)=>{
-        const mesh=new THREE.Mesh(geometry,mat);
+      const add=(side,y,width,height,material=mat)=>{
+        const mesh=new THREE.Mesh(geometry,material);
         mesh.scale.set(width,height,60);mesh.rotation.y=Math.atan2(gate.dx,gate.dz);
-        mesh.position.set(gate.x+side*gate.dz,y,gate.z-side*gate.dx);g.scene.add(mesh);
+        mesh.position.set(gate.x+side*gate.dz,y,gate.z-side*gate.dx);g.scene.add(mesh);return mesh;
       };
       add(-course.halfWidth,320,72,640);add(course.halfWidth,320,72,640);add(0,630,course.halfWidth*2,64);
       add(0,3,course.halfWidth*2,6);
-      return mat;
+      const marker=new THREE.MeshBasicMaterial({color:0xffe682});
+      return {mat,marker:add(0,690,360,55,marker)};
     });
-    const run=active={count:0,finish:null};const key='hover-switchback-v1:'+g.craftProfile.modelName+':'+Number(Hover.retro);
+    const run=active={count:0,finish:null};const key='hover-switchback-v2:'+g.craftProfile.modelName+':'+Number(Hover.retro);
     let elapsed=0,lapStart=0,lastLap=0,completedLaps=0,highlight=-1,best=Number(localStorage.getItem(key))||0;
     hud.hidden=false;hud.querySelector('button').hidden=true;
     const update=g.updatePhysics;
@@ -112,7 +146,15 @@
       const laps=Math.max(0,Math.floor((run.count-1)/size));
       if(laps>completedLaps){lastLap=(run.finish??elapsed)-lapStart;lapStart=run.finish??elapsed;completedLaps=laps;}
       const gate=run.count%size;
-      if(gate!==highlight){if(highlight>=0)arches[highlight].color.setHex(0x42658a);arches[gate].color.setHex(0x00ffbb);highlight=gate;}
+      if(run.count!==highlight){
+        const completed=run.count===0?0:(run.count-1)%size;
+        arches.forEach(({mat,marker},i)=>{
+          const passed=run.finish!==null||(i>0&&i<=completed);
+          mat.color.setHex(passed?0x21d776:0xed4756);
+          marker.visible=run.finish===null&&i===gate;
+        });
+        highlight=run.count;
+      }
       const done=run.finish!==null;
       hud.querySelector('strong').textContent=done?t('Ziel','Finish'):run.count===0?t('Startlinie durchfahren','Cross the start line'):
         t('Runde ','Lap ')+Math.min(course.laps,1+Math.floor((run.count-1)/size))+'/'+course.laps+' · '+(gate?t('Tor ','Gate ')+gate:'/ START');

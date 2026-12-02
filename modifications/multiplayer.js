@@ -122,6 +122,15 @@
     disconnect(){},stopGame(){},
     attachGameInstance(instance){
       game=instance;
+      if(room?.maze===49){
+        const update=instance.onPlayerUpdated;
+        instance.onPlayerUpdated=function(player){
+          const result=update.call(this,player);
+          HoverRace.tune(player.craftObj);
+          HoverRace.tune(player.controller?.actualCraft);
+          return result;
+        };
+      }
       const spawnPod=instance.spawnPod;
       instance.spawnPod=function(data){spawnPod.call(this,data);this.world.pods[this.world.pods.length-1].location.y=data.Y;};
       const placeFlag=instance.placeFlagAt;
