@@ -77,7 +77,7 @@
  'Lobby mit klar erkennbaren Gastgeberfeldern und ausgerichteten Aktionen; Bots je Team, unabhängige KI-Stärke und verwinkelte Neon-Causeway-Karte mit abgesenkten Höfen und eigenen Itemplätzen.',
  'Ausgewogenes viertes Schiff ReactOS Silver mit abgerundeter Geometrie und Flügellogos; Kartenimport/-export im Einzelspieler mit zweistöckiger Cyberpunk-Beispielkarte und neuer KI für alle erweiterten Arenen. Erhöhte Flaggenplätze stehen beiden Teams offen. Neon Causeway ist Karte 4 nach Karte 3 sowie im Multiplayer auswählbar; hellere Fahrwege und Treppen mit getrennten Neon-Leuchtmasken.',
  'Großansicht (V), Außenansicht (C) und Vollbild (F) mit belegbaren Tasten; massive Gebäude, Wände und Treppen sowie dichtere obere Gänge in Neon Causeway.',
- 'Rennen direkt im Hauptmenü und als Spielmodus in der Lobby. Zeitfahren: Switchback Circuit und Skyline Viaduct mit Torpfeil, Checkpoint-Rücksetzung und Renn-KI. Gemeinsame Startampel und Platzierung im Feld, fliegender Start und Zwischenzeiten solo. Rennwerte aus dem Grundprofil, sanfter Feldausgleich, rot/grüne Tore und kariertes Ziel. Multiplayer-Zeiten prüft der Server.',
+ 'Rennen direkt im Hauptmenü und als Spielmodus in der Lobby. Zeitfahren: Switchback Circuit und Skyline Viaduct mit Torpfeil, Checkpoint-Rücksetzung und Renn-KI. Geschlossene Treppenstufen auf Skyline, Renn-KI mit angepasstem Antrieb und eigener Fahrlinie. Gemeinsame Startampel und Platzierung im Feld, fliegender Start und Zwischenzeiten solo. Rennwerte aus dem Grundprofil, sanfter Feldausgleich, rot/grüne Tore und kariertes Ziel. Multiplayer-Zeiten prüft der Server.',
  'Beide Original-Webfassungen und Store-Pakete bleiben separat erhalten.'
  ]:[
  'Original home screen, craft preview and original craft statistics.',
@@ -101,7 +101,7 @@
  'Lobby with clear host-only controls and aligned actions; bots per team, independent AI difficulty and a winding Neon Causeway layout with recessed courtyards and separate pickup locations.',
  'Balanced fourth craft ReactOS Silver with rounded geometry and wing logos; custom single-player map import/export with a two-storey cyberpunk example and new AI across all extended arenas. Elevated flag locations are shared between teams. Neon Causeway is map 4 after map 3 and selectable in multiplayer; brighter roads and stairs with separate neon emissive masks.',
  'Rebindable wide view (V), chase view (C) and fullscreen (F); solid buildings, walls and stairs with denser upper corridors in Neon Causeway.',
- 'Race directly from the home screen or select Race in the lobby. Time trial: Switchback Circuit and Skyline Viaduct with gate guidance, checkpoint recovery and racing AI. Grid lights and positions in pack races, flying start and split comparisons solo. Derived race profiles, gentle pack pacing, red/green gates and a chequered finish. The server verifies multiplayer times.',
+ 'Race directly from the home screen or select Race in the lobby. Time trial: Switchback Circuit and Skyline Viaduct with gate guidance, checkpoint recovery and racing AI. Solid Skyline steps, matched solo AI handling and lane-aware racing lines. Grid lights and positions in pack races, flying start and split comparisons solo. Derived race profiles, gentle pack pacing, red/green gates and a chequered finish. The server verifies multiplayer times.',
  'Both original web releases and Store packages remain separately preserved.'
  ];
  const summary=document.createElement('summary');summary.textContent=de?'Was wurde erweitert?':'What has changed?';details.appendChild(summary);

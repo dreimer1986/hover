@@ -15,6 +15,20 @@
     });
     const walls = [];
     const floors = [];
+    // The driving surface stays with the archived floor physics. Vertical faces
+    // are scenery so a 32-unit riser cannot act like a wall across the track.
+    const risers=new THREE.Geometry();
+    function riser(left,right,bottom,top){
+      if(bottom===top)return;
+      const n=risers.vertices.length;
+      [bottom,top]=[Math.min(bottom,top),Math.max(bottom,top)];
+      for(const [p,y] of [[left,bottom],[right,bottom],[right,top],[left,top]]){
+        risers.vertices.push(new THREE.Vector3(p.X,y,p.Z));
+      }
+      const shadow=new THREE.Color(0x757b86),lip=new THREE.Color(0xf1f6ff);
+      risers.faces.push(new THREE.Face3(n,n+1,n+2,undefined,[shadow,shadow,lip]),
+        new THREE.Face3(n,n+2,n+3,undefined,[shadow,lip,lip]));
+    }
     const edges = [-1,1].map(side => corners.map((p,i) => {
       const a = gates[(i+size-1)%size], b = gates[i];
       const scale = side*(course.widths?.[i]??course.halfWidth)/(1+a.dx*b.dx+a.dz*b.dz);
@@ -25,16 +39,20 @@
       const low=course.heights?.[i]||0,high=course.heights?.[j]||0;
       for(const edge of edges)walls.push({...Hover.json.mazes[44].Walls[0],DoubleSided:true,A:edge[i],B:{...edge[j],Y:Math.max(low,high)+640}});
       const steps=Math.max(1,Math.ceil(Math.abs(high-low)/32));
+      let previous=low;
       for(let k=0;k<steps;k++){
         const height=low+(high-low)*(k+.5)/steps;
         const at=(edge,f)=>point(edge[i].X+(edge[j].X-edge[i].X)*f,edge[i].Z+(edge[j].Z-edge[i].Z)*f,height);
         const a=at(edges[0],k/steps),b=at(edges[0],(k+1)/steps),c=at(edges[1],(k+1)/steps),d=at(edges[1],k/steps);
+        riser(a,d,previous,height);
+        if(k===steps-1)riser(b,c,height,high);
+        previous=height;
         floors.push({Texture:'FBASE_01',Points:[a,b,c,d,a]});
       }
     }
     Hover.json.mazes[course.id]={MazeId:course.id,Name:course.name,Scheme:'Maze1',Order:0,Walls:walls,Floors:floors,
       Flags:[],Pods:[],Beacons:corners,Spawns:course.Spawns||courses[0].Spawns};
-    return {course,corners,gates,size,pacing:HoverRacePacing(course.corners)};
+    return {course,corners,gates,size,risers,pacing:HoverRacePacing(course.corners)};
   }
   const tracks=new Map(courses.map(c=>[c.id,buildTrack(c)]));
   let {course,corners,gates,size,pacing}=tracks.get(49);
@@ -66,14 +84,24 @@
     const c=controller.craft||controller.craftObj;
     tune(c);
     let target=1;
-    const pace={easy:.70,normal:.87,hard:1}[difficulty]||.87;
+    // Carry the starting lane through bends, leaving room for side-by-side racing.
+    const start=gates[0];
+    const lane=(c.position.x-start.x)*start.dz-(c.position.z-start.z)*start.dx;
+    const offset=Math.max(-320,Math.min(320,lane));
+    const line=corners.map((p,i)=>{
+      const before=gates[(i+size-1)%size],after=gates[i];
+      const scale=offset/(1+before.dx*after.dx+before.dz*after.dz);
+      return point(p.X+scale*(before.dz+after.dz),p.Z-scale*(before.dx+after.dx));
+    });
+    const pace={easy:.88,normal:.99,hard:1}[difficulty]||.99;
+    const cornerSpeed={easy:670,normal:850,hard:960}[difficulty]||850;
     controller.update=function(dt){
-      const p=c.position,b=corners[target],dx=b.X-p.x,dz=b.Z-p.z;
+      const p=c.position,b=line[target],dx=b.X-p.x,dz=b.Z-p.z;
       const distance=Math.max(1,Math.hypot(dx,dz));
       const speed=Math.hypot(c.velocity.x,c.velocity.z);
-      if(distance<Math.min(840,450+speed*.23))target=(target+1)%size;
+      if(distance<Math.min(1050,470+speed*.30))target=(target+1)%size;
       // Brake before the bend; use the ship's thrust to redirect existing momentum.
-      const limit=Math.min(c.maxSpeed*20*pace,Math.sqrt(600**2+2*c.acceleration*230*distance));
+      const limit=Math.min(c.maxSpeed*20*pace,Math.sqrt(cornerSpeed**2+2*c.acceleration*230*distance));
       const desired=Math.atan2(-(dx/distance*limit-c.velocity.x*.78),-(dz/distance*limit-c.velocity.z*.78));
       const delta=Math.atan2(Math.sin(desired-c.angle),Math.cos(desired-c.angle));
       const steer=Math.max(-1,Math.min(1,-2.8*(delta-c.turnRate*2.6)));
@@ -184,8 +212,12 @@
     tune(g.craft);
     g.craft.angle=0;
     g.craft.fire=()=>{};g.craft.placeWall=()=>{};
-    for(const bot of g.world.drones)driver(bot,this.options.aiDifficulty||'normal');
     const geometry=new THREE.CubeGeometry(1,1,1);
+    const risers=tracks.get(course.id).risers;
+    if(risers.faces.length){
+      const material=new THREE.MeshBasicMaterial({color:Hover.retro?0xa2a3a6:0x7794ad,vertexColors:THREE.VertexColors,side:THREE.DoubleSide});
+      g.scene.add(new THREE.Mesh(risers,material));
+    }
     g.scene.add(finishBanner(Hover.retro));
     const arches=gates.map(gate=>{
       const mat=new THREE.MeshBasicMaterial({color:0x42658a});
@@ -204,11 +236,29 @@
     lights.hidden=true;standing.textContent='';guidance.hidden=false;
     const bots=g.world.drones.map(d=>({craft:d.craft,count:0,splits:[],previous:d.craft.position.clone()}));
     if(!mp&&bots.length){
+      // The original collision response rolls both ships back. Repeating it on
+      // every tick while their hulls still overlap can pin both pilots in place.
+      const collide=g.world.simulateCollisions;
+      let contact=null;
+      g.world.simulateCollisions=function(craft){
+        if(contact&&craft.getOrientedBoundingBox().overlaps(contact.getOrientedBoundingBox()))return null;
+        const hit=collide.call(this,craft);
+        contact=hit?.craft||null;
+        return hit;
+      };
       const slots=Hover.json.mazes[course.id].Spawns;
       [g.craft,...bots.map(b=>b.craft)].forEach((craft,i)=>moveCraft(craft,slots[i%slots.length],0));
       for(const b of bots)b.previous.copy(b.craft.position);
     }
-    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+course.id+(bots.length?'-grid:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro);
+    for(const bot of g.world.drones){
+      // Solo spawns the flag-chasing drone, whose low thrust is unsuitable for a race.
+      // Give it the pilot's untuned handling before applying the common race profile.
+      if(!mp)for(const stat of ['acceleration','maxSpeed','turnSpeed','turnDrag','drag']){
+        bot.craft[stat]=g.craftProfile[stat];
+      }
+      driver(bot,this.options.aiDifficulty||'normal');
+    }
+    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+course.id+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro);
     const splits=[];let reference=[];
     try{reference=JSON.parse(localStorage.getItem(key+'-splits'))||[];}catch(_){}
     let elapsed=0,lapStart=0,lastLap=0,completedLaps=0,highlight=-1,best=Number(localStorage.getItem(key))||0,splitDelta=null;
