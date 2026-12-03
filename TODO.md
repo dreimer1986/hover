@@ -80,7 +80,7 @@ Umsetzung und Bedienung / Implementation and controls: [Deutsch](FEATURES.md) ·
 
 ## 9. Rennmodus und größere Strecken / Racing and larger tracks
 
-**Spielbare Basis 0.7.0 / Playable foundation:** Switchback Circuit, Einzelspieler und Multiplayer, drei fliegende Runden, zwölf gerichtete Tore, Rundenanzeige, persönliche Solo-Bestzeit und eigene Renn-KI in Modern/Retro. Waffenvarianten, zusätzliche Strecken und Rücksetzen zum Checkpoint bleiben offen. / Single and multiplayer, three flying laps, twelve directional gates, lap HUD, personal solo best and racing AI in Modern/Retro. Armed variants, additional tracks and checkpoint recovery remain open.
+**Spielbare Basis 0.7.0 / Playable foundation:** Switchback Circuit, Einzelspieler und Multiplayer, drei fliegende Runden, zwölf gerichtete Tore, Rundenanzeige, persönliche Solo-Bestzeit und eigene Renn-KI in Modern/Retro. Ab 0.7.3 auch Skyline Viaduct, gemeinsame Startampel, Platzierung, Zwischenzeiten und Checkpoint-Rücksetzung. / Single and multiplayer, three flying laps, twelve directional gates, lap HUD, personal solo best and racing AI in Modern/Retro. Version 0.7.3 adds Skyline Viaduct, grid starts, positions, splits and checkpoint recovery.
 
 ### Technische Prüfung vor Umsetzung / Technical validation before implementation
 
@@ -109,11 +109,11 @@ Quellen im Repository / Repository references: [Spielcode / Game code](web/2019-
 ### Spielregeln und Ausbau / Rules and rollout
 
 - [x] Zuerst Zeitfahren auf einer einfachen Teststrecke / Start with time trials on a simple test course.
-- [ ] Startaufstellung und Countdown / Starting grid and countdown.
+- [x] Startaufstellung und Countdown / Starting grid and countdown.
 - [x] Checkpoints in vorgeschriebener Reihenfolge und mit Überfahrtrichtung; Abkürzungen dürfen keine gültige Runde ergeben / Ordered directional checkpoints; shortcuts must not count as valid laps.
 - [ ] Rundenanzahl, Rundenzähler, Rundenzeiten, Gesamtzeit und Platzierung / Lap count, lap counter, lap times, total time and race position.
-- [ ] Zurücksetzen zum letzten gültigen Streckenpunkt / Reset to the last valid track point.
-- [ ] Eigenes Renn-HUD statt Flaggenanzeigen / Race HUD replacing flag indicators.
+- [x] Zurücksetzen zum letzten gültigen Streckenpunkt / Reset to the last valid track point.
+- [x] Eigenes Renn-HUD statt Flaggenanzeigen / Race HUD replacing flag indicators.
 - [ ] Regeln für Waffen, platzierbare Hindernisse und Extras festlegen / Define rules for weapons, deployable obstacles and pickups.
 - [x] Modern und Retro berücksichtigen / Support both Modern and Retro.
 - [x] Danach Multiplayer-Rennen mit den vorhandenen bis zu acht Spielern / Then add multiplayer races for the existing maximum of eight players.

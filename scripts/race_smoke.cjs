@@ -1,2 +1,35 @@
 const {chromium}=require('playwright-core');
-(async()=>{let b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']});try{for(const retro of [false,true]){let p=await b.newPage();p.on('pageerror',console.error);await p.addInitScript(()=>sessionStorage.setItem('hover-input-ready','1'));await p.goto(process.env.HOVER_URL||'http://127.0.0.1:8781/play/modified/');await p.waitForFunction(()=>window.HoverRace);await p.evaluate(r=>{HoverEnhanced.openSection('race');document.querySelector('.race-retro').checked=r;document.querySelector('[data-section=race] button').click()},retro);await p.waitForFunction(()=>!document.querySelector('#race-hud').hidden,null,{timeout:35000});console.log(await p.evaluate(()=>{let g=Hover.router.currentView.game,b=g.world.drones[0],start=b.craft.position.clone();const pilot={craft:g.craft};HoverRace.driver(pilot,'hard');g.craftControllers[0].update=dt=>{pilot.update(dt);return true;};let n=0;for(;n<45000;n++){g.updatePhysics(1/60);if(!document.querySelector('#race-hud button').hidden)break;}if(n===45000)throw Error('Race unfinished '+document.querySelector('#race-hud').innerText+' '+JSON.stringify(g.craft.position));return {n,start,bot:b.craft.position,ground:g.world.getGroundHeightBelowPoint(g.craft.position),hud:document.querySelector('#race-hud').innerText}}));await p.close()}}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+const assert=require('node:assert/strict');
+
+(async()=>{
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']});
+  try{
+    for(const course of [49,50])for(const retro of [false,true]){
+      const page=await browser.newPage();
+      await page.addInitScript(()=>sessionStorage.setItem('hover-input-ready','1'));
+      await page.goto(process.env.HOVER_URL||'http://127.0.0.1:8781/play/modified/');
+      await page.click('#enhanced-race');
+      await page.selectOption('.race-track',String(course));
+      await page.locator('.race-retro').setChecked(retro);
+      await page.click('[data-section=race] button');
+      await page.waitForSelector('#race-hud',{timeout:35000});
+      const result=await page.evaluate(()=>{
+        const game=Hover.router.currentView.game,hud=document.querySelector('#race-hud');
+        const pilot={craft:game.craft};
+        HoverRace.driver(pilot,'hard');
+        game.craftControllers[0].update=dt=>{pilot.update(dt);return true;};
+        let peak=0;
+        for(let i=0;i<35000;i++){
+          game.updatePhysics(1/60);
+          peak=Math.max(peak,game.world.getGroundHeightBelowPoint(game.craft.position));
+          if(!hud.querySelector('button').hidden)return {time:i/60,peak,hud:hud.innerText};
+        }
+        throw Error('Unfinished '+hud.innerText+' '+JSON.stringify(game.craft.position));
+      });
+      console.log(course,retro,result);
+      assert.match(result.hud,/1\/|2\/|3\//);
+      if(course===50)assert(result.peak>=480);
+      await page.close();
+    }
+  }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

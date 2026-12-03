@@ -21,16 +21,26 @@ if not course_path.exists():
     course_path = Path(__file__).resolve().parents[1] / 'modifications/race-course.json'
 COURSE = json.loads(course_path.read_text())
 RACE = COURSE['id']
-MAPS[str(RACE)] = dict(Spawns=COURSE['Spawns'], Flags=[], Pods=[])
+viaduct = json.loads(course_path.with_name('race-viaduct.json').read_text())
+COURSES = {course['id']: course for course in (COURSE, viaduct)}
+for course in COURSES.values():
+    MAPS[str(course['id'])] = dict(Spawns=course.get('Spawns', COURSE['Spawns']), Flags=[], Pods=[])
 
 
-def crosses_gate(previous, current, index):
-    points = COURSE['corners']
-    x, z = points[index % len(points)]
-    u, v = points[(index + 1) % len(points)]
+def race_gate(course, index):
+    points = course['corners']
+    i, j = index % len(points), (index + 1) % len(points)
+    x, z = points[i]
+    u, v = points[j]
     length = math.hypot(u-x, v-z)
-    dx, dz = (u-x)/length, (v-z)/length
-    cx, cz = (x+u)/2, (z+v)/2
+    heights, widths = course.get('heights'), course.get('widths')
+    return ((x+u)/2, (z+v)/2, (u-x)/length, (v-z)/length,
+            (heights[i]+heights[j])/2 if heights else 0,
+            (widths[i]+widths[j])/2 if widths else course['halfWidth'])
+
+
+def crosses_gate(previous, current, index, course=COURSE):
+    cx, cz, dx, dz, height, width = race_gate(course, index)
     def along(p):
         return (p['X']-cx)*dx + (p['Z']-cz)*dz
     a, b = along(previous), along(current)
@@ -38,10 +48,10 @@ def crosses_gate(previous, current, index):
         return False
     t = -a/(b-a)
     lateral = (previous['X'] + t*(current['X']-previous['X'])-cx)*dz - (previous['Z'] + t*(current['Z']-previous['Z'])-cz)*dx
-    return abs(lateral) <= COURSE['halfWidth'] and 0 <= previous['Y'] + t*(current['Y']-previous['Y']) <= 640
+    return abs(lateral) <= width and height-40 <= previous['Y'] + t*(current['Y']-previous['Y']) <= height+640
 
 
-VERSION = '0.7.2'
+VERSION = '0.7.3'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:
@@ -371,20 +381,23 @@ class Service:
             room = c.room
             if not room or room['host'] != c.id or room['phase'] != 'waiting':
                 raise ValueError('Only the host can start a waiting room')
-            if room['maze'] != RACE and len({p.team for p in room['players']}) != 2:
-                raise ValueError('Both teams need at least one player')
             if not all(p.lobby_ready and p.disconnected_at is None for p in room['players']):
                 raise ValueError('All players must be ready and connected')
+            selected = room['maze']
             if room['votes']:
                 counts = {m: sum(v == m for v in room['votes'].values()) for m in map(int, MAPS)}
                 best = max(counts.values())
                 if counts.get(room['maze'], 0) != best:
-                    room['maze'] = next(m for m in counts if counts[m] == best)
+                    selected = next(m for m in counts if counts[m] == best)
+            if selected not in COURSES and len({p.team for p in room['players']}) != 2:
+                raise ValueError('Both teams need at least one player')
+            room['maze'] = selected
             room['votes'] = {}
             room['phase'] = 'countdown'
             await self.broadcast(room, 'lobby', self.info(room))
             async def countdown():
-                for seconds in range(self.countdown_seconds, 0, -1):
+                lobby_delay = 0 if room['maze'] in COURSES else self.countdown_seconds
+                for seconds in range(lobby_delay, 0, -1):
                     if room['phase'] != 'countdown': return
                     await self.broadcast(room, 'countdown', seconds)
                     await asyncio.sleep(1)
@@ -406,6 +419,10 @@ class Service:
             c.ready = True
             if all(p.ready for p in room['players']):
                 room['phase'] = 'playing'
+                if room['maze'] in COURSES:
+                    delay = self.countdown_seconds if len(room['players']) > 1 else 0
+                    room['raceStart'] = time.monotonic() + delay if len(room['players']) > 1 else None
+                    await self.broadcast(room, 'raceLights', delay, len(room['players']) > 1)
                 await self.broadcast(room, 'startGame', None)
             return True
         # Network updates already in flight when the last flag was captured
@@ -413,7 +430,7 @@ class Service:
         if c.room and c.room['phase'] == 'waiting':
             return [] if method == 'setCraftState' else False
         room = self.playing(c)
-        if room['maze'] == RACE and method in ('fireBullet', 'createTempWall', 'sendMyBulletHitCraft'):
+        if room['maze'] in COURSES and method in ('fireBullet', 'createTempWall', 'sendMyBulletHitCraft'):
             return False
         if method in ('setBotStates', 'botAction'):
             if c.id != room['host'] or c.bot:
@@ -435,6 +452,17 @@ class Service:
             bot = get_bot(ident)
             await self.call(bot, 'setCraftState', [state])
             return await self.call(bot, action, payload)
+        if method == 'resetCheckpoint' and room['maze'] in COURSES:
+            progress = room['raceProgress'][c.id]
+            count = progress['gate']
+            if progress['time'] is not None or time.monotonic() < (room['raceStart'] or 0):
+                return None
+            x, z, dx, dz, height, _ = race_gate(COURSES[room['maze']], max(0, count-1))
+            offset = 120 if count else -640
+            pos = dict(X=x+dx*offset, Y=height+96, Z=z+dz*offset)
+            progress['reset'] = pos
+            c.state.update(Position=pos, Velocity=dict(X=0,Y=0,Z=0), AngleY=math.atan2(-dx,-dz))
+            return dict(position=pos, angle=c.state['AngleY'])
         if method == 'setCraftState':
             state = args[0]
             result = {'Position': vector(state['Position']), 'Velocity': vector(state['Velocity'], 10000)}
@@ -442,16 +470,20 @@ class Service:
                 result[key] = number(state[key])
             result['CapturedFlags'] = c.state.get('CapturedFlags', 0)
             previous = c.state['Position']
-            c.state = result
-            if room['maze'] == RACE:
+            if room['maze'] in COURSES:
                 progress = room['raceProgress'][c.id]
+                if time.monotonic() < (room['raceStart'] or 0) or ('reset' in progress and distance(progress['reset'], result['Position']) > 500):
+                    return [p.state | {'ConnectionId':p.id,'Name':p.name,'Team':p.team,'Profile':p.profile} for p in room['players'] if p is not c and p.state]
+                progress.pop('reset', None)
+                course = COURSES[room['maze']]
                 gate = progress['gate']
-                if progress['time'] is None and crosses_gate(previous, result['Position'], gate):
+                if progress['time'] is None and crosses_gate(previous, result['Position'], gate, course):
                     now = time.monotonic()
                     if gate == 0:
-                        progress['start'] = now
+                        progress['start'] = room['raceStart'] or now
                     progress['gate'] += 1
-                    if gate == COURSE['laps'] * len(COURSE['corners']):
+                    progress['splits'].append(round(now-progress['start'],3))
+                    if gate == course['laps'] * len(course['corners']):
                         progress['time'] = round(now - progress['start'], 3)
                     await self.broadcast(room, 'raceGate', c.id, progress['gate'], progress['time'])
                     if all(p['time'] is not None for p in room['raceProgress'].values()):
@@ -461,6 +493,8 @@ class Service:
                         for player in room['players']:
                             player.lobby_ready = player.bot
                         await self.broadcast(room, 'roundEnded', self.info(room), standings)
+            c.state = result
+            if room['maze'] in COURSES:
                 now = time.monotonic()
                 if room['phase'] == 'playing' and now >= room.get('nextRaceField', 0):
                     room['nextRaceField'] = now + .25
@@ -471,8 +505,8 @@ class Service:
                         entry = room['raceProgress'][racer.id]
                         pos = racer.state['Position']
                         field.append(dict(id=racer.id, count=entry['gate'], finished=entry['time'] is not None,
-                                          x=pos['X'], z=pos['Z']))
-                    await self.broadcast(room, 'raceField', field)
+                                          x=pos['X'], z=pos['Z'], splits=entry['splits'], time=entry['time']))
+                    await self.broadcast(room, 'raceField', field, now-room['raceStart'] if room['raceStart'] else None)
             return [p.state | {'ConnectionId': p.id, 'Name': p.name, 'Team': p.team, 'Profile': p.profile} for p in room['players'] if p is not c and p.state]
         if method in ('capturedFlag', 'uncapturedFlag'):
             pos = vector(args[0]); capture = method == 'capturedFlag'
@@ -564,6 +598,8 @@ class Service:
         # Maps have fewer red spawns than some team sizes; use another
         # existing traversable spawn instead of inventing coordinates.
         spawn = (spawns[index] if index < len(spawns) else MAPS[str(room['maze'])]['Spawns'][-1]) | {'Team': c.team}
+        if room['maze'] in COURSES:
+            spawn = MAPS[str(room['maze'])]['Spawns'][room['players'].index(c)] | {'Team':c.team}
         c.state = {'Position': vector(spawn), 'Velocity': {'X': 0, 'Y': 0, 'Z': 0}, 'AngleY': 0,
                    'EngineState': 0, 'TurnState': 0, 'ProtectionTime': 0, 'MaxSpeedModifier': 1,
                    'MaxSpeedModifierTime': 0, 'CloakTime': 0, 'DisabledTime': 0, 'Health': 100, 'CapturedFlags': 0}
@@ -582,8 +618,8 @@ class Service:
                 self.spawn_state(room, player)
                 player.ready = True
         data = MAPS[str(room['maze'])]
-        room['raceProgress'] = {p.id: {'gate': 0, 'start': None, 'time': None} for p in room['players']} if room['maze'] == RACE else {}
-        room['flags'] = [] if room['maze'] == RACE else [dict(f, captured=False, captor=None) for f in select_flags(data['Flags'], room['flagCount'])]
+        room['raceProgress'] = {p.id: {'gate': 0, 'start': None, 'time': None, 'splits': []} for p in room['players']} if room['maze'] in COURSES else {}
+        room['flags'] = [] if room['maze'] in COURSES else [dict(f, captured=False, captor=None) for f in select_flags(data['Flags'], room['flagCount'])]
         room['pods'] = [dict(p, PodType=secrets.randbelow(8) + 1, active=True) for p in data['Pods']]
         await self.broadcast(room, 'launch', self.info(room))
 

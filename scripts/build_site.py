@@ -84,9 +84,9 @@ for date, name in [('2013-10-02', 'early'), ('2019-03-11', 'latest')]:
 modified = output / 'play/modified'
 shutil.copytree(output / 'play/latest', modified)
 shutil.copytree(ROOT / 'modifications', modified, dirs_exist_ok=True)
-course = json.loads((modified / 'race-course.json').read_text())
+courses = [json.loads((modified / name).read_text()) for name in ('race-course.json', 'race-viaduct.json')]
 race = modified / 'race.js'
-race.write_text(race.read_text().replace('/* COURSE */ null', json.dumps(course)))
+race.write_text(race.read_text().replace('/* COURSE */ null', json.dumps(courses)))
 # Version the lazily loaded converter as well as the initial UI scripts.
 library = modified / 'craft-library.js'
 if library.exists():

@@ -1,40 +1,52 @@
 /* Extended edition only. The site builder embeds the same course the server reads. */
 (function () {
   'use strict';
-  const course = /* COURSE */ null;
+  const courses = /* COURSE */ null;
   const api = HoverEnhanced;
   const t = (de, en) => hoverLocale.lang === 'de' ? de : en;
   const point = (X, Z, Y = 0) => ({X, Y, Z});
-  const corners = course.corners.map(([x,z]) => point(x,z));
-  const size = corners.length;
-  const gates = corners.map((a,i) => {
-    const b = corners[(i+1)%size], length = Math.hypot(b.X-a.X,b.Z-a.Z);
-    const dx = (b.X-a.X)/length, dz = (b.Z-a.Z)/length;
-    return {x:(a.X+b.X)/2,z:(a.Z+b.Z)/2,dx,dz};
-  });
-  const walls = [];
-  const floors = [];
-  const edges = [-1,1].map(side => corners.map((p,i) => {
-    const a = gates[(i+size-1)%size], b = gates[i];
-    const scale = side*course.halfWidth/(1+a.dx*b.dx+a.dz*b.dz);
-    return point(Math.round(p.X+scale*(a.dz+b.dz)),Math.round(p.Z-scale*(a.dx+b.dx)));
-  }));
-  for (let i=0;i<size;i++) {
-    const j=(i+1)%size;
-    for (const edge of edges) walls.push({...Hover.json.mazes[44].Walls[0],DoubleSided:true,A:edge[i],B:{...edge[j],Y:640}});
-    floors.push({Texture:'FBASE_01', Points:[edges[0][i],edges[0][j],edges[1][j],edges[1][i],edges[0][i]]});
+  function buildTrack(course){
+    const corners = course.corners.map(([x,z]) => point(x,z));
+    const size = corners.length;
+    const gates = corners.map((a,i) => {
+      const b = corners[(i+1)%size], length = Math.hypot(b.X-a.X,b.Z-a.Z);
+      const dx = (b.X-a.X)/length, dz = (b.Z-a.Z)/length;
+      return {height:((course.heights?.[i]||0)+(course.heights?.[(i+1)%size]||0))/2,width:((course.widths?.[i]??course.halfWidth)+(course.widths?.[(i+1)%size]??course.halfWidth))/2,x:(a.X+b.X)/2,z:(a.Z+b.Z)/2,dx,dz};
+    });
+    const walls = [];
+    const floors = [];
+    const edges = [-1,1].map(side => corners.map((p,i) => {
+      const a = gates[(i+size-1)%size], b = gates[i];
+      const scale = side*(course.widths?.[i]??course.halfWidth)/(1+a.dx*b.dx+a.dz*b.dz);
+      return point(Math.round(p.X+scale*(a.dz+b.dz)),Math.round(p.Z-scale*(a.dx+b.dx)));
+    }));
+    for (let i=0;i<size;i++) {
+      const j=(i+1)%size;
+      const low=course.heights?.[i]||0,high=course.heights?.[j]||0;
+      for(const edge of edges)walls.push({...Hover.json.mazes[44].Walls[0],DoubleSided:true,A:edge[i],B:{...edge[j],Y:Math.max(low,high)+640}});
+      const steps=Math.max(1,Math.ceil(Math.abs(high-low)/32));
+      for(let k=0;k<steps;k++){
+        const height=low+(high-low)*(k+.5)/steps;
+        const at=(edge,f)=>point(edge[i].X+(edge[j].X-edge[i].X)*f,edge[i].Z+(edge[j].Z-edge[i].Z)*f,height);
+        const a=at(edges[0],k/steps),b=at(edges[0],(k+1)/steps),c=at(edges[1],(k+1)/steps),d=at(edges[1],k/steps);
+        floors.push({Texture:'FBASE_01',Points:[a,b,c,d,a]});
+      }
+    }
+    Hover.json.mazes[course.id]={MazeId:course.id,Name:course.name,Scheme:'Maze1',Order:0,Walls:walls,Floors:floors,
+      Flags:[],Pods:[],Beacons:corners,Spawns:course.Spawns||courses[0].Spawns};
+    return {course,corners,gates,size,pacing:HoverRacePacing(course.corners)};
   }
-  Hover.json.mazes[course.id]={MazeId:course.id,Name:course.name,Scheme:'Maze1',Order:0,Walls:walls,Floors:floors,
-    Flags:[],Pods:[],Beacons:corners,Spawns:course.Spawns};
+  const tracks=new Map(courses.map(c=>[c.id,buildTrack(c)]));
+  let {course,corners,gates,size,pacing}=tracks.get(49);
   function crosses(a,b,g) {
     const before=(a.x-g.x)*g.dx+(a.z-g.z)*g.dz;
     const after=(b.x-g.x)*g.dx+(b.z-g.z)*g.dz;
     if(before>=0||after<0||a.distanceTo(b)>1600)return false;
     const k=-before/(after-before),height=a.y+k*(b.y-a.y);
-    return height>=0&&height<=640&&Math.abs((a.x+k*(b.x-a.x)-g.x)*g.dz-(a.z+k*(b.z-a.z)-g.z)*g.dx)<=course.halfWidth;
+    return height>=g.height-40&&height<=g.height+640&&Math.abs((a.x+k*(b.x-a.x)-g.x)*g.dz-(a.z+k*(b.z-a.z)-g.z)*g.dx)<=g.width;
   }
   // Tune live race instances only. Network prediction and the host use the same profile.
-  const pacing=HoverRacePacing(course.corners);
+
   const tuned=new WeakMap();
   function tune(craft){
     if(!craft||tuned.has(craft))return;
@@ -80,14 +92,14 @@
     texture.magFilter=THREE.NearestFilter;texture.needsUpdate=true;
     const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,
       transparent:!retro,opacity:retro?1:.32,depthWrite:retro});
-    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(course.halfWidth*2,retro?180:490),material);
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(gates[0].width*2,retro?180:490),material);
     const gate=gates[0];
     mesh.rotation.y=Math.atan2(gate.dx,gate.dz);
     mesh.position.set(gate.x,retro?540:365,gate.z);
     return mesh;
   }
   const panel=document.createElement('div');
-  panel.innerHTML='<p>'+t('Drei fliegende Runden. Durchfahre jedes leuchtende Tor der Reihe nach.','Three flying laps. Cross each highlighted gate in order.')+'</p><label><input type="checkbox" class="race-retro"> Retro</label> <label><input type="checkbox" class="race-bot" checked> '+t('KI mitfahren lassen','Race with AI')+'</label> <button type="button">▶ Switchback Circuit</button>';
+  panel.innerHTML='<p>'+t('Drei Runden. Solo fliegender Start, mit Gegnern gemeinsame Startampel.','Three laps. Flying start solo, grid start with opponents.')+'</p><label>'+t('Strecke','Circuit')+' <select class="race-track">'+courses.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('')+'</select></label> <label><input type="checkbox" class="race-retro"> Retro</label> <label><input type="checkbox" class="race-bot" checked> '+t('KI mitfahren lassen','Race with AI')+'</label> <button type="button">▶ '+t('Starten','Start')+'</button>';
   api.registerSection('race',t('Zeitfahren','Time trial'),panel);
   panel.querySelector('button').onclick=async()=>{
     if(window.HoverMultiplayer?.room)return alert(t('Bitte zuerst die Lobby verlassen.','Leave the lobby first.'));
@@ -95,18 +107,64 @@
     const retro=panel.querySelector('.race-retro').checked;
     Hover.retro=retro;await new Promise(resolve=>Hover.audio.loadSounds(resolve));
     Hover.settings.setIntroMessageShown(true);api.closeSection();Hover.router.navigate('time-trial',{trigger:false});
-    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:course.id,retro,aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:panel.querySelector('.race-bot').checked,
+    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:Number(panel.querySelector('.race-track').value),retro,aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:panel.querySelector('.race-bot').checked,
       craftProfile:Hover.Profiles[api.controls.get('modern-craft').value]}));
   };
   const hud=document.createElement('div');
   hud.id='race-hud';hud.hidden=true;hud.innerHTML='<strong></strong><br><span></span> <button type="button">'+t('Hauptmenü','Home')+'</button>';
   document.body.append(hud);hud.querySelector('button').onclick=()=>api.showHome();
-  let active=null;
+  const guidance=document.createElement('div'),standing=document.createElement('div'),lights=document.createElement('strong');
+  const arrow=document.createElement('span'),reset=document.createElement('button');
+  arrow.textContent='↑';arrow.className='race-arrow';
+  reset.type='button';reset.textContent=t('Zum Checkpoint','Reset to checkpoint');
+  guidance.append(arrow,document.createTextNode(t(' Nächstes Tor · ',' Next gate · ')),reset);
+  hud.append(lights,standing,guidance);
+  let active=null,gridSignal=null;
   function advance(count,time){if(active){active.count=count;active.finish=time;}}
-  window.HoverRace={advance,driver,tune,field(rows){if(active)active.factors=pacing.factors(rows);}};
+  function moveCraft(c,pos,angle){
+    c.position.set(pos.X,pos.Y,pos.Z);c.velocity.set(0,0,0);c.angle=angle;c.turnRate=0;
+  }
+  async function recover(){
+    const run=active;
+    if(!run||run.finish!==null||run.locked||run.recovering||api.menuOpen)return;
+    const gate=gates[run.count?(run.count-1)%size:0],offset=run.count?120:-640;
+    let target={position:point(gate.x+gate.dx*offset,gate.z+gate.dz*offset,gate.height+96),angle:Math.atan2(-gate.dx,-gate.dz)};
+    run.recovering=true;
+    try{
+      if(run.mp)target=await HoverMultiplayer.resetCheckpoint();
+      if(target&&run===active)moveCraft(run.craft,target.position,target.angle);
+    }catch(error){if(run===active)standing.textContent=error.message;}
+    finally{run.recovering=false;reset.blur();}
+  }
+  reset.onclick=recover;
+  window.HoverRace={advance,driver,tune,recover,
+    lights(delay,grid){gridSignal={green:performance.now()+delay*1000,grid};},
+    field(rows,elapsed){
+      if(!active)return;
+      active.rows=rows;active.factors=pacing.factors(rows);
+      const own=rows.find(r=>r.id===HoverMultiplayer.playerId);
+      if(own)advance(own.count,own.time??null);
+      if(Number.isFinite(elapsed))active.clock={elapsed,at:performance.now()};
+    }
+  };
+  function positionText(rows,id){
+    const distance=row=>row.count?pacing.progress(row):(row.x-gates[0].x)*gates[0].dx+(row.z-gates[0].z)*gates[0].dz;
+    const sorted=rows.slice().sort((a,b)=>Number(b.finished)-Number(a.finished)||
+      (a.finished?a.time-b.time:distance(b)-distance(a)));
+    const index=sorted.findIndex(r=>r.id===id);
+    if(index<0)return '';
+    const own=sorted[index],other=sorted[index===0?1:index-1];
+    let text=t('Platz ','Position ')+(index+1)+'/'+rows.length;
+    const split=Math.min(own.splits?.length||0,other?.splits?.length||0)-1;
+    if(split>=0){
+      const delta=own.splits[split]-other.splits[split];
+      text+=' · '+(delta>=0?'+':'−')+Math.abs(delta).toFixed(2)+' s '+(split%size?t('am Tor ','at gate ')+(split%size):t('an Start/Ziel','at start/finish'));
+    }
+    return text;
+  }
   const proto=Hover.views.GameView.prototype,init=proto.initialize,ready=proto.onSoundAndGameReady,remove=proto.remove;
   proto.initialize=function(){
-    if(this.options.mazeId===course.id)this.mazeIds=[course.id];
+    if(tracks.has(this.options.mazeId)){({course,corners,gates,size,pacing}=tracks.get(this.options.mazeId));this.mazeIds=[course.id];}
     const result=init.call(this);
     if(this.options.mazeId===course.id){const loading=this.el.querySelector('#gameLoadingText');if(loading)loading.textContent=course.name;}
     if(this.options.mazeId===course.id&&!this.options.gameId){
@@ -134,20 +192,38 @@
       const add=(side,y,width,height,material=mat)=>{
         const mesh=new THREE.Mesh(geometry,material);
         mesh.scale.set(width,height,60);mesh.rotation.y=Math.atan2(gate.dx,gate.dz);
-        mesh.position.set(gate.x+side*gate.dz,y,gate.z-side*gate.dx);g.scene.add(mesh);return mesh;
+        mesh.position.set(gate.x+side*gate.dz,y+gate.height,gate.z-side*gate.dx);g.scene.add(mesh);return mesh;
       };
-      add(-course.halfWidth,320,72,640);add(course.halfWidth,320,72,640);add(0,630,course.halfWidth*2,64);
-      add(0,3,course.halfWidth*2,6);
+      add(-gate.width,320,72,640);add(gate.width,320,72,640);add(0,630,gate.width*2,64);
+      add(0,3,gate.width*2,6);
       const marker=new THREE.MeshBasicMaterial({color:0xffe682});
       return {mat,marker:add(0,690,360,55,marker)};
     });
-    const run=active={count:0,finish:null,factors:new Map()};
-    const bots=g.world.drones.map(d=>({craft:d.craft,count:0,previous:d.craft.position.clone()}));
-    const key=(bots.length?'hover-switchback-pack-v1:':'hover-switchback-solo-v3:')+g.craftProfile.modelName+':'+Number(Hover.retro);
-    let elapsed=0,lapStart=0,lastLap=0,completedLaps=0,highlight=-1,best=Number(localStorage.getItem(key))||0;
-    hud.hidden=false;hud.querySelector('button').hidden=true;
+    const run=active={count:0,finish:null,factors:new Map(),rows:[],craft:g.craft,mp,locked:true};
+    const homeButton=hud.querySelector('button');
+    lights.hidden=true;standing.textContent='';guidance.hidden=false;
+    const bots=g.world.drones.map(d=>({craft:d.craft,count:0,splits:[],previous:d.craft.position.clone()}));
+    if(!mp&&bots.length){
+      const slots=Hover.json.mazes[course.id].Spawns;
+      [g.craft,...bots.map(b=>b.craft)].forEach((craft,i)=>moveCraft(craft,slots[i%slots.length],0));
+      for(const b of bots)b.previous.copy(b.craft.position);
+    }
+    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+course.id+(bots.length?'-grid:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro);
+    const splits=[];let reference=[];
+    try{reference=JSON.parse(localStorage.getItem(key+'-splits'))||[];}catch(_){}
+    let elapsed=0,lapStart=0,lastLap=0,completedLaps=0,highlight=-1,best=Number(localStorage.getItem(key))||0,splitDelta=null;
+    let countdown=bots.length?3:0;
+    hud.hidden=false;homeButton.hidden=true;
     const update=g.updatePhysics;
     g.updatePhysics=function(dt){
+      const grid=mp?gridSignal?.grid:!!bots.length;
+      const remaining=mp?(gridSignal?(gridSignal.green-performance.now())/1000:0):countdown;
+      run.locked=remaining>0||(mp&&!g.connected);
+      lights.hidden=!grid||remaining<-.8;
+      if(grid){lights.textContent=remaining>0?'● '+Math.ceil(remaining):t('● LOS!','● GO!');lights.style.color=remaining>0?'#ff6868':'#6dffae';}
+      if(!mp)countdown-=dt;
+      reset.disabled=run.locked;
+      if(run.locked)return;
       const previous=g.craft.position.clone();
       const network=window.HoverMultiplayer;
       if(mp){
@@ -158,20 +234,24 @@
           adjust(p.controller?.actualCraft,target,dt);
         }
       } else if(bots.length){
-        const row=(id,craft,count)=>({id,count,x:craft.position.x,z:craft.position.z,finished:count>size*course.laps});
-        const rows=[row(g.craft,g.craft,run.count),...bots.map(b=>row(b.craft,b.craft,b.count))];
-        run.factors=pacing.factors(rows);
+        const row=(id,craft,count,splits)=>({id,count,splits,time:splits.at(-1),x:craft.position.x,z:craft.position.z,finished:count>size*course.laps});
+        const rows=[row(g.craft,g.craft,run.count,splits),...bots.map(b=>row(b.craft,b.craft,b.count,b.splits))];
+        run.rows=rows;run.factors=pacing.factors(rows);
         for(const r of rows)adjust(r.id,run.factors.get(r.id)??1,dt);
       }
       const ret=update.call(this,dt);
+      if(run.clock)elapsed=run.clock.elapsed+(performance.now()-run.clock.at)/1000;
+      else if(grid||run.count>0)elapsed+=dt;
       for(const b of bots){
-        if(b.count<=size*course.laps&&crosses(b.previous,b.craft.position,gates[b.count%size]))b.count++;
+        if(b.count<=size*course.laps&&crosses(b.previous,b.craft.position,gates[b.count%size])){b.count++;b.splits.push(elapsed);}
         b.previous.copy(b.craft.position);
       }
-      if(run.count>0&&run.finish===null)elapsed+=dt;
+
       if(!mp&&run.finish===null&&crosses(previous,g.craft.position,gates[run.count%size])){
+        splits.push(elapsed);
+        if(Number.isFinite(reference[run.count]))splitDelta=elapsed-reference[run.count];
         run.count++;
-        if(run.count>size*course.laps){run.finish=elapsed;if(!best||elapsed<best){best=elapsed;localStorage.setItem(key,String(best));}}
+        if(run.count>size*course.laps){run.finish=elapsed;if(!best||elapsed<best){best=elapsed;localStorage.setItem(key,String(best));localStorage.setItem(key+'-splits',JSON.stringify(splits));}}
       }
       const laps=Math.max(0,Math.floor((run.count-1)/size));
       if(laps>completedLaps){lastLap=(run.finish??elapsed)-lapStart;lapStart=run.finish??elapsed;completedLaps=laps;}
@@ -188,11 +268,16 @@
       const done=run.finish!==null;
       hud.querySelector('strong').textContent=done?t('Ziel','Finish'):run.count===0?t('Startlinie durchfahren','Cross the start line'):
         t('Runde ','Lap ')+Math.min(course.laps,1+Math.floor((run.count-1)/size))+'/'+course.laps+' · '+(gate?t('Tor ','Gate ')+gate:'/ START');
-      hud.querySelector('span').textContent=(run.finish??elapsed).toFixed(2)+' s'+(lastLap?' · '+t('Letzte Runde ','Last lap ')+lastLap.toFixed(2)+' s':'')+(best?' · '+t('Bestzeit ','Best ')+best.toFixed(2)+' s':'')+(mp&&done?' · '+t('Warte auf das Feld','Waiting for finishers'):'');
-      hud.querySelector('button').hidden=mp||!done;
+      hud.querySelector('span').textContent=(run.finish??elapsed).toFixed(2)+' s'+(lastLap?' · '+t('Letzte Runde ','Last lap ')+lastLap.toFixed(2)+' s':'')+(best&&!mp?' · '+t('Bestzeit ','Best ')+best.toFixed(2)+' s':'')+(mp&&done?' · '+t('Warte auf das Feld','Waiting for finishers'):'');
+      guidance.hidden=done;homeButton.hidden=mp||!done;
+      const next=gates[gate],c=g.craft;
+      const bearing=Math.atan2(-(next.x-c.position.x),-(next.z-c.position.z));
+      arrow.style.transform='rotate('+(c.angle-bearing)+'rad)';
+      if(run.rows.length>1)standing.textContent=positionText(run.rows,mp?network.playerId:c);
+      else if(splitDelta!==null)standing.textContent=t('Zur Bestfahrt ','Best run ')+(splitDelta>=0?'+':'−')+Math.abs(splitDelta).toFixed(2)+' s';
       return ret;
     };
     return result;
   };
-  proto.remove=function(){active=null;hud.hidden=true;return remove.call(this);};
+  proto.remove=function(){gridSignal=null;active=null;hud.hidden=true;return remove.call(this);};
 })();

@@ -1,6 +1,7 @@
 """A race uses directional crossings, never client-reported lap counts or times."""
 import math
-from server.app import COURSE, RACE
+import time
+from server.app import COURSE, RACE, race_gate, viaduct
 from server.test_server import MultiplayerTests
 
 
@@ -34,3 +35,39 @@ class RaceTests(MultiplayerTests):
             self.assertEqual(progress['gate'],i+1)
         self.assertEqual(room['phase'],'waiting')
         self.assertGreater(progress['time'],0)
+
+    async def test_viaduct_grid_and_checkpoint_recovery(self):
+        host, guest = await self.connect(), await self.connect()
+        code = (await self.rpc(host, 'createGame', viaduct['id'], 3, 2))['result']
+        for ws, name in [(host, 'One'), (guest, 'Two')]:
+            await self.rpc(ws, 'join', code, 0, name)
+        await self.rpc(host, 'beginRoom')
+        await self.rpc(host, 'spawnMe')
+        await self.rpc(guest, 'spawnMe')
+        room = self.server.app['service'].rooms[code]
+        racer = room['players'][0]
+        progress = room['raceProgress'][racer.id]
+
+        async def cross(index):
+            x,z,dx,dz,height,_ = race_gate(viaduct, index)
+            for d in (-64,64):
+                pos = dict(X=x+dx*d,Y=height+96,Z=z+dz*d)
+                await self.rpc(host, 'setCraftState', racer.state | {'Position':pos})
+
+        room['raceStart'] = time.monotonic()+3
+        await cross(0)
+        self.assertEqual(progress['gate'], 0)
+        self.assertIsNone((await self.rpc(host,'resetCheckpoint'))['result'])
+        start = room['raceStart'] = time.monotonic()-5
+        for i in range(7):
+            await cross(i)
+        self.assertEqual(progress['gate'],7)
+        self.assertEqual(progress['start'], start)
+        target = (await self.rpc(host,'resetCheckpoint'))['result']
+        self.assertEqual(target['position']['Y'],608)
+        await cross(7)
+        self.assertEqual(progress['gate'],7)
+        await self.rpc(host,'setCraftState',racer.state | {'Position':target['position']})
+        await cross(7)
+        self.assertEqual(progress['gate'],8)
+        self.assertGreaterEqual(progress['splits'][-1],5)
