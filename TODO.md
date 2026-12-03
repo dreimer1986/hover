@@ -111,7 +111,7 @@ Quellen im Repository / Repository references: [Spielcode / Game code](web/2019-
 - [x] Zuerst Zeitfahren auf einer einfachen Teststrecke / Start with time trials on a simple test course.
 - [x] Startaufstellung und Countdown / Starting grid and countdown.
 - [x] Checkpoints in vorgeschriebener Reihenfolge und mit Überfahrtrichtung; Abkürzungen dürfen keine gültige Runde ergeben / Ordered directional checkpoints; shortcuts must not count as valid laps.
-- [ ] Rundenanzahl, Rundenzähler, Rundenzeiten, Gesamtzeit und Platzierung / Lap count, lap counter, lap times, total time and race position.
+- [x] Rundenanzahl, Rundenzähler, Rundenzeiten, Gesamtzeit und Platzierung / Lap count, lap counter, lap times, total time and race position.
 - [x] Zurücksetzen zum letzten gültigen Streckenpunkt / Reset to the last valid track point.
 - [x] Eigenes Renn-HUD statt Flaggenanzeigen / Race HUD replacing flag indicators.
 - [ ] Regeln für Waffen, platzierbare Hindernisse und Extras festlegen / Define rules for weapons, deployable obstacles and pickups.

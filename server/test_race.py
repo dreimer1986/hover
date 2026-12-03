@@ -1,4 +1,5 @@
 """A race uses directional crossings, never client-reported lap counts or times."""
+import asyncio
 import math
 import time
 from server.app import COURSE, RACE, race_gate, viaduct
@@ -10,6 +11,9 @@ class RaceTests(MultiplayerTests):
         ws = await self.connect()
         code = (await self.rpc(ws, 'createGame', RACE, 3, 2))['result']
         await self.rpc(ws, 'join', code, 0, 'Pilot')
+        for invalid in [2,7,True]:
+            self.assertIn('error',await self.rpc(ws,'configureRoom',RACE,3,False,invalid))
+        self.assertNotIn('error',await self.rpc(ws,'configureRoom',RACE,3,False,6))
         await self.rpc(ws, 'beginRoom')
         await self.rpc(ws, 'spawnMe')
         room = self.server.app['service'].rooms[code]
@@ -30,7 +34,8 @@ class RaceTests(MultiplayerTests):
         await cross(0, reverse=True)
         await cross(0, offset=2000)
         self.assertEqual(progress['gate'],0)
-        for i in range(COURSE['laps']*len(points)+1):
+        for i in range(6*len(points)+1):
+            await asyncio.sleep(.05)  # Two state updates per gate, within the WebSocket rate limit.
             await cross(i)
             self.assertEqual(progress['gate'],i+1)
         self.assertEqual(room['phase'],'waiting')

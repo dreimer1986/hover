@@ -12,29 +12,37 @@ const assert=require('node:assert/strict');
         await page.waitForFunction(()=>window.HoverCrafts?.list().some(e=>e.builtin));
         await page.selectOption('#modern-craft',await page.evaluate(()=>'custom_'+HoverCrafts.list().find(e=>e.builtin).hash));
       }
+      await page.selectOption('#modern-flags','4');
       await page.click('#enhanced-race');
+      assert.equal(await page.locator('.race-track').inputValue(),'50');
+      assert.equal(await page.locator('.race-laps').inputValue(),'4');
+      const laps=retro?6:3;
+      await page.selectOption('.race-laps',String(laps));
+      assert.equal(await page.locator('#modern-flags').inputValue(),String(laps));
       await page.selectOption('.race-track',String(course));
       await page.locator('.race-retro').setChecked(retro);
       await page.click('[data-section=race] button');
       await page.waitForSelector('#race-hud',{timeout:35000});
-      const result=await page.evaluate(()=>{
+      const result=await page.evaluate(laps=>{
         const game=Hover.router.currentView.game,hud=document.querySelector('#race-hud');
         const drone=game.world.drones[0].craft;
         if(drone.turnDrag!==game.craft.turnDrag||drone.drag!==game.craft.drag)throw Error('Solo rival handling mismatch');
-        if(Hover.router.currentView.options.mazeId===50&&!game.scene.children.some(m=>m.geometry?.faces?.length===68&&m.material?.side===THREE.DoubleSide)){
+        if(Hover.router.currentView.options.mazeId===50&&!game.scene.children.some(m=>m.geometry?.faces?.length===136&&m.material?.side===THREE.DoubleSide)){
           throw Error('Missing viaduct riser faces');
         }
         const pilot={craft:game.craft};
         HoverRace.driver(pilot,'hard');
         game.craftControllers[0].update=dt=>{pilot.update(dt);return true;};
-        let peak=0;
+        let peak=0,sawFinalLap=false;
         for(let i=0;i<35000;i++){
           game.updatePhysics(1/60);
           peak=Math.max(peak,game.world.getGroundHeightBelowPoint(game.craft.position));
-          if(!hud.querySelector('button').hidden)return {time:i/60,peak,hud:hud.innerText};
+          if(hud.firstElementChild.textContent.includes(laps+'/'+laps))sawFinalLap=true;
+          if(!hud.querySelector('button').hidden)return {time:i/60,peak,sawFinalLap,hud:hud.innerText};
         }
         throw Error('Unfinished '+hud.innerText+' '+JSON.stringify(game.craft.position));
-      });
+      },laps);
+      assert(result.sawFinalLap);
       console.log(course,retro,result);
       assert.match(result.hud,/1\/|2\/|3\//);
       if(course===50)assert(result.peak>=480);

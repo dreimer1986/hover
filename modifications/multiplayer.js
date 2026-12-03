@@ -27,9 +27,9 @@
         <button type="button" value="race">${t('Rennen','Race')}</button>
       </fieldset>
       <div class="modern-options"><label>Team<select id="mp-team"><option value="RED">${t('Rot','Red')}</option><option value="BLUE">${t('Blau','Blue')}</option></select></label>
-      <label>Arena<select id="mp-arena"><option value="44">1 · ${t('Stadt','City')}</option><option value="46">2 · ${t('Kanalisation','Sewer')}</option><option value="47">3 · ${t('Burg','Castle')}</option><option value="48">4 · Neon Causeway</option><option value="49">⏱ Switchback Circuit</option><option value="50">⏱ Skyline Viaduct</option></select></label>
+      <label>Arena<select id="mp-arena"><option value="44">1 · ${t('Stadt','City')}</option><option value="46">2 · ${t('Kanalisation','Sewer')}</option><option value="47">3 · ${t('Burg','Castle')}</option><option value="48">4 · Neon Causeway</option><option value="49">⏱ Switchback Circuit · ${t('Flach','Flat')}</option><option value="50">⏱ Skyline Viaduct · ${t('Treppe','Stairs')}</option></select></label>
       <label>${t('Grafik','Graphics')}<select id="mp-mode"><option value="modern">Modern</option><option value="retro">Retro</option></select></label>
-      <label>${t('Flaggen pro Team','Flags per team')}<select id="mp-flags"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label></div>
+      <label><span id="mp-count-label"></span><select id="mp-flags"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label></div>
       <p id="mp-settings-owner" role="note"></p><div id="mp-bots" class="modern-options"><label>${t('Bots · Rot','Bots · Red')}<select id="mp-bots-red">${[0,1,2,3,4].map(n=>`<option>${n}</option>`).join('')}</select></label><label>${t('Bots · Blau','Bots · Blue')}<select id="mp-bots-blue">${[0,1,2,3,4].map(n=>`<option>${n}</option>`).join('')}</select></label><label>${t('KI-Stärke','AI difficulty')}<select id="mp-ai"><option value="easy">${t('Leicht','Easy')}</option><option value="normal" selected>Normal</option><option value="hard">${t('Schwer','Hard')}</option></select></label><button id="mp-bots-apply">${t('Bots / KI übernehmen','Apply bots / AI')}</button></div><p id="mp-bots-help">${t('Bots belegen freie Spielerplätze (höchstens vier je Team) und sind automatisch bereit. Der Gastgeber muss die Partie im Browser geöffnet lassen.','Bots occupy free player slots (at most four per team) and are ready automatically. The host must keep the match open in the browser.')}</p><label>Hovercraft<select id="mp-craft"></select></label>
       <div id="mp-host-settings"><label>${t('Lobbyname','Lobby name')}<input id="mp-edit-name" maxlength="40"></label><label class="mp-checkbox"><input id="mp-edit-public" type="checkbox">${t('Öffentlich','Public')}</label><button id="mp-update-name" type="button">${t('Lobbydaten speichern','Save lobby settings')}</button><button id="mp-share" type="button">${t('Eigene Schiffe teilen / aktualisieren','Share / refresh custom crafts')}</button></div>
       <label>${t('Einladungslink','Invitation link')}<input id="mp-invite" readonly></label>
@@ -41,9 +41,9 @@
     <p id="mp-status" role="status" aria-live="polite"></p>`;
   const $=id=>panel.querySelector('#'+id)||document.getElementById(id)||HoverEnhanced.controls.get(id);
   $('modern-launcher').querySelector('.modern-card').appendChild(panel);
-  const comfort=document.createElement('div');comfort.id='mp-comfort';comfort.innerHTML=`<button id="mp-ready">${t('Bereit','Ready')}</button><label>${t('Kartenabstimmung','Map vote')}<select id="mp-vote"><option value="44">1 · City</option><option value="46">2 · Sewer</option><option value="47">3 · Castle</option><option value="48">4 · Neon Causeway</option><option value="49">⏱ Switchback Circuit</option><option value="50">⏱ Skyline Viaduct</option></select></label><button id="mp-vote-send">${t('Abstimmen','Vote')}</button><label>${t('Kartenrotation (Gastgeber)','Map rotation (host)')}<select id="mp-rotation"><option value="">${t('Aus','Off')}</option><option value="44,46,47,48">1 → 2 → 3 → 4</option><option value="48,47,46,44">4 → 3 → 2 → 1</option></select></label><p id="mp-vote-status"></p>`;
+  const comfort=document.createElement('div');comfort.id='mp-comfort';comfort.innerHTML=`<button id="mp-ready">${t('Bereit','Ready')}</button><label>${t('Kartenabstimmung','Map vote')}<select id="mp-vote"><option value="44">1 · City</option><option value="46">2 · Sewer</option><option value="47">3 · Castle</option><option value="48">4 · Neon Causeway</option><option value="49">⏱ Switchback Circuit · ${t('Flach','Flat')}</option><option value="50">⏱ Skyline Viaduct · ${t('Treppe','Stairs')}</option></select></label><button id="mp-vote-send">${t('Abstimmen','Vote')}</button><label>${t('Kartenrotation (Gastgeber)','Map rotation (host)')}<select id="mp-rotation"><option value="">${t('Aus','Off')}</option><option value="44,46,47,48">1 → 2 → 3 → 4</option><option value="48,47,46,44">4 → 3 → 2 → 1</option></select></label><p id="mp-vote-status"></p>`;
   $('mp-discipline').after(comfort);
-  let flagArena=44,raceArena=49;
+  let flagArena=44,raceArena=50;
   function isRace(id){return id===49||id===50;}
   const chat=document.createElement('div');chat.id='mp-quick';chat.hidden=true;chat.innerHTML=`<span id="mp-ping"></span><select id="mp-message" aria-label="${t('Schnellnachricht','Quick message')}"></select><button id="mp-send">${t('Senden','Send')}</button><span id="mp-chat-log" role="status"></span>`;document.getElementById('modern-toolbar').append(chat);
   const messages={hello:t('Hallo!','Hello!'),ready:t('Bereit!','Ready!'),help:t('Brauche Hilfe!','Need help!'),defend:t('Verteidigen!','Defend!'),attack:t('Angreifen!','Attack!'),thanks:t('Danke!','Thanks!'),gg:t('Gutes Spiel!','Good game!')};
@@ -170,7 +170,7 @@
     $('mp-bots-red').value=room.players.filter(p=>p.bot&&p.team==='RED').length;
     $('mp-bots-blue').value=room.players.filter(p=>p.bot&&p.team==='BLUE').length;
     $('mp-ai').value=room.aiDifficulty||'normal';
-    $('mp-settings-owner').textContent=!host?t('Arena, Grafik, Flaggenzahl, Bots, KI-Stärke und Rotation legt der Gastgeber fest. Über die Kartenabstimmung kannst du eine Arena vorschlagen.','The host chooses the arena, graphics, flag count, bots, AI difficulty and rotation. Use the map vote to suggest an arena.'):!waiting?t('Die Rundeneinstellungen sind während der Partie gesperrt.','Round settings are locked during the match.'):'';
+    $('mp-settings-owner').textContent=!host?t('Arena, Grafik, Flaggen- oder Rundenzahl, Bots, KI-Stärke und Rotation legt der Gastgeber fest. Über die Kartenabstimmung kannst du eine Arena vorschlagen.','The host chooses the arena, graphics, flag or lap count, bots, AI difficulty and rotation. Use the map vote to suggest an arena.'):!waiting?t('Die Rundeneinstellungen sind während der Partie gesperrt.','Round settings are locked during the match.'):'';
     for(const id of ['mp-arena','mp-flags','mp-mode','mp-rotation','mp-bots-red','mp-bots-blue','mp-ai'])$(id).setAttribute('aria-describedby','mp-settings-owner');
     $('mp-edit-name').value=room.name||'';$('mp-edit-public').checked=!!room.public;
     $('mp-share').disabled=$('mp-update-name').disabled=!waiting||busy;
@@ -180,8 +180,12 @@
     $('mp-craft').replaceChildren(...craftOptions.map(([id,name])=>{const o=document.createElement('option');o.value=id;o.textContent=name;return o;}));
     if(own)$('mp-craft').value=own.profile;$('mp-craft').disabled=!waiting||busy;
     for(const id of ['mp-arena','mp-flags','mp-mode'])$(id).disabled=!host||!waiting||busy;
-    $('mp-flags').closest('label').hidden=isRace(room.maze);
-    $('mp-arena').value=String(room.maze);$('mp-flags').value=String(room.flagCount);$('mp-mode').value=room.retro?'retro':'modern';
+    $('mp-count-label').textContent=racing?t('Runden','Laps'):t('Flaggen je Team','Flags per team');
+    if(racing&&room.raceLaps===undefined){
+      $('mp-flags').disabled=true;
+      $('mp-count-label').textContent=t('Runden (änderbar ab Server 0.7.6)','Laps (adjustable with server 0.7.6+)');
+    }
+    $('mp-arena').value=String(room.maze);$('mp-flags').value=String(racing?(room.raceLaps??3):room.flagCount);$('mp-mode').value=room.retro?'retro':'modern';
     $('mp-begin').disabled=!host||!waiting||busy||(!isRace(room.maze)&&new Set(room.players.map(p=>p.team)).size!==2)||!room.players.every(p=>p.lobbyReady&&p.connected!==false);
     $('mp-finish').hidden=!host;$('mp-finish').disabled=!waiting||busy;
     const link=new URL(location.href);link.hash='';link.search='';link.searchParams.set('room',room.code);link.searchParams.set('server',$('mp-server').value);$('mp-invite').value=link.href;
@@ -224,7 +228,10 @@
     guarded(()=>rpc('configureRoom',maze,room.flagCount,room.retro));
   };
   for(const id of ['mp-arena','mp-flags','mp-mode'])$(id).onchange=()=>{
-    const settings=[Number($('mp-arena').value),Number($('mp-flags').value),$('mp-mode').value==='retro'];guarded(()=>rpc('configureRoom',...settings));
+    const count=Number($('mp-flags').value),racing=isRace(room.maze);
+    const settings=[Number($('mp-arena').value),racing?room.flagCount:count,$('mp-mode').value==='retro'];
+    if(racing&&room.raceLaps!==undefined)settings.push(count);
+    guarded(()=>rpc('configureRoom',...settings));
   };
   $('mp-ready').onclick=()=>guarded(()=>rpc('setReady',!room.players.find(p=>p.id===playerId)?.lobbyReady));
   $('mp-vote-send').onclick=()=>guarded(()=>rpc('voteMap',Number($('mp-vote').value)));
@@ -252,7 +259,7 @@
       if(window.HoverAudio)await new Promise(resolve=>Hover.audio.loadSounds(resolve));
       if(generation!==launchGeneration||!room)return;
       Hover.router.navigate('multiplayer-room',{trigger:false});
-      Hover.router.setCurrentView(new Hover.views.GameView({gameId:room.code,mazeId:room.maze,retro:room.retro,aiDifficulty:room.aiDifficulty,playerName:$('mp-name').value.trim(),craftProfile:Hover.Profiles.fromId(room.players.find(p=>p.id===playerId).profile)}));
+      Hover.router.setCurrentView(new Hover.views.GameView({gameId:room.code,mazeId:room.maze,raceLaps:room.raceLaps??3,retro:room.retro,aiDifficulty:room.aiDifficulty,playerName:$('mp-name').value.trim(),craftProfile:Hover.Profiles.fromId(room.players.find(p=>p.id===playerId).profile)}));
       setTimeout(()=>{if(game&&generation===launchGeneration)game.useMazeId(room.maze);},0);return;
     }
     if(event==='raceLights'){window.HoverRace?.lights(...args);return;}

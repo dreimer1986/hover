@@ -20,14 +20,18 @@
     const risers=new THREE.Geometry();
     function riser(left,right,bottom,top){
       if(bottom===top)return;
+      const base=Math.min(bottom,top),crest=Math.max(bottom,top);
+      // A narrow light edge above a flat vertical face keeps the right angle
+      // visible even when the eye is level with the next tread.
       const n=risers.vertices.length;
-      [bottom,top]=[Math.min(bottom,top),Math.max(bottom,top)];
-      for(const [p,y] of [[left,bottom],[right,bottom],[right,top],[left,top]]){
-        risers.vertices.push(new THREE.Vector3(p.X,y,p.Z));
+      for(const y of [base,crest-4,crest]){
+        risers.vertices.push(new THREE.Vector3(left.X,y,left.Z),new THREE.Vector3(right.X,y,right.Z));
       }
-      const shadow=new THREE.Color(0x757b86),lip=new THREE.Color(0xf1f6ff);
-      risers.faces.push(new THREE.Face3(n,n+1,n+2,undefined,[shadow,shadow,lip]),
-        new THREE.Face3(n,n+2,n+3,undefined,[shadow,lip,lip]));
+      for(const [offset,color] of [[0,0x8996a3],[2,0xe7edf3]]){
+        const i=n+offset;
+        risers.faces.push(new THREE.Face3(i,i+1,i+3,undefined,new THREE.Color(color)),
+          new THREE.Face3(i,i+3,i+2,undefined,new THREE.Color(color)));
+      }
     }
     const edges = [-1,1].map(side => corners.map((p,i) => {
       const a = gates[(i+size-1)%size], b = gates[i];
@@ -127,7 +131,13 @@
     return mesh;
   }
   const panel=document.createElement('div');
-  panel.innerHTML='<p>'+t('Drei Runden. Solo fliegender Start, mit Gegnern gemeinsame Startampel.','Three laps. Flying start solo, grid start with opponents.')+'</p><label>'+t('Strecke','Circuit')+' <select class="race-track">'+courses.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('')+'</select></label> <label><input type="checkbox" class="race-retro"> Retro</label> <label><input type="checkbox" class="race-bot" checked> '+t('KI mitfahren lassen','Race with AI')+'</label> <button type="button">▶ '+t('Starten','Start')+'</button>';
+  panel.innerHTML='<p>'+t('Solo fliegender Start, mit Gegnern gemeinsame Startampel.','Flying start solo, grid start with opponents.')+'</p><label>'+t('Strecke','Circuit')+' <select class="race-track">'+courses.map(c=>'<option value="'+c.id+'">'+c.name+(c.heights?t(' · Treppe',' · Stairs'):t(' · Flach',' · Flat'))+'</option>').join('')+'</select></label> <label>'+t('Runden','Laps')+' <select class="race-laps"></select></label> <label><input type="checkbox" class="race-retro"> Retro</label> <label><input type="checkbox" class="race-bot" checked> '+t('KI mitfahren lassen','Race with AI')+'</label> <button type="button">▶ '+t('Starten','Start')+'</button>';
+  panel.querySelector('.race-track').value='50';
+  const homeCount=api.controls.get('modern-flags'),raceCount=panel.querySelector('.race-laps');
+  raceCount.replaceChildren(...Array.from(homeCount.options,o=>o.cloneNode(true)));
+  raceCount.value=homeCount.value;
+  homeCount.addEventListener('change',()=>raceCount.value=homeCount.value);
+  raceCount.onchange=()=>homeCount.value=raceCount.value;
   api.registerSection('race',t('Zeitfahren','Time trial'),panel);
   panel.querySelector('button').onclick=async()=>{
     if(window.HoverMultiplayer?.room)return alert(t('Bitte zuerst die Lobby verlassen.','Leave the lobby first.'));
@@ -135,7 +145,7 @@
     const retro=panel.querySelector('.race-retro').checked;
     Hover.retro=retro;await new Promise(resolve=>Hover.audio.loadSounds(resolve));
     Hover.settings.setIntroMessageShown(true);api.closeSection();Hover.router.navigate('time-trial',{trigger:false});
-    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:Number(panel.querySelector('.race-track').value),retro,aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:panel.querySelector('.race-bot').checked,
+    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:Number(panel.querySelector('.race-track').value),retro,raceLaps:Number(homeCount.value),aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:panel.querySelector('.race-bot').checked,
       craftProfile:Hover.Profiles[api.controls.get('modern-craft').value]}));
   };
   const hud=document.createElement('div');
@@ -208,6 +218,7 @@
     const result=ready.call(this);
     if(this.options.mazeId!==course.id)return result;
     const g=this.game, mp=!!this.options.gameId;
+    const totalLaps=this.options.raceLaps??course.laps;
     this.el.classList.add('race-view');
     tune(g.craft);
     g.craft.angle=0;
@@ -215,7 +226,7 @@
     const geometry=new THREE.CubeGeometry(1,1,1);
     const risers=tracks.get(course.id).risers;
     if(risers.faces.length){
-      const material=new THREE.MeshBasicMaterial({color:Hover.retro?0xa2a3a6:0x7794ad,vertexColors:THREE.VertexColors,side:THREE.DoubleSide});
+      const material=new THREE.MeshBasicMaterial({color:Hover.retro?0xa2a3a6:0x7794ad,vertexColors:THREE.FaceColors,side:THREE.DoubleSide});
       g.scene.add(new THREE.Mesh(risers,material));
     }
     g.scene.add(finishBanner(Hover.retro));
@@ -258,7 +269,7 @@
       }
       driver(bot,this.options.aiDifficulty||'normal');
     }
-    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+course.id+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro);
+    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+course.id+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro)+(totalLaps===3?'':':laps-'+totalLaps);
     const splits=[];let reference=[];
     try{reference=JSON.parse(localStorage.getItem(key+'-splits'))||[];}catch(_){}
     let elapsed=0,lapStart=0,lastLap=0,completedLaps=0,highlight=-1,best=Number(localStorage.getItem(key))||0,splitDelta=null;
@@ -284,7 +295,7 @@
           adjust(p.controller?.actualCraft,target,dt);
         }
       } else if(bots.length){
-        const row=(id,craft,count,splits)=>({id,count,splits,time:splits.at(-1),x:craft.position.x,z:craft.position.z,finished:count>size*course.laps});
+        const row=(id,craft,count,splits)=>({id,count,splits,time:splits.at(-1),x:craft.position.x,z:craft.position.z,finished:count>size*totalLaps});
         const rows=[row(g.craft,g.craft,run.count,splits),...bots.map(b=>row(b.craft,b.craft,b.count,b.splits))];
         run.rows=rows;run.factors=pacing.factors(rows);
         for(const r of rows)adjust(r.id,run.factors.get(r.id)??1,dt);
@@ -293,7 +304,7 @@
       if(run.clock)elapsed=run.clock.elapsed+(performance.now()-run.clock.at)/1000;
       else if(grid||run.count>0)elapsed+=dt;
       for(const b of bots){
-        if(b.count<=size*course.laps&&crosses(b.previous,b.craft.position,gates[b.count%size])){b.count++;b.splits.push(elapsed);}
+        if(b.count<=size*totalLaps&&crosses(b.previous,b.craft.position,gates[b.count%size])){b.count++;b.splits.push(elapsed);}
         b.previous.copy(b.craft.position);
       }
 
@@ -301,7 +312,7 @@
         splits.push(elapsed);
         if(Number.isFinite(reference[run.count]))splitDelta=elapsed-reference[run.count];
         run.count++;
-        if(run.count>size*course.laps){run.finish=elapsed;if(!best||elapsed<best){best=elapsed;localStorage.setItem(key,String(best));localStorage.setItem(key+'-splits',JSON.stringify(splits));}}
+        if(run.count>size*totalLaps){run.finish=elapsed;if(!best||elapsed<best){best=elapsed;localStorage.setItem(key,String(best));localStorage.setItem(key+'-splits',JSON.stringify(splits));}}
       }
       const laps=Math.max(0,Math.floor((run.count-1)/size));
       if(laps>completedLaps){lastLap=(run.finish??elapsed)-lapStart;lapStart=run.finish??elapsed;completedLaps=laps;}
@@ -317,7 +328,7 @@
       }
       const done=run.finish!==null;
       hud.querySelector('strong').textContent=done?t('Ziel','Finish'):run.count===0?t('Startlinie durchfahren','Cross the start line'):
-        t('Runde ','Lap ')+Math.min(course.laps,1+Math.floor((run.count-1)/size))+'/'+course.laps+' · '+(gate?t('Tor ','Gate ')+gate:'/ START');
+        t('Runde ','Lap ')+Math.min(totalLaps,1+Math.floor((run.count-1)/size))+'/'+totalLaps+' · '+(gate?t('Tor ','Gate ')+gate:'/ START');
       hud.querySelector('span').textContent=(run.finish??elapsed).toFixed(2)+' s'+(lastLap?' · '+t('Letzte Runde ','Last lap ')+lastLap.toFixed(2)+' s':'')+(best&&!mp?' · '+t('Bestzeit ','Best ')+best.toFixed(2)+' s':'')+(mp&&done?' · '+t('Warte auf das Feld','Waiting for finishers'):'');
       guidance.hidden=done;homeButton.hidden=mp||!done;
       const next=gates[gate],c=g.craft;

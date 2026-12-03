@@ -51,7 +51,7 @@ def crosses_gate(previous, current, index, course=COURSE):
     return abs(lateral) <= width and height-40 <= previous['Y'] + t*(current['Y']-previous['Y']) <= height+640
 
 
-VERSION = '0.7.5'
+VERSION = '0.7.6'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:
@@ -161,7 +161,7 @@ class Service:
                 'host': room['host'], 'phase': room['phase'], 'round': room['round'],
                 'name': room['name'], 'public': room['public'], 'rotation': room.get('rotation', []), 'votes': room.get('votes', {}),
                 'crafts': [{k: m[k] for k in ('hash', 'id', 'name')} for m in room['crafts'].values()],
-                'flagCount': room['flagCount'], 'retro': room['retro'], 'lastResult': room['lastResult'],
+                'flagCount': room['flagCount'], 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
                 'aiDifficulty': room.get('aiDifficulty', 'normal'),
                 'players': [{'bot': c.bot, 'id': c.id, 'name': c.name, 'team': c.team, 'ready': c.ready, 'lobbyReady': c.lobby_ready, 'connected': c.disconnected_at is None, 'profile': c.profile} for c in room['players']]}
 
@@ -265,7 +265,7 @@ class Service:
             room = {'code': code, 'maze': maze, 'capacity': team_size * 2, 'host': c.id,
                     'players': [], 'phase': 'waiting', 'created': time.monotonic(), 'flags': [], 'pods': [], 'bullets': {},
                     'name': name.strip(), 'public': public, 'crafts': {},
-                    'round': 0, 'flagCount': flags, 'retro': False, 'lastResult': None,
+                    'round': 0, 'flagCount': flags, 'raceLaps':3, 'retro': False, 'lastResult': None,
                     'aiDifficulty': 'normal', 'rotation': [], 'votes': {}, 'scores': {}, 'teamWins': {'RED': 0, 'BLUE': 0}}
             # An unjoined reservation is bound to this socket and expires too.
             room['owner'] = c.id
@@ -341,10 +341,13 @@ class Service:
                 if room['host'] != c.id:
                     raise ValueError('Only the host can change the lobby')
                 if method == 'configureRoom':
-                    maze, count, retro = args
+                    maze, count, retro = args[:3]
+                    laps = args[3] if len(args)==4 else room['raceLaps']
+                    if len(args) not in (3,4) or type(laps) is not int or not 3 <= laps <= 6:
+                        raise ValueError('Invalid race length')
                     if str(maze) not in MAPS or type(count) is not int or not 3 <= count <= 6 or type(retro) is not bool:
                         raise ValueError('Invalid round settings')
-                    room.update(maze=maze, flagCount=count, retro=retro)
+                    room.update(maze=maze, flagCount=count, retro=retro, raceLaps=laps)
                     for player in room['players']: player.lobby_ready = player.bot
                 elif method == 'configureBots':
                     red, blue, difficulty = args
@@ -483,7 +486,7 @@ class Service:
                         progress['start'] = room['raceStart'] or now
                     progress['gate'] += 1
                     progress['splits'].append(round(now-progress['start'],3))
-                    if gate == course['laps'] * len(course['corners']):
+                    if gate == room['raceLaps'] * len(course['corners']):
                         progress['time'] = round(now - progress['start'], 3)
                     await self.broadcast(room, 'raceGate', c.id, progress['gate'], progress['time'])
                     if all(p['time'] is not None for p in room['raceProgress'].values()):
