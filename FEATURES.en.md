@@ -73,3 +73,5 @@ Race pacing applies to humans and bots. The reference is the median distance alo
 Shaded risers close the steps on both Skyline Viaduct ramps. The single-player racing opponent uses the handling of the selected craft, including imports. AI difficulty changes throttle and cornering speed. Racing lines follow the starting lanes to leave space for passing.
 
 Wide view starts enabled on desktop and mobile. Touch controls start enabled on mobile. Change either default for this device under **☰ → Settings → On startup**. The in-game switches apply to the current session.
+
+**Battle.** Choose Battle from the home screen for a solo duel on the open Neon Causeway in Modern or Retro. Each craft starts with 100 health. Blue pulse pickups provide 14 rapid shots, red plasma pickups give eight slower, stronger shots. Shields last six seconds and springs let you jump over shots. Pickups return after ten seconds of play. Deplete the rival’s health to win.

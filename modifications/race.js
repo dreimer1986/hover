@@ -17,10 +17,19 @@
     const floors = [];
     // The driving surface stays with the archived floor physics. Vertical faces
     // are scenery so a 32-unit riser cannot act like a wall across the track.
-    const risers=new THREE.Geometry();
+    const risers=new THREE.Geometry(),deck=new THREE.Geometry();
+    function quad(vertices,color){
+      const offset=deck.vertices.length;
+      deck.vertices.push(...vertices.map(p=>new THREE.Vector3(p.X,p.Y,p.Z)));
+      for(const indices of [[0,1,2],[0,2,3]]){
+        deck.faces.push(new THREE.Face3(...indices.map(i=>offset+i),undefined,new THREE.Color(color)));
+        deck.faceVertexUvs[0].push(indices.map(i=>new THREE.Vector2(vertices[i].X/256,(vertices[i].Z+vertices[i].Y)/256)));
+      }
+    }
     function riser(left,right,bottom,top){
       if(bottom===top)return;
-      const base=Math.min(bottom,top),crest=Math.max(bottom,top);
+      // Overlap the horizontal faces slightly to seal subpixel cracks at oblique angles.
+      const base=Math.min(bottom,top)-1,crest=Math.max(bottom,top)+1;
       // A narrow light edge above a flat vertical face keeps the right angle
       // visible even when the eye is level with the next tread.
       const n=risers.vertices.length;
@@ -51,12 +60,28 @@
         riser(a,d,previous,height);
         if(k===steps-1)riser(b,c,height,high);
         previous=height;
+        if(height>0){
+          // Render an opaque tread above the legacy static pass and close the sides
+          // down to ground level, including the elevated bend between ramps.
+          const top=[a,b,c,d].map((p,index)=>{
+            const lip=index===0||index===3?-2:2;
+            return point(p.X+lip*gates[i].dx,p.Z+lip*gates[i].dz,p.Y);
+          });
+          const bottom=top.map(p=>({...p,Y:0}));
+          quad(top,k%2?0xa9bac7:0xc2cbd3);quad(bottom,0x697984);
+          for(const [i,j] of [[0,1],[3,2]])quad([top[i],top[j],bottom[j],bottom[i]],0x818e98);
+          // Full-height end caps inside each block also back the decorative risers.
+          for(const [left,right,sign] of [[0,3,1],[1,2,-1]]){
+            const cap=[top[left],top[right],bottom[right],bottom[left]].map(p=>point(p.X+sign*gates[i].dx,p.Z+sign*gates[i].dz,p.Y));
+            quad(cap,0x8795a1);
+          }
+        }
         floors.push({Texture:'FBASE_01',Points:[a,b,c,d,a]});
       }
     }
     Hover.json.mazes[course.id]={MazeId:course.id,Name:course.name,Scheme:'Maze1',Order:0,Walls:walls,Floors:floors,
       Flags:[],Pods:[],Beacons:corners,Spawns:course.Spawns||courses[0].Spawns};
-    return {course,corners,gates,size,risers,pacing:HoverRacePacing(course.corners)};
+    return {course,corners,gates,size,risers,deck,pacing:HoverRacePacing(course.corners)};
   }
   const tracks=new Map(courses.map(c=>[c.id,buildTrack(c)]));
   let {course,corners,gates,size,pacing}=tracks.get(49);
@@ -227,7 +252,13 @@
     const risers=tracks.get(course.id).risers;
     if(risers.faces.length){
       const material=new THREE.MeshBasicMaterial({color:Hover.retro?0xa2a3a6:0x7794ad,vertexColors:THREE.FaceColors,side:THREE.DoubleSide});
-      g.scene.add(new THREE.Mesh(risers,material));
+      const fronts=new THREE.Mesh(risers,material);fronts.frustumCulled=false;g.scene.add(fronts);
+      const deck=new THREE.Mesh(tracks.get(course.id).deck,new THREE.MeshBasicMaterial({
+        map:Hover.Editor.schemeLoader.getTexture('FBASE_01'),vertexColors:THREE.FaceColors,side:THREE.DoubleSide,
+        polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1
+      }));
+      deck.name='Viaduct deck';deck.frustumCulled=false;g.scene.add(deck);
+      g.raisedRaceDeck=true;
     }
     g.scene.add(finishBanner(Hover.retro));
     const arches=gates.map(gate=>{

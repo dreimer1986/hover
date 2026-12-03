@@ -30,6 +30,7 @@
         </div>
         <button id="modern-play" class="homeButton" type="button">${hoverLocale.lang==='de'?'Flaggenjagd':'Flag hunt'}</button>
         <button id="enhanced-race" class="homeButton" type="button">${hoverLocale.lang==='de'?'Rennen':'Race'}</button>
+        <button id="enhanced-battle" class="homeButton" type="button">Battle</button>
         <button id="enhanced-multiplayer" class="homeButton" type="button">Multiplayer</button>
         <button id="modern-retro" class="homeButton" type="button">Retro</button>
         <p id="enhanced-unlock-message" role="status" aria-live="polite"></p>

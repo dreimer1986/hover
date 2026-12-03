@@ -302,3 +302,10 @@ html:not(.modern-wide) .modern #dash-top { transform:scale(var(--preference-hud,
 #hover-settings .start-layout { margin:0 0 1rem; padding:.5rem .85rem; border:1px solid #73627f; }
 #hover-settings .start-layout label { display:inline-flex; align-items:center; gap:.4em; margin:.25rem 1rem .25rem 0; cursor:pointer; }
 #hover-settings .start-layout input { width:1.15em; height:1.15em; accent-color:#ec8d28; }
+#battle-hud { position:fixed; z-index:90; left:50%; top:.5rem; transform:translateX(-50%); text-align:center; background:#0b1528e8; color:white; border-bottom:3px solid #00e9ad; padding:.4rem .8rem; font:600 1rem/1.35 sans-serif; pointer-events:none; }
+#battle-hud progress { width:6em; accent-color:#00e9ad; }
+#battle-hud div:nth-child(2) progress { accent-color:#ff694f; }
+#battle-hud button { pointer-events:auto; }
+.battle-view #flag_counts,.battle-view #dash-top { display:none !important; }
+
+#battle-hud[hidden],#battle-hud [hidden] { display:none !important; }

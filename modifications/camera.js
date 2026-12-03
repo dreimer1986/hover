@@ -15,7 +15,11 @@
    const craft=g.craft,pos=craft.position,front=g.camera.position,short=g.shortCamera.position,rx=g.camera.rotation.x,sx=g.shortCamera.rotation.x,light=g.spotLight.position,order=g.camera.rotation.order,shortOrder=g.shortCamera.rotation.order;
    let distance=window.HoverPreferences?.values.camera||430,camera=null;
    // Never push the camera inside the craft when a wall is immediately behind it.
-   for(;distance>=240;distance-=40){const candidate=new THREE.Vector3(pos.x+Math.sin(craft.angle)*distance,pos.y+distance*.3,pos.z+Math.cos(craft.angle)*distance);if(!g.world.getCollisionXYZ(pos.x,pos.y,pos.z,candidate.x,candidate.y,candidate.z)){camera=candidate;break;}}
+   for(;distance>=240;distance-=40){const candidate=new THREE.Vector3(pos.x+Math.sin(craft.angle)*distance,pos.y+distance*.3,pos.z+Math.cos(craft.angle)*distance);if(g.raisedRaceDeck){
+     const surface=g.world.getGroundHeightBelowPoint(new THREE.Vector3(candidate.x,10000,candidate.z));
+     candidate.y=Math.max(candidate.y,surface+64);
+   }
+   if(!g.world.getCollisionXYZ(pos.x,pos.y,pos.z,candidate.x,candidate.y,candidate.z)){camera=candidate;break;}}
    if(!camera){mesh.visible=false;return draw.call(this,dt);}
    g.camera.position=camera;g.shortCamera.position=camera;g.spotLight.position=camera.clone();g.camera.rotation.order=g.shortCamera.rotation.order='YXZ';g.camera.rotation.x=g.shortCamera.rotation.x=-.18;
    mesh.position.copy(pos);mesh.position.y-=60;mesh.rotation.y=craft.angle;

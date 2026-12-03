@@ -148,7 +148,7 @@
     chat.hidden=!room;
     $('mp-connect').hidden=!!room;$('mp-lobby').hidden=!room;
     for(const id of ['mp-create','mp-join'])$(id).disabled=busy;
-    $('enhanced-race').disabled=$('modern-play').disabled=$('modern-retro').disabled=!!room||busy;
+    $('enhanced-battle').disabled=$('enhanced-race').disabled=$('modern-play').disabled=$('modern-retro').disabled=!!room||busy;
     $('enhanced-single-options').hidden=!!room;
     if(!room)return;
     panel.hidden=false;

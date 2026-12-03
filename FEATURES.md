@@ -73,3 +73,5 @@ Der Feldausgleich im Rennen gilt für Menschen und Bots. Bezugsgröße ist die m
 Auf Skyline Viaduct schließen schattierte Stirnflächen die Stufen auf beiden Rampen. Der Einzelspieler-Renngegner übernimmt die Fahrwerte des gewählten Schiffs, auch bei importierten Schiffen. Die KI-Stärke beeinflusst Gas und Kurventempo. In der Startspur versetzte Fahrlinien lassen Platz zum Überholen.
 
 Großansicht ist auf PC und Mobilgeräten beim Start aktiv, die Touch-Steuerung nur auf Mobilgeräten. Unter **☰ → Einstellungen → Beim Start** lassen sich beide Vorgaben für das aktuelle Gerät ändern. Die Schalter im Spiel gelten für die laufende Sitzung.
+
+**Battle.** Über „Battle“ im Hauptmenü startet ein Einzelspieler-Duell auf der offenen Neon Causeway in Modern oder Retro. Beide Schiffe beginnen mit 100 Lebenspunkten. Blaue Impulspakete liefern 14 schnelle Schüsse, rote Plasmapakete acht langsamere, stärkere Schüsse. Ein Schild schützt sechs Sekunden, eine Sprungfeder erlaubt das Überspringen von Schüssen. Items erscheinen nach zehn Spielsekunden erneut. Wer den gegnerischen Lebensbalken leert, gewinnt.

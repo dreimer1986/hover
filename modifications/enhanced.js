@@ -27,7 +27,8 @@
     hole.setAttribute('aria-label',t('Geheime Stelle im Hover-Logo','Secret spot in the Hover logo'));
     hole.addEventListener('click',unlock);title.appendChild(hole);
     const buttons=this.el.querySelector('#homeButtons');buttons.replaceChildren();
-    for(const id of ['modern-play','enhanced-race','enhanced-multiplayer','modern-retro'])buttons.appendChild($(id));
+    for(const id of ['modern-play','enhanced-race','enhanced-battle','enhanced-multiplayer','modern-retro'])buttons.appendChild($(id));
+    $('enhanced-battle').onclick=()=>api.openSection('battle');
     $('enhanced-race').onclick=()=>api.openSection('race');
     content.appendChild($('modern-launcher'));
     api.installPreview?.();
@@ -48,7 +49,7 @@
   };
   home.remove=function(){
     // Keep reusable controls alive when the archived router removes this view.
-    for(const id of ['modern-play','enhanced-race','enhanced-multiplayer','modern-retro','modern-launcher']) {
+    for(const id of ['modern-play','enhanced-race','enhanced-battle','enhanced-multiplayer','modern-retro','modern-launcher']) {
       const el=$(id); if(el&&this.el.contains(el))api.ui.appendChild(el);
     }
     return remove.call(this);
