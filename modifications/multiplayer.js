@@ -22,6 +22,10 @@
       <div class="mp-join"><input id="mp-code" maxlength="6" aria-label="${t('Raumcode','Room code')}" placeholder="ABC123" spellcheck="false"><button id="mp-join" type="button">${t('Beitreten','Join')}</button></div>
     </div>
     <div id="mp-lobby" hidden><p id="mp-room"></p><ul id="mp-players"></ul>
+      <fieldset id="mp-discipline"><legend>${t('Spielmodus','Game mode')}</legend>
+        <button type="button" value="flags">${t('Flaggenjagd','Flag hunt')}</button>
+        <button type="button" value="race">${t('Rennen','Race')}</button>
+      </fieldset>
       <div class="modern-options"><label>Team<select id="mp-team"><option value="RED">${t('Rot','Red')}</option><option value="BLUE">${t('Blau','Blue')}</option></select></label>
       <label>Arena<select id="mp-arena"><option value="44">1 · ${t('Stadt','City')}</option><option value="46">2 · ${t('Kanalisation','Sewer')}</option><option value="47">3 · ${t('Burg','Castle')}</option><option value="48">4 · Neon Causeway</option><option value="49">⏱ Switchback Circuit</option></select></label>
       <label>${t('Grafik','Graphics')}<select id="mp-mode"><option value="modern">Modern</option><option value="retro">Retro</option></select></label>
@@ -38,7 +42,8 @@
   const $=id=>panel.querySelector('#'+id)||document.getElementById(id)||HoverEnhanced.controls.get(id);
   $('modern-launcher').querySelector('.modern-card').appendChild(panel);
   const comfort=document.createElement('div');comfort.id='mp-comfort';comfort.innerHTML=`<button id="mp-ready">${t('Bereit','Ready')}</button><label>${t('Kartenabstimmung','Map vote')}<select id="mp-vote"><option value="44">1 · City</option><option value="46">2 · Sewer</option><option value="47">3 · Castle</option><option value="48">4 · Neon Causeway</option><option value="49">⏱ Switchback Circuit</option></select></label><button id="mp-vote-send">${t('Abstimmen','Vote')}</button><label>${t('Kartenrotation (Gastgeber)','Map rotation (host)')}<select id="mp-rotation"><option value="">${t('Aus','Off')}</option><option value="44,46,47,48">1 → 2 → 3 → 4</option><option value="48,47,46,44">4 → 3 → 2 → 1</option></select></label><p id="mp-vote-status"></p>`;
-  $('mp-lobby').prepend(comfort);
+  $('mp-discipline').after(comfort);
+  let flagArena=44;
   const chat=document.createElement('div');chat.id='mp-quick';chat.hidden=true;chat.innerHTML=`<span id="mp-ping"></span><select id="mp-message" aria-label="${t('Schnellnachricht','Quick message')}"></select><button id="mp-send">${t('Senden','Send')}</button><span id="mp-chat-log" role="status"></span>`;document.getElementById('modern-toolbar').append(chat);
   const messages={hello:t('Hallo!','Hello!'),ready:t('Bereit!','Ready!'),help:t('Brauche Hilfe!','Need help!'),defend:t('Verteidigen!','Defend!'),attack:t('Angreifen!','Attack!'),thanks:t('Danke!','Thanks!'),gg:t('Gutes Spiel!','Good game!')};
   for(const [value,text]of Object.entries(messages)){const o=document.createElement('option');o.value=value;o.textContent=text;$('mp-message').append(o);}
@@ -142,13 +147,20 @@
     chat.hidden=!room;
     $('mp-connect').hidden=!!room;$('mp-lobby').hidden=!room;
     for(const id of ['mp-create','mp-join'])$(id).disabled=busy;
-    $('modern-play').disabled=$('modern-retro').disabled=!!room||busy;
+    $('enhanced-race').disabled=$('modern-play').disabled=$('modern-retro').disabled=!!room||busy;
     $('enhanced-single-options').hidden=!!room;
     if(!room)return;
     panel.hidden=false;
     $('mp-room').textContent=`${room.name||t('Lobby','Lobby')} · ${room.code} · ${room.players.length}/${room.capacity} · ${t('Runde','Round')} ${room.round+1}`;
     $('mp-players').replaceChildren(...room.players.map(p=>{const li=document.createElement('li');li.textContent=`${p.name} · ${p.team==='RED'?t('Rot','Red'):t('Blau','Blue')}${p.bot?t(' · KI',' · AI'):''}${p.id===room.host?' ★':''} · ${p.lobbyReady?'✓':t('nicht bereit','not ready')}${p.connected===false?' · offline':''}`;if(room.host===playerId&&p.id!==playerId){const kick=document.createElement('button');kick.textContent=t('Entfernen','Remove');kick.onclick=()=>guarded(()=>rpc('kick',p.id));li.append(kick);}return li;}));
     const waiting=room.phase==='waiting',host=room.host===playerId;
+    const racing=room.maze===49;
+    if(!racing)flagArena=room.maze;
+    for(const button of $('mp-discipline').querySelectorAll('button')){
+      button.disabled=!host||!waiting||busy;
+      button.setAttribute('aria-pressed',String((button.value==='race')===racing));
+    }
+    for(const option of $('mp-arena').options)option.hidden=(option.value==='49')!==racing;
     $('mp-ready').disabled=!waiting||busy;$('mp-ready').setAttribute('aria-pressed',String(!!room.players.find(p=>p.id===playerId)?.lobbyReady));$('mp-ready').textContent=room.players.find(p=>p.id===playerId)?.lobbyReady?t('Nicht mehr bereit','Not ready'):t('Bereit','Ready');
     $('mp-rotation').disabled=!host||!waiting;$('mp-rotation').value=(room.rotation||[]).join(',');$('mp-vote-send').disabled=!waiting;
     $('mp-vote-status').textContent=Object.entries(room.votes||{}).map(([id,map])=>(room.players.find(p=>p.id===id)?.name||'?')+': '+({44:1,46:2,47:3,48:4,49:'Switchback Circuit'}[map])).join(' · ');
@@ -167,6 +179,7 @@
     $('mp-craft').replaceChildren(...craftOptions.map(([id,name])=>{const o=document.createElement('option');o.value=id;o.textContent=name;return o;}));
     if(own)$('mp-craft').value=own.profile;$('mp-craft').disabled=!waiting||busy;
     for(const id of ['mp-arena','mp-flags','mp-mode'])$(id).disabled=!host||!waiting||busy;
+    $('mp-arena').disabled||=racing;
     $('mp-flags').closest('label').hidden=room.maze===49;
     $('mp-arena').value=String(room.maze);$('mp-flags').value=String(room.flagCount);$('mp-mode').value=room.retro?'retro':'modern';
     $('mp-begin').disabled=!host||!waiting||busy||(room.maze!==49&&new Set(room.players.map(p=>p.team)).size!==2)||!room.players.every(p=>p.lobbyReady&&p.connected!==false);
@@ -202,8 +215,14 @@
   $('mp-share').onclick=()=>guarded(shareCrafts);
   $('mp-update-name').onclick=()=>{const values=[$('mp-edit-name').value.trim(),$('mp-edit-public').checked];guarded(()=>rpc('renameLobby',...values));};
   $('mp-craft').onchange=()=>{const id=Number($('mp-craft').value);guarded(async()=>{await rpc('selectCraft',id);const e=HoverCrafts.list().find(e=>e.id===id);$('modern-craft').value=e?'custom_'+e.hash:['Easy','Normal','Hard'][id];$('modern-craft').dispatchEvent(new Event('change'));});};
-  $('mp-list').onclick=()=>guarded(async()=>{await connect();const rooms=await rpc('listRooms');$('mp-directory').replaceChildren(...rooms.map(r=>{const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent=`${r.name} · ${r.players}/${r.capacity} · ${r.retro?'Retro':'Modern'} · ${r.flagCount}`;button.onclick=()=>guarded(()=>join(r.code));li.appendChild(button);return li;}));status(rooms.length?t('Lobby zum Beitreten auswählen.','Select a lobby to join.'):t('Keine öffentliche Lobby verfügbar.','No public lobby available.'));});
+  $('mp-list').onclick=()=>guarded(async()=>{await connect();const rooms=await rpc('listRooms');$('mp-directory').replaceChildren(...rooms.map(r=>{const li=document.createElement('li'),button=document.createElement('button');button.type='button';button.textContent=`${r.name} · ${r.players}/${r.capacity} · ${r.retro?'Retro':'Modern'} · ${r.maze===49?t('Rennen','Race'):t('Flaggenjagd','Flag hunt')+' · '+r.flagCount}`;button.onclick=()=>guarded(()=>join(r.code));li.appendChild(button);return li;}));status(rooms.length?t('Lobby zum Beitreten auswählen.','Select a lobby to join.'):t('Keine öffentliche Lobby verfügbar.','No public lobby available.'));});
   $('mp-team').onchange=()=>{const team=$('mp-team').value;guarded(()=>rpc('chooseTeam',team));};
+  $('mp-discipline').onclick=event=>{
+    const button=event.target.closest('button');
+    if(!button||button.disabled||button.getAttribute('aria-pressed')==='true')return;
+    const maze=button.value==='race'?49:flagArena;
+    guarded(()=>rpc('configureRoom',maze,room.flagCount,room.retro));
+  };
   for(const id of ['mp-arena','mp-flags','mp-mode'])$(id).onchange=()=>{
     const settings=[Number($('mp-arena').value),Number($('mp-flags').value),$('mp-mode').value==='retro'];guarded(()=>rpc('configureRoom',...settings));
   };

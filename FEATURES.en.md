@@ -64,7 +64,7 @@ Bots collect flags and pickups, use stairs and perform required jumps. Their fla
 
 Guests see dimmed, disabled host settings with an explanatory note. Map voting remains available.
 
-**Time trial:** Start Switchback Circuit under ☰ → Time trial, alone or with AI. Three flying laps, twelve directional gates including start/finish; the next gate has a yellow marker. Personal best totals are stored per craft and graphics mode. In multiplayer the host selects Switchback Circuit as the arena. Each racer is timed from crossing the line. When everyone finishes the lobby displays standings by elapsed time. Requires server 0.7.0 or later.
+**Time trial:** Start Switchback Circuit via Race beside Flag hunt on the home screen or via ☰ → Time trial, alone or with AI. Three flying laps, twelve directional gates including start/finish; the next gate has a yellow marker. Personal best totals are stored per craft and graphics mode. In multiplayer the host chooses Flag hunt or Race under Game mode in the lobby. Each racer is timed from crossing the line. When everyone finishes the lobby displays standings by elapsed time. Requires server 0.7.0 or later.
 
 Race profile: All race craft, including imports, have base top speeds from 1,850 to 1,998 course units/s (8% spread), scaled from the normal speed stat. Acceleration increases by 65%. Even with pack pacing, the speed cap stays between 1,832 and 2,015 units/s. The workshop previews the derived values. Steering and coasting follow the base profile. Red gates turn green when passed and reset each lap. A chequered banner marks the finish. The faster ruleset has separate personal records.
 
