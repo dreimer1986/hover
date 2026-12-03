@@ -71,3 +71,5 @@ Race profile: All race craft, including imports, have base top speeds from 1,850
 Race pacing applies to humans and bots. The reference is the median distance along the course among started, unfinished racers. Within 1.25% of a lap of the median, power stays neutral. Beyond this band the factor ramps up to −4% in front or +8% behind at 8.75% from the median. Speed and acceleration ease together with a 1.5-second time constant. This tuning starts separate new records for solo runs and runs with AI. [Mario Kart 64 · CPU speed control](https://github.com/n64decomp/mk64/blob/master/src/cpu_vehicles_camera_path/cpu_speed_control.inc.c#L194-L207)
 
 Shaded risers close the steps on both Skyline Viaduct ramps. The single-player racing opponent uses the handling of the selected craft, including imports. AI difficulty changes throttle and cornering speed. Racing lines follow the starting lanes to leave space for passing.
+
+Wide view starts enabled on desktop and mobile. Touch controls start enabled on mobile. Change either default for this device under **☰ → Settings → On startup**. The in-game switches apply to the current session.

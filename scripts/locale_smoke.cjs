@@ -27,7 +27,7 @@ const base = (process.env.HOVER_URL || 'http://127.0.0.1:8767/hover/').replace(/
       assert.equal(await p.locator('#modern-play').innerText(),lang==='de'?'Einzelspieler':'Single player');
       assert.equal(await p.locator('#modern-craft option').first().innerText(),lang==='de'?'Einfach':'Easy');
       await p.click('#modern-play');await p.waitForFunction(()=>Hover.router.currentView.playing);
-      await p.locator('.msgButton').click();await navigationClick(p,'#modern-wide');await navigationClick(p,'#modern-touch');
+      await p.locator('.msgButton').click();await navigationClick(p,'#modern-touch');
       await p.waitForTimeout(150);
       assert.match(await p.locator('#modern-readout').innerText(),lang==='de'?/Sprung .* Wand .* Tarnung .* Schild/:/Jump .* Wall .* Cloak .* Shield/);
       assert.equal((await p.locator('[data-action=jump]').innerText()).split('\n')[0],lang==='de'?'Sprung':'Jump');

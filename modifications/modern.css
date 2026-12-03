@@ -298,3 +298,7 @@ html:not(.modern-wide) .modern #dash-top { transform:scale(var(--preference-hud,
 #race-hud .race-arrow { display:inline-block; color:#ffe682; font-size:1.3em; }
 #race-hud > strong:not(:first-child) { display:block; font-size:1.4em; }
 #race-hud [hidden] { display:none !important; }
+
+#hover-settings .start-layout { margin:0 0 1rem; padding:.5rem .85rem; border:1px solid #73627f; }
+#hover-settings .start-layout label { display:inline-flex; align-items:center; gap:.4em; margin:.25rem 1rem .25rem 0; cursor:pointer; }
+#hover-settings .start-layout input { width:1.15em; height:1.15em; accent-color:#ec8d28; }

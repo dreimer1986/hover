@@ -2,11 +2,17 @@
 (function(){
  'use strict';
  const api=HoverEnhanced,de=hoverLocale.lang==='de',t=(a,b)=>de?a:b;
- let ready=sessionStorage.getItem('hover-input-ready')==='1',mode=hoverMobile?'touch':'off',pad=null,seen=false,armed=false,lastButtons=[],mapButton=false,menuNavigation=false;
+ let defaultTouch=hoverMobile;
+ let ready=sessionStorage.getItem('hover-input-ready')==='1',mode=defaultTouch?'touch':'off',pad=null,seen=false,armed=false,lastButtons=[],mapButton=false,menuNavigation=false;
  const root=document.documentElement,touch=document.getElementById('modern-touch'),selector=document.createElement('select');
  selector.id='modern-input-mode';selector.hidden=true;selector.setAttribute('aria-label',t('Eingabegerät','Input device'));
  selector.innerHTML=`<option value="off">${t('Aus','Off')}</option><option value="touch">Touch</option><option value="controller">Controller</option>`;touch.after(selector);
  function setMode(value){mode=value;armed=false;selector.value=value;api.setTouch(value==='touch');}
+ api.setTouchDefault=value=>{
+  defaultTouch=value;
+  if(mode!=='controller')setMode(value?'touch':'off');
+ };
+ touch.onclick=()=>setMode(mode==='touch'?'off':'touch');
  selector.onchange=()=>setMode(selector.value);
  function start(){ready=true;sessionStorage.setItem('hover-input-ready','1');root.classList.remove('input-gate');window.HoverAudio?.unlock();}
  api.installHome=function(el){
@@ -40,7 +46,7 @@
   pad=pads.find(p=>p?.connected&&p.mapping==='standard')||null;
   if(pad&&!seen){seen=true;touch.hidden=true;selector.hidden=false;setMode('controller');}
   selector.querySelector('[value=controller]').disabled=!pad;
-  if(!pad){armed=false;lastButtons=[];mapButton=false;if(mode==='controller')setMode(hoverMobile?'touch':'off');}
+  if(!pad){armed=false;lastButtons=[];mapButton=false;if(mode==='controller')setMode(defaultTouch?'touch':'off');}
   if(pad){
    if(!ready&&pad.buttons.some(b=>b.pressed))start();
    if(!armed&&neutral(pad)&&!document.hidden&&document.hasFocus())armed=true;
@@ -57,7 +63,7 @@
  const de=hoverLocale.lang==='de',details=document.createElement('details');details.className='enhanced-changes';
  const items=de?[
  'Ursprünglicher Startbildschirm, Schiffsvorschau und originale Schiffswerte.',
- 'Touch, Tastatur und Standard-Controller; Großansicht und Vollbild bleiben am PC optional.',
+ 'Großansicht beim Start auf PC und Mobilgeräten, Touch-Steuerung auf Mobilgeräten. Beide Startvorgaben sind in den Einstellungen änderbar.',
  'Große Radarübersicht mit M, Controller-Back-Taste oder Touch; zum Fahren wieder schließen.',
  'Vier Arenen in Modern und Retro, 3–6 Flaggen je Team und automatischer Einzelspieler-Kartenfortschritt.',
  'Die Mitte des O schaltet die Levelauswahl ein und aus, mit Originalklängen für Sieg und Niederlage.',
@@ -81,7 +87,7 @@
  'Beide Original-Webfassungen und Store-Pakete bleiben separat erhalten.'
  ]:[
  'Original home screen, craft preview and original craft statistics.',
- 'Touch, keyboard and standard controllers; expanded view and fullscreen remain optional on desktop.',
+ 'Wide view starts enabled on desktop and mobile, and touch controls start enabled on mobile. Both startup defaults are adjustable in Settings.',
  'Large radar with M, the controller Back button or touch; close it to resume driving.',
  'Four arenas in Modern and Retro, 3–6 flags per team and automatic single-player progression.',
  'The centre of the O toggles level selection with original victory/defeat sounds.',

@@ -14,7 +14,6 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    await p.evaluate(()=>{Hover.settings.setIntroMessageShown(true);Hover.settings.setSoundEnabled(false);Hover.audio.setEnabled(false);});
    await p.click('#modern-retro');await p.waitForFunction(()=>Hover.router.currentView.playing);
    assert.equal(await p.evaluate(()=>Hover.router.currentView.options.mazeId),46);assert.equal(await p.evaluate(()=>Hover.router.currentView.game.world.flags.length),12);
-   if(!mobile)await navigationClick(p,'#modern-wide');
    await p.waitForFunction(()=>document.querySelector('#flag_counts').width===150);
    await p.evaluate(()=>Hover.router.currentView.game.world.onWin.call());
    await p.waitForFunction(()=>Hover.router.currentView.options.mazeId===47&&Hover.router.currentView.playing,null,{timeout:20000});assert(await p.evaluate(()=>Hover.retro));assert.equal(await p.evaluate(()=>Hover.router.currentView.game.world.flags.length),12);

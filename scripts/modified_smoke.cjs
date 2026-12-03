@@ -91,9 +91,10 @@ const root = path.resolve(__dirname, '..');
       await mobile.evaluate(()=>{document.documentElement.requestFullscreen=undefined;document.documentElement.webkitRequestFullscreen=undefined;});
       await navigationClick(mobile,'#modern-full'); assert.match(await mobile.locator('#modern-status').innerText(),/nicht verfügbar/);await canvas(mobile,390,844);
     });
-    await check('Modified desktop options start off; fullscreen exits to classic layout', async () => {
+    await check('Desktop starts wide without touch; fullscreen restores a manually selected classic layout', async () => {
       await desktop.addInitScript(()=>sessionStorage.setItem('hover-input-ready','1'));await desktop.goto(base+'play/modified/'); await ready(desktop); await play(desktop);
-      assert.equal(await desktop.locator('#modern-wide').getAttribute('aria-pressed'),'false');
+      assert.equal(await desktop.locator('#modern-wide').getAttribute('aria-pressed'),'true');
+      await navigationClick(desktop,'#modern-wide');
       assert(!(await desktop.locator('#modern-controls').isVisible()));
       await navigationClick(desktop,'#modern-full'); await desktop.waitForFunction(()=>!!document.fullscreenElement);await desktop.waitForTimeout(200);await canvas(desktop,1280,800);
       await navigationClick(desktop,'#modern-full');await desktop.waitForFunction(()=>!document.fullscreenElement);assert.equal(await desktop.locator('#modern-wide').getAttribute('aria-pressed'),'false');

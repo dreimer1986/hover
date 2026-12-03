@@ -4,7 +4,7 @@
   const mobile = window.hoverMobile;
   const t = window.hoverLocale.t;
   const root = document.documentElement;
-  let wide = mobile, touch = mobile, currentGame = null, originalDimensions = null;
+  let wide = true, touch = mobile, currentGame = null, originalDimensions = null;
   let controller = null, view = null, lastSize = '', fullWasWide = null;
   const pointers = new Map();
   const directions = ['forward', 'reverse', 'left', 'right'];
@@ -77,9 +77,12 @@
     $('modern-touch').setAttribute('aria-pressed', touch);
     lastSize = '';
   }
+  HoverEnhanced.setWideDefault=value=>{
+    if(fullWasWide!==null)fullWasWide=value;
+    else {wide=value;sync();}
+  };
   $('modern-wide').onclick = () => { wide = !wide; sync(); };
   HoverEnhanced.setTouch=value=>{release();touch=value;sync();};
-  $('modern-touch').onclick = () => { release(); touch = !touch; sync(); };
   function status(text) { $('modern-status').textContent = t(text); }
   function fullscreenChanged() {
     const full = !!(document.fullscreenElement || document.webkitFullscreenElement);

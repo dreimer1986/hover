@@ -38,7 +38,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
     await b.waitForFunction(pos=>!HoverMultiplayer.game.world.pods.some(p=>p.location.x===pos.x&&p.location.z===pos.z),item);
     await a.evaluate(()=>{const c=HoverMultiplayer.game.craft;c.wallCount=1;c.placeWall();});await b.waitForFunction(()=>HoverMultiplayer.game.world.tempWalls.length>0);
    } else if(mode==='retro') {
-    await navigationClick(a,'#modern-wide');await a.waitForFunction(()=>document.querySelector('#flag_counts').width===150);
+    await a.waitForFunction(()=>document.querySelector('#flag_counts').width===150);
    }
    const flags=await a.evaluate(()=>HoverMultiplayer.game.world.flags.filter(f=>f.team!==HoverMultiplayer.game.craft.team).map(f=>({x:f.location.x,y:f.location.y,z:f.location.z})));
    for(let i=0;i<flags.length;i++){
