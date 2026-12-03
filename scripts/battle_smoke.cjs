@@ -36,15 +36,34 @@ const {chromium}=require('playwright-core');
           rival.position.y=496;player.fire();tick(60);
           if(rival.health!==100)throw Error('Shot hit above projectile height');
           rival.position.y=96;
-          for(let n=0;n<3;n++){player.fire();tick(60);}
-        }else tick(60*90);
+          drone.update=dt=>rival.update(dt,0,0);
+          player.fire();tick(60);
+          if(rival.health!==64||!rival.isProtected())throw Error('Missing protection after plasma hit');
+          tick(180);player.fire();tick(60);
+          if(rival.health!==64)throw Error('Damage leaked through hit protection');
+          tick(30);player.fire();tick(60);
+          if(rival.health!==28)throw Error('Blocked shot extended protection or craft regenerated');
+          tick(300);player.fire();tick(60);
+        }else{
+          const pod=w.pods.find(p=>p.location.x===19624);
+          rival.position.copy(pod.location);w.checkForPodHits(rival);
+          rival.position.set(12711,480,9611);rival.velocity.set(0,0,0);
+          player.position.set(16896,1632,16896);
+          let tookHit=false;
+          for(let second=0;second<90;second++){
+            tick(60);
+            if(player.health>0&&player.health<100&&player.isProtected())tookHit=true;
+            if(player.health<=0)break;
+          }
+          if(rival.position.y<1580||!tookHit)throw Error('Rival failed to recover on stairs and engage upstairs: '+rival.position.toArray());
+        }
         return {health:[player.health,rival.health],flags:w.flags.length,result:hud.innerText};
       },retro);
       assert.equal(result.flags,0);assert.match(result.result,retro?/Duel lost/:/Duel won/);
       await page.locator('#battle-hud button').click();
       await page.waitForSelector('#enhanced-battle');
       await page.waitForSelector('#battle-hud',{state:'hidden'});assert.deepEqual(errors,[]);
-      console.log('PASS',retro?'Retro bot victory':'Modern player victory, both weapons, shield and spring');
+      console.log('PASS',retro?'Retro stair recovery, player hit protection and bot victory':'Modern player victory, both weapons, shield and spring');
       await page.close();
     }
   }finally{await browser.close();}
