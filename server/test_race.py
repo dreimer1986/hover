@@ -76,3 +76,33 @@ class RaceTests(MultiplayerTests):
         await cross(7)
         self.assertEqual(progress['gate'],8)
         self.assertGreaterEqual(progress['splits'][-1],5)
+
+    async def test_free_for_all_battle_authority_and_next_round(self):
+        host, guest = await self.connect(), await self.connect()
+        code = (await self.rpc(host, 'createGame', 44, 3, 2))['result']
+        for ws, name in [(host, 'One'), (guest, 'Two')]:
+            await self.rpc(ws, 'join', code, 0, name)
+        await self.rpc(guest, 'chooseTeam', 'RED')
+        await self.rpc(host, 'configureRoom', 51, 3, False)
+        self.assertIn('error', await self.rpc(guest, 'voteMap', RACE))
+        await self.rpc(host, 'beginRoom')
+        await self.rpc(host, 'spawnMe')
+        await self.rpc(guest, 'spawnMe')
+        room = self.server.app['service'].rooms[code]
+        one, two = room['players']
+        self.assertEqual(one.team, two.team)
+        pilot = dict(health=100, kind=None, utility=None, ammo=0, shield=0, jumps=0,
+                     speed=1, speedTime=0, pickups=0, hits=0, blocks=0)
+        frame = dict(kinds=[], shots=[], walls=[], pilots={one.id:pilot, two.id:dict(pilot)})
+        self.assertIn('error', await self.rpc(guest, 'arcadeFrame', frame))
+        self.assertTrue((await self.rpc(host, 'arcadeFrame', frame))['result'])
+        self.assertFalse((await self.rpc(host, 'battleWinner', two.id))['result'])
+        frame['pilots'][one.id]['health'] = 0
+        await self.rpc(host, 'arcadeFrame', frame)
+        self.assertTrue((await self.rpc(host, 'battleWinner', two.id))['result'])
+        self.assertEqual(room['scores'][two.id]['wins'], 1)
+        self.assertEqual(room['phase'], 'waiting')
+        self.assertEqual(room['teamWins'], {'RED':0, 'BLUE':0})
+        await self.rpc(host, 'configureRoom', RACE, 3, True, 4, True)
+        self.assertTrue(room['raceItems'])
+        self.assertEqual(room['raceLaps'], 4)

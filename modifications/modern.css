@@ -309,3 +309,5 @@ html:not(.modern-wide) .modern #dash-top { transform:scale(var(--preference-hud,
 .battle-view #flag_counts,.battle-view #dash-top { display:none !important; }
 
 #battle-hud[hidden],#battle-hud [hidden] { display:none !important; }
+#race-item-hud { position:fixed; bottom:12%; left:50%; transform:translateX(-50%); background:#101a2ee8; color:white; padding:.3em .7em; pointer-events:none; z-index:89; }
+#race-item-hud button[hidden] { display:none; }

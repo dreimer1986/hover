@@ -11,7 +11,7 @@ The Hover! browser remake, with an extended edition and preserved original relea
 The extended edition is the default on desktop and mobile. It includes:
 
 - The original home screen with single player, multiplayer and Retro mode.
-- Single-player Battle duel on the open Neon Causeway with two weapon types, shields, springs and health bars.
+- Solo and multiplayer free-for-all battles and races, with five battle arenas, two circuits and optional racing items.
 - Wide view on desktop and mobile, plus touch controls and action buttons on mobile. Both startup defaults can be changed in Settings. Fullscreen is optional.
 - Four arenas in Modern and Retro, including Neon Causeway as map 4, three to six flags per team and automatic single-player map progression.
 - A hidden single-player level selector: press the centre of the **O** in the Hover logo to unlock it. Without unlocking, games start on map 1.
@@ -28,7 +28,7 @@ Pause, training, personal records, controller menus, workshop test drives, backu
 
 Open [hover.dreimer.de](https://hover.dreimer.de/), choose **Multiplayer**, enter a name and create a lobby or join using a room code. Choose your team; the host selects the arena, graphics and flag count. The lobby stays open after each round. **End lobby · Scores** displays the final totals.
 
-The Python/WebSocket server runs without Microsoft services in a Docker container on **8080/TCP**, exposed through an HTTPS reverse proxy. [Synology installation and updates](SERVER.en.md) · [Download container v0.8.1](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.8.1).
+The Python/WebSocket server runs without Microsoft services in a Docker container on **8080/TCP**, exposed through an HTTPS reverse proxy. [Synology installation and updates](SERVER.en.md) · [Download container v0.9.0](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.9.0).
 
 
 ## Run locally

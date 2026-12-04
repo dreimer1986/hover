@@ -114,7 +114,7 @@ Quellen im Repository / Repository references: [Spielcode / Game code](web/2019-
 - [x] Rundenanzahl, Rundenzähler, Rundenzeiten, Gesamtzeit und Platzierung / Lap count, lap counter, lap times, total time and race position.
 - [x] Zurücksetzen zum letzten gültigen Streckenpunkt / Reset to the last valid track point.
 - [x] Eigenes Renn-HUD statt Flaggenanzeigen / Race HUD replacing flag indicators.
-- [ ] Regeln für Waffen, platzierbare Hindernisse und Extras festlegen / Define rules for weapons, deployable obstacles and pickups.
+- [x] Regeln für Waffen, platzierbare Hindernisse und Extras festlegen / Define rules for weapons, deployable obstacles and pickups.
 - [x] Modern und Retro berücksichtigen / Support both Modern and Retro.
 - [x] Danach Multiplayer-Rennen mit den vorhandenen bis zu acht Spielern / Then add multiplayer races for the existing maximum of eight players.
 - [ ] Rennfortschritt, Checkpointfolge und Ergebnisse serverseitig prüfen / Validate progress, checkpoint order and results on the server.
@@ -206,7 +206,7 @@ Weitere Vorschläge, noch nicht zur Umsetzung freigegeben / Further suggestions,
 - [ ] Zuschauermodus mit Wechsel zwischen Spielern / Spectator mode with player switching.
 - [ ] Team-Symbole zusätzlich zu Farben an Flaggen, Radar und Schiffen / Team symbols alongside colours on flags, radar and crafts.
 - [ ] Optionale Herausforderungen, etwa ohne Sprung-Extras oder mit Zielzeit / Optional challenges such as no jump pickups or target times.
-- [ ] Battle-Modus mit passenden Regeln und Wertung; offene ursprüngliche Neon-Causeway-Karte dafür aufheben / Battle mode with suitable rules and scoring; preserve the original open Neon Causeway layout for it.
+- [x] Battle-Modus mit passenden Regeln und Wertung; offene ursprüngliche Neon-Causeway-Karte dafür aufheben / Battle mode with suitable rules and scoring; preserve the original open Neon Causeway layout for it.
 
 - [x] Lobby: gesperrte Gastgeberfelder erkennbar machen, Aktionen und Spielerzeilen ausrichten / Lobby: clearly distinguish disabled host settings, align actions and player rows.
 - [x] Neon Causeway für Flaggen umbauen: Bezirke, obere Trennwände, abgesenkte Höfe und separate Itemplätze; offene Fassung erhalten / Rework Neon Causeway for flags: districts, upper partitions, recessed courtyards and separate pickup positions; preserve the open layout.
@@ -230,14 +230,14 @@ Quelle: [vollständige Notizen](docs/planning/Hover-2026-11-27.txt). „Port“ 
 - [ ] Modiabhängige Balance prüfen: Chicago derzeit für Rennen zu langsam, schnelles Originalschiff und ReactOS Silver klar im Vorteil; drei weitere vom Nutzer erwähnte Modelle später konkret auswählen / Review mode-specific balance: Chicago is currently too slow for racing; the fast stock craft and ReactOS Silver have an advantage; identify the user's three additional models later.
 
 ### Modi — später / Modes — later
-- [ ] Rennen auf eigenen interessanten Strecken, keine bloßen Kreise: geordnete, richtungsabhängige Checkpoints, Runden/Ziel, Varianten mit und ohne Waffen / Racing on dedicated interesting tracks rather than simple circles: ordered directional checkpoints, laps/finish, armed and unarmed variants.
+- [x] Rennen auf eigenen interessanten Strecken, keine bloßen Kreise: geordnete, richtungsabhängige Checkpoints, Runden/Ziel, Varianten mit und ohne Waffen / Racing on dedicated interesting tracks rather than simple circles: ordered directional checkpoints, laps/finish, armed and unarmed variants.
 - [ ] Rennwaffen bevorzugt mit zeitweiligen Nachteilen statt dauerhaft zerstörten Schiffen: Verlangsamung, gestörte Lenkung, kurzer Motorausfall; Wirkungsdauer, Gegenmittel und Fairness festlegen / Prefer temporary race penalties over permanently destroyed crafts: slowdown, scrambled steering, brief engine disable; define durations, counterplay and fairness.
 - [x] Spielbarer Einzelspieler-Battle auf der offenen Neon Causeway mit Impuls, Plasma, Schild, Feder und Lebensbalken in Modern/Retro. / Playable single-player battle on the open arena with two weapons, shield, spring and health bars.
-- [ ] Battle-Multiplayer und weitere asymmetrische Arenen / Multiplayer battle and additional asymmetric arenas.
+- [x] Jeder-gegen-jeden in Battle und Rennen, fünf Battle-Karten, optionale Zufallsitems im Rennen. / Free-for-all battles and races, five battle maps and optional random racing items.
 
 Ursprünglicher Wunsch / Original request: Battle auf aufbewahrter offener Karte: Waffen einsammeln, mehrere futuristische Waffenarten, Lebensbalken statt Ballons, Schild als Abwehr und Sprung zum Ausweichen; abwechslungsreiche, auch asymmetrische Arenen / Battle on the preserved open map: collectible futuristic weapon types, health bars rather than balloons, shields and evasive jumps; varied, potentially asymmetric arenas.
 - [ ] Bewaffnetes Flaggen-Spiel als eigene Variante, klassisches unbewaffnetes Spiel erhalten. Zerstörte Schiffe respawnen und verlieren gesammelte Flaggen; Entscheidung offen: am Abschussort ablegen oder an ursprünglichen Ort zurücksetzen / Armed flag collection as a separate variant, retaining classic unarmed play. Destroyed crafts respawn and lose collected flags; decide between dropping flags at the destruction site and resetting them to their spawn.
-- [ ] Futuristische Entsprechungen zu Item-Rollen aus Mario Kart bewerten: Projektile/Strahlen, Schild, Sprung, Störeffekte; keine Nintendo-Figuren, Panzer oder Assets übernehmen / Evaluate futuristic equivalents of Mario Kart item roles: projectiles/beams, shields, jumps and disruption; do not copy Nintendo characters, shells or assets.
+- [x] Futuristische Entsprechungen zu Item-Rollen aus Mario Kart bewerten: Projektile/Strahlen, Schild, Sprung, Störeffekte; keine Nintendo-Figuren, Panzer oder Assets übernehmen / Evaluate futuristic equivalents of Mario Kart item roles: projectiles/beams, shields, jumps and disruption; do not copy Nintendo characters, shells or assets.
 
 ### Kartenwerkzeuge — Umsetzung zuletzt / Map tools — implement last
 - [ ] Erst vorhandenen Editor plus Importadapter erproben. Falls ungeeignet, eigenen Editor mit zoombarer Draufsicht, Höhen und optionaler 3D-Bearbeitung entwickeln / First trial an existing editor plus import adapter. If unsuitable, build a zoomable top-down editor with heights and optional 3D editing.

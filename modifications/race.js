@@ -156,7 +156,7 @@
     return mesh;
   }
   const panel=document.createElement('div');
-  panel.innerHTML='<p>'+t('Solo fliegender Start, mit Gegnern gemeinsame Startampel.','Flying start solo, grid start with opponents.')+'</p><label>'+t('Strecke','Circuit')+' <select class="race-track">'+courses.map(c=>'<option value="'+c.id+'">'+c.name+(c.heights?t(' · Treppe',' · Stairs'):t(' · Flach',' · Flat'))+'</option>').join('')+'</select></label> <label>'+t('Runden','Laps')+' <select class="race-laps"></select></label> <label><input type="checkbox" class="race-retro"> Retro</label> <label><input type="checkbox" class="race-bot" checked> '+t('KI mitfahren lassen','Race with AI')+'</label> <button type="button">▶ '+t('Starten','Start')+'</button>';
+  panel.innerHTML='<p>'+t('Solo fliegender Start, mit Gegnern gemeinsame Startampel.','Flying start solo, grid start with opponents.')+'</p><label>'+t('Strecke','Circuit')+' <select class="race-track">'+courses.map(c=>'<option value="'+c.id+'">'+c.name+(c.heights?t(' · Treppe',' · Stairs'):t(' · Flach',' · Flat'))+'</option>').join('')+'</select></label> <label>'+t('Runden','Laps')+' <select class="race-laps"></select></label> <label><input type="checkbox" class="race-retro"> Retro</label> <label><input type="checkbox" class="race-bot" checked> '+t('KI mitfahren lassen','Race with AI')+'</label> <label><input type="checkbox" class="race-items"> '+t('Items und Waffen','Items and weapons')+'</label> <button type="button">▶ '+t('Starten','Start')+'</button>';
   panel.querySelector('.race-track').value='50';
   const homeCount=api.controls.get('modern-flags'),raceCount=panel.querySelector('.race-laps');
   raceCount.replaceChildren(...Array.from(homeCount.options,o=>o.cloneNode(true)));
@@ -170,7 +170,7 @@
     const retro=panel.querySelector('.race-retro').checked;
     Hover.retro=retro;await new Promise(resolve=>Hover.audio.loadSounds(resolve));
     Hover.settings.setIntroMessageShown(true);api.closeSection();Hover.router.navigate('time-trial',{trigger:false});
-    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:Number(panel.querySelector('.race-track').value),retro,raceLaps:Number(homeCount.value),aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:panel.querySelector('.race-bot').checked,
+    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:Number(panel.querySelector('.race-track').value),retro,raceItems:panel.querySelector('.race-items').checked,raceLaps:Number(homeCount.value),aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:panel.querySelector('.race-bot').checked,
       craftProfile:Hover.Profiles[api.controls.get('modern-craft').value]}));
   };
   const hud=document.createElement('div');
@@ -200,7 +200,7 @@
     finally{run.recovering=false;reset.blur();}
   }
   reset.onclick=recover;
-  window.HoverRace={advance,driver,tune,recover,
+  window.HoverRace={pickupPositions:()=>gates.map(g=>point(g.x,g.z,g.height+96)),get driving(){return active&&!active.locked&&(active.mp||active.finish===null);},advance,driver,tune,recover,
     lights(delay,grid){gridSignal={green:performance.now()+delay*1000,grid};},
     field(rows,elapsed){
       if(!active)return;
@@ -300,7 +300,7 @@
       }
       driver(bot,this.options.aiDifficulty||'normal');
     }
-    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+course.id+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro)+(totalLaps===3?'':':laps-'+totalLaps);
+    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+course.id+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro)+(totalLaps===3?'':':laps-'+totalLaps)+(this.options.raceItems?':items':'');
     const splits=[];let reference=[];
     try{reference=JSON.parse(localStorage.getItem(key+'-splits'))||[];}catch(_){}
     let elapsed=0,lapStart=0,lastLap=0,completedLaps=0,highlight=-1,best=Number(localStorage.getItem(key))||0,splitDelta=null;

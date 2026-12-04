@@ -27,6 +27,15 @@ for course in COURSES.values():
     MAPS[str(course['id'])] = dict(Spawns=course.get('Spawns', COURSE['Spawns']), Flags=[], Pods=[])
 
 
+BATTLE_MAPS = {51: 51, 52: 44, 53: 46, 54: 47, 55: 48}
+for arena, source in BATTLE_MAPS.items():
+    MAPS[str(arena)] = MAPS[str(source)]
+
+
+def discipline(maze):
+    return 'battle' if maze in BATTLE_MAPS else 'race' if maze in COURSES else 'flags'
+
+
 def race_gate(course, index):
     points = course['corners']
     i, j = index % len(points), (index + 1) % len(points)
@@ -51,7 +60,7 @@ def crosses_gate(previous, current, index, course=COURSE):
     return abs(lateral) <= width and height-40 <= previous['Y'] + t*(current['Y']-previous['Y']) <= height+640
 
 
-VERSION = '0.8.1'
+VERSION = '0.9.0'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:
@@ -161,7 +170,7 @@ class Service:
                 'host': room['host'], 'phase': room['phase'], 'round': room['round'],
                 'name': room['name'], 'public': room['public'], 'rotation': room.get('rotation', []), 'votes': room.get('votes', {}),
                 'crafts': [{k: m[k] for k in ('hash', 'id', 'name')} for m in room['crafts'].values()],
-                'flagCount': room['flagCount'], 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
+                'flagCount': room['flagCount'], 'arcadeVersion':1, 'raceItems':room.get('raceItems',False), 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
                 'aiDifficulty': room.get('aiDifficulty', 'normal'),
                 'players': [{'bot': c.bot, 'id': c.id, 'name': c.name, 'team': c.team, 'ready': c.ready, 'lobbyReady': c.lobby_ready, 'connected': c.disconnected_at is None, 'profile': c.profile} for c in room['players']]}
 
@@ -231,7 +240,7 @@ class Service:
                 if type(args[0]) is not bool: raise ValueError('Invalid ready state')
                 c.lobby_ready = args[0]
             elif method == 'voteMap':
-                if str(args[0]) not in MAPS: raise ValueError('Unknown map')
+                if str(args[0]) not in MAPS or discipline(args[0]) != discipline(room['maze']): raise ValueError('Select a map for the current game mode')
                 room['votes'][c.id] = args[0]
             else:
                 if room['host'] != c.id: raise ValueError('Only the host may set the rotation')
@@ -342,12 +351,15 @@ class Service:
                     raise ValueError('Only the host can change the lobby')
                 if method == 'configureRoom':
                     maze, count, retro = args[:3]
-                    laps = args[3] if len(args)==4 else room['raceLaps']
-                    if len(args) not in (3,4) or type(laps) is not int or not 3 <= laps <= 6:
+                    items = args[4] if len(args)==5 else room.get('raceItems', False)
+                    laps = args[3] if len(args)>=4 else room['raceLaps']
+                    if len(args) not in (3,4,5) or type(items) is not bool or type(laps) is not int or not 3 <= laps <= 6:
                         raise ValueError('Invalid race length')
                     if str(maze) not in MAPS or type(count) is not int or not 3 <= count <= 6 or type(retro) is not bool:
                         raise ValueError('Invalid round settings')
-                    room.update(maze=maze, flagCount=count, retro=retro, raceLaps=laps)
+                    if discipline(maze) != discipline(room['maze']):
+                        room['votes'].clear()
+                    room.update(maze=maze, flagCount=count, retro=retro, raceLaps=laps, raceItems=items)
                     for player in room['players']: player.lobby_ready = player.bot
                 elif method == 'configureBots':
                     red, blue, difficulty = args
@@ -392,7 +404,9 @@ class Service:
                 best = max(counts.values())
                 if counts.get(room['maze'], 0) != best:
                     selected = next(m for m in counts if counts[m] == best)
-            if selected not in COURSES and len({p.team for p in room['players']}) != 2:
+            if selected in BATTLE_MAPS and len(room['players']) < 2:
+                raise ValueError('Battle needs two or more pilots')
+            if selected not in COURSES and selected not in BATTLE_MAPS and len({p.team for p in room['players']}) != 2:
                 raise ValueError('Both teams need at least one player')
             room['maze'] = selected
             room['votes'] = {}
@@ -433,7 +447,54 @@ class Service:
         if c.room and c.room['phase'] == 'waiting':
             return [] if method == 'setCraftState' else False
         room = self.playing(c)
-        if room['maze'] in COURSES and method in ('fireBullet', 'createTempWall', 'sendMyBulletHitCraft'):
+        if method in ('arcadeInput', 'arcadeFrame', 'battleWinner'):
+            if room['maze'] not in BATTLE_MAPS and not (room['maze'] in COURSES and room.get('raceItems')):
+                return False
+            if method == 'arcadeInput':
+                if args not in (['fire'], ['wall'], ['jump']):
+                    return False
+                host = next(p for p in room['players'] if p.id == room['host'])
+                await host.send({'event':'arcadeInput', 'args':[c.id, args[0]]})
+                return True
+            if c.id != room['host']:
+                raise ValueError('Only the host simulates arena items')
+            if method == 'arcadeFrame':
+                frame = args[0]
+                ids = {p.id for p in room['players']}
+                if set(frame['pilots']) != ids or len(frame['kinds']) > 128 or len(frame['shots']) > 128 or len(frame['walls']) > 64:
+                    raise ValueError('Invalid arena snapshot')
+                kinds = {None, 'pulse', 'plasma', 'spring', 'shield', 'wall', 'slow', 'boost'}
+                if any(k not in kinds for k in frame['kinds']):
+                    raise ValueError('Unknown pickup')
+                for pilot in frame['pilots'].values():
+                    if pilot['kind'] not in kinds or pilot['utility'] not in kinds or not 0 <= number(pilot['health']) <= 100:
+                        raise ValueError('Invalid pilot inventory')
+                    for key in ('ammo','shield','jumps','speed','speedTime','pickups','hits','blocks'):
+                        number(pilot[key])
+                for shot in frame['shots']:
+                    if shot['kind'] not in ('pulse','plasma') or shot['owner'] not in ids:
+                        raise ValueError('Invalid shot')
+                for obj in frame['shots'] + frame['walls']:
+                    for key in ('id','x','y','z','angle'):
+                        number(obj[key], 10000000)
+                room['arcadeFrame'] = frame
+                await self.broadcast(room, 'arcadeFrame', frame, exclude=c)
+                return True
+            frame = room.get('arcadeFrame')
+            if room['maze'] not in BATTLE_MAPS or not frame:
+                return False
+            alive = [p for p in room['players'] if frame['pilots'][p.id]['health'] > 0]
+            if len(alive) != 1 or args != [alive[0].id]:
+                return False
+            winner = alive[0]
+            room['phase'] = 'waiting'
+            room['lastResult'] = 'battle'
+            room['scores'][winner.id]['wins'] += 1
+            for p in room['players']:
+                p.lobby_ready = p.bot
+            await self.broadcast(room, 'battleEnded', self.info(room), winner.name)
+            return True
+        if (room['maze'] in COURSES or room['maze'] in BATTLE_MAPS) and method in ('fireBullet', 'createTempWall', 'sendMyBulletHitCraft'):
             return False
         if method in ('setBotStates', 'botAction'):
             if c.id != room['host'] or c.bot:
@@ -493,6 +554,8 @@ class Service:
                         standings = sorted([(p.name, room['raceProgress'][p.id]['time']) for p in room['players']], key=lambda row: row[1])
                         room['phase'] = 'waiting'
                         room['lastResult'] = 'race'
+                        winner = min(room['players'], key=lambda p: room['raceProgress'][p.id]['time'])
+                        room['scores'][winner.id]['wins'] += 1
                         for player in room['players']:
                             player.lobby_ready = player.bot
                         await self.broadcast(room, 'roundEnded', self.info(room), standings)
@@ -601,7 +664,7 @@ class Service:
         # Maps have fewer red spawns than some team sizes; use another
         # existing traversable spawn instead of inventing coordinates.
         spawn = (spawns[index] if index < len(spawns) else MAPS[str(room['maze'])]['Spawns'][-1]) | {'Team': c.team}
-        if room['maze'] in COURSES:
+        if room['maze'] in COURSES or room['maze'] in BATTLE_MAPS:
             spawn = MAPS[str(room['maze'])]['Spawns'][room['players'].index(c)] | {'Team':c.team}
         c.state = {'Position': vector(spawn), 'Velocity': {'X': 0, 'Y': 0, 'Z': 0}, 'AngleY': 0,
                    'EngineState': 0, 'TurnState': 0, 'ProtectionTime': 0, 'MaxSpeedModifier': 1,
@@ -622,8 +685,9 @@ class Service:
                 player.ready = True
         data = MAPS[str(room['maze'])]
         room['raceProgress'] = {p.id: {'gate': 0, 'start': None, 'time': None, 'splits': []} for p in room['players']} if room['maze'] in COURSES else {}
-        room['flags'] = [] if room['maze'] in COURSES else [dict(f, captured=False, captor=None) for f in select_flags(data['Flags'], room['flagCount'])]
-        room['pods'] = [dict(p, PodType=secrets.randbelow(8) + 1, active=True) for p in data['Pods']]
+        room['arcadeFrame'] = None
+        room['flags'] = [] if room['maze'] in COURSES or room['maze'] in BATTLE_MAPS else [dict(f, captured=False, captor=None) for f in select_flags(data['Flags'], room['flagCount'])]
+        room['pods'] = [] if room['maze'] in BATTLE_MAPS else [dict(p, PodType=secrets.randbelow(8) + 1, active=True) for p in data['Pods']]
         await self.broadcast(room, 'launch', self.info(room))
 
     async def websocket(self, request):

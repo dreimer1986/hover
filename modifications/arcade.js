@@ -1,0 +1,214 @@
+/* One simulation per round, run locally or by the lobby host. Guests render the
+   same pickups and projectiles and retain control of their own craft physics. */
+(function(){
+  'use strict';
+  const t=(de,en)=>hoverLocale.lang==='de'?de:en;
+  const {weapons}=HoverBattle;
+  const colors={pulse:weapons.pulse.color,plasma:weapons.plasma.color,boost:0x68faaf,slow:0xe798ff,wall:0xf2a147,shield:0x53bdf2,spring:0xffe251};
+  const names={pulse:weapons.pulse.name,plasma:'Plasma',boost:t('Schub','Boost'),slow:t('Bremspuls','Slow pulse'),wall:t('Wand','Wall'),shield:t('Schild','Shield'),spring:t('Feder','Spring')};
+  const kinds=Object.keys(colors),choose=list=>list[Math.floor(Math.random()*list.length)];
+  let active;
+  const proto=Hover.views.GameView.prototype,ready=proto.onSoundAndGameReady,remove=proto.remove;
+  proto.onSoundAndGameReady=function(){
+    const result=ready.call(this),opts=this.options,battle=HoverMaps.isBattle(opts.mazeId);
+    if(!battle&&!opts.raceItems)return result;
+    const g=this.game,w=g.world,mp=opts.gameId?HoverMultiplayer:null,own=mp?.playerId||'player';
+    const host=!mp||mp.room.host===own;
+    const slots=(battle?w.map.ArcadePods:HoverRace.pickupPositions()).map(p=>({location:new THREE.Vector3(p.X,p.Y,p.Z),wait:0}));
+    if(battle&&opts.mazeId===51){
+      for(const x of [14168,19624])slots.unshift({location:new THREE.Vector3(x,96,16384),wait:0});
+      if(!mp){g.craft.position.set(13568,96,16384);g.craft.angle=-Math.PI/2;
+        w.drones[0].craft.position.set(20224,96,16384);w.drones[0].craft.angle=Math.PI/2;}
+    }
+    const ids=mp?mp.room.players.map(p=>p.id):[own,...w.drones.map((_,i)=>'bot'+i)];
+    function members(){
+      if(!mp)return [{id:own,craft:g.craft},...w.drones.map((d,i)=>({id:ids[i+1],craft:d.craft,bot:true}))];
+      return mp.room?.players.map(p=>({id:p.id,craft:p.id===own?g.craft:g.players.players[p.id]?.craftObj,bot:p.bot})).filter(p=>p.craft)||[];
+    }
+    const state={kinds:slots.map((_,i)=>host?choose(battle&&i<2?['pulse','plasma']:kinds):null),
+      pilots:Object.fromEntries(ids.map(id=>[id,{health:100,shield:0,kind:null,ammo:0,utility:null,speed:1,speedTime:0,jumps:0,pickups:0,hits:0,blocks:0}]))};
+    if(host&&battle&&slots.length>1)state.kinds[1]=state.kinds[0]==='pulse'?'plasma':'pulse';
+    const shots=[],walls=[],models=hoverItemModels(colors),cooldowns=new Map(),rendered=new Map(),jumps=new Map();
+    const audioCounts={pickups:0,hits:0,blocks:0};
+    const wallGeo=new THREE.CubeGeometry(760,215,34),wallMat=new THREE.MeshBasicMaterial({color:0x59dff5,transparent:true,opacity:.65});
+    const hud=document.createElement('section');hud.id=battle?'battle-hud':'race-item-hud';this.el.append(hud);
+    if(battle)this.el.classList.add('battle-view');
+    const bars=new Map();
+    if(battle)for(const id of ids){
+      const label=document.createElement('div'),bar=document.createElement('progress');bar.max=100;
+      label.append(id===own?t('Du ','You '):(mp?.room.players.find(p=>p.id===id)?.name||'Rival')+' ',bar);bars.set(id,bar);hud.append(label);
+    }
+    const info=document.createElement('span'),home=document.createElement('button');hud.append(info,home);
+    home.hidden=true;home.textContent=t('Hauptmenü','Home');home.onclick=()=>HoverEnhanced.showHome();
+    let elapsed=0,serial=0,nextSync=0,ended=false,inFlight=false,nextRequest=0;
+    function entity(kind,pos,angle=0){
+      const id=++serial;
+      return {id,kind,x:pos.x,y:pos.y,z:pos.z,angle};
+    }
+    function slowOpponent(id,position){
+      const enemy=members().filter(p=>p.id!==id&&state.pilots[p.id].health>0&&state.pilots[p.id].shield<=0)
+        .sort((a,b)=>a.craft.position.distanceToSquared(position)-b.craft.position.distanceToSquared(position))[0];
+      if(enemy){const rival=state.pilots[enemy.id];rival.speed=.55;rival.speedTime=3;}
+    }
+    function use(id,action){
+      const m=members().find(p=>p.id===id),bag=state.pilots[id];
+      if(!host||ended||!m||!bag.health||(cooldowns.get(id)||0)>elapsed||(!battle&&!HoverRace.driving))return;
+      const kind=action==='fire'?bag.kind:battle&&({jump:'spring',wall:'wall'}[action]===bag.utility)?bag.utility:null;
+      if(!kind)return;
+      const craft=m.craft,p=craft.position;
+      if(kind==='spring'&&Math.abs(craft.velocity.y)>40)return;
+      if(weapons[kind]){
+        const shot=entity(kind,p,craft.angle);
+        shots.push({...shot,owner:id,life:2.5});
+        if(--bag.ammo<=0)bag.kind=null;
+      }else{
+        if(kind==='spring')bag.jumps++;
+        if(kind==='wall'){
+          const wall=entity(kind,p,craft.angle);wall.x+=Math.sin(wall.angle)*355;wall.z+=Math.cos(wall.angle)*355;
+          walls.push({...wall,life:5});
+        }
+        if(kind==='shield')bag.shield=6;
+        if(kind==='boost'){bag.speed=1.45;bag.speedTime=3;}
+        if(kind==='slow'){
+          slowOpponent(id,p);
+        }
+        if(battle)bag.utility=null;else bag.kind=null;
+      }
+      cooldowns.set(id,elapsed+(weapons[kind]?.delay||.3));nextSync=0;
+    }
+    function input(action){
+      if(host)return use(own,action);
+      if(elapsed<nextRequest||!g.connected||!state.pilots[own].health)return;
+      if(!(action==='fire'?state.pilots[own].kind:state.pilots[own].utility))return;
+      nextRequest=elapsed+.22;mp.arcade('arcadeInput',action).catch(()=>{});
+    }
+    g.craft.fire=()=>input('fire');g.craft.placeWall=()=>input('wall');g.craft.jump=()=>input('jump');
+    function pickup(id,index){
+      const bag=state.pilots[id],kind=state.kinds[index];
+      if(!kind||!battle&&bag.kind)return;
+      if(weapons[kind]||!battle){bag.kind=kind;bag.ammo=weapons[kind]?(battle?weapons[kind].ammo:1):0;}
+      else if(kind==='spring'||kind==='wall')bag.utility=kind;
+      else if(kind==='shield')bag.shield=6;
+      else if(kind==='boost'){bag.speed=1.45;bag.speedTime=3;}
+      else{
+        slowOpponent(id,slots[index].location);
+      }
+      bag.pickups++;state.kinds[index]=null;slots[index].wait=10;nextSync=0;
+    }
+    function advance(dt,field){
+      for(const [i,slot] of slots.entries()){
+        if(!state.kinds[i]&&(slot.wait-=dt)<=0)state.kinds[i]=choose(kinds);
+        for(const m of field)if(state.pilots[m.id].health>0&&m.craft.position.distanceTo(slot.location)<205)pickup(m.id,i);
+      }
+      for(const m of field){
+        const bag=state.pilots[m.id];
+        if(!bag.health)continue;
+        bag.health=Math.min(100,bag.health+2.5*dt);bag.shield=Math.max(0,bag.shield-dt);
+        if((bag.speedTime-=dt)<=0){bag.speedTime=0;bag.speed=1;}
+        if(!battle&&m.bot&&bag.kind)use(m.id,'fire');
+      }
+      for(let i=shots.length-1;i>=0;i--){
+        const s=shots[i],weapon=weapons[s.kind],p=new THREE.Vector3(s.x,s.y,s.z);
+        const delta=new THREE.Vector3(-Math.sin(s.angle)*weapon.speed*dt,0,-Math.cos(s.angle)*weapon.speed*dt),q=p.clone().add(delta);
+        let hit=null,best=Infinity;
+        for(const m of field){
+          if(m.id===s.owner||!state.pilots[m.id].health)continue;
+          const pos=m.craft.position,f=Math.max(0,Math.min(1,pos.clone().sub(p).dot(delta)/(delta.lengthSq()||1)));
+          const near=p.clone().add(delta.clone().multiplyScalar(f));
+          if(f<best&&Math.abs(near.y-pos.y)<92&&Math.hypot(near.x-pos.x,near.z-pos.z)<180&&!w.getCollision(p,near)){
+            hit=m;best=f;
+          }
+        }
+        if(hit&&(!battle||Object.values(state.pilots).filter(pilot=>pilot.health>0).length>1)){
+          const bag=state.pilots[hit.id];
+          if(bag.shield<=0){
+            bag.hits++;
+            if(battle){bag.health=Math.max(0,bag.health-weapon.damage);bag.shield=5;}
+            else{bag.speed=s.kind==='plasma'?.48:.65;bag.speedTime=2;bag.shield=2;}
+            nextSync=0;
+          }else bag.blocks++;
+        }
+        if(hit||(s.life-=dt)<=0||w.getCollision(p,q)||w.getGroundHeightBelowPoint(new THREE.Vector3(q.x,q.y+128,q.z))>q.y)shots.splice(i,1);
+        else {s.x=q.x;s.z=q.z;}
+      }
+      for(let i=walls.length-1;i>=0;i--)if((walls[i].life-=dt)<=0)walls.splice(i,1);
+    }
+    function renderObjects(){
+      const seen=new Set();
+      function draw(key,kind,x,y,z,angle,size){
+        seen.add(key);let mesh=rendered.get(key);
+        if(mesh?.userData.kind!==kind){
+          if(mesh)g.scene.remove(mesh);
+          mesh=key.startsWith('wall')?new THREE.Mesh(wallGeo,wallMat):models.make(kind,size);
+          mesh.userData.kind=kind;rendered.set(key,mesh);g.scene.add(mesh);
+        }
+        mesh.position.set(x,y,z);mesh.rotation.y=angle;
+      }
+      slots.forEach((s,i)=>{const k=state.kinds[i],p=s.location;if(k)draw('pod'+i,k,p.x,p.y+12,p.z,elapsed*1.6+i,90);});
+      for(const s of shots)draw('shot'+s.id,s.kind,s.x,s.y,s.z,elapsed*4,40);
+      for(const v of walls)draw('wall'+v.id,'wall',v.x,v.y,v.z,v.angle,1);
+      for(const [key,mesh] of rendered)if(!seen.has(key)){g.scene.remove(mesh);rendered.delete(key);}
+    }
+    function snapshot(){return {pilots:state.pilots,kinds:state.kinds,shots,walls};}
+    function receive(data){
+      if(host)return;
+      state.pilots=data.pilots;state.kinds=data.kinds;shots.splice(0,shots.length,...data.shots);walls.splice(0,walls.length,...data.walls);
+    }
+    const driveBot=(controller,id)=>HoverBattle.drive(controller,id,w,slots,state,members,use);
+    if(battle&&!mp)w.drones.forEach((d,i)=>driveBot(d,ids[i+1]));
+    active={receive,use,driveBot};
+    const update=g.updatePhysics;
+    g.updatePhysics=function(dt){
+      if(ended)return;
+      elapsed+=dt;
+      const field=members(),local=field.filter(m=>m.id===own||host&&m.bot);
+      const positions=local.map(m=>m.craft.position.clone());
+      for(const m of local){
+        const bag=state.pilots[m.id],c=m.craft;
+        c.maxSpeedModifier=bag.speed;c.maxSpeedModifierTime=bag.speedTime+dt;
+        c.protectionTime=bag.shield;
+        if(bag.jumps>(jumps.get(m.id)||0)){c.velocity.y=800;jumps.set(m.id,bag.jumps);}
+        if(!bag.health){c.disabledTime=1;c.velocity.set(0,0,0);}
+      }
+      update.call(this,dt);
+      if(mp&&!g.connected||!battle&&!HoverRace.driving)return;
+      for(const [i,m] of local.entries()){
+        const c=m.craft,p=positions[i];
+        if(!state.pilots[m.id].health){c.position.copy(p);continue;}
+        for(const v of walls){
+          const along=q=>(q.x-v.x)*Math.sin(v.angle)+(q.z-v.z)*Math.cos(v.angle);
+          const a=along(p),b=along(c.position);
+          if(Math.abs(b)>135&&a*b>0||Math.abs(b)>=Math.abs(a)&&a*b>0)continue;
+          if(Math.abs((c.position.x-v.x)*Math.cos(v.angle)-(c.position.z-v.z)*Math.sin(v.angle))>492||Math.abs(c.position.y-v.y)>166)continue;
+          c.position.copy(p);const normal=c.velocity.x*Math.sin(v.angle)+c.velocity.z*Math.cos(v.angle);
+          c.velocity.x-=1.4*normal*Math.sin(v.angle);c.velocity.z-=1.4*normal*Math.cos(v.angle);
+        }
+      }
+      if(host)advance(dt,field);
+      else for(const s of shots){s.x-=Math.sin(s.angle)*weapons[s.kind].speed*dt;s.z-=Math.cos(s.angle)*weapons[s.kind].speed*dt;}
+      renderObjects();
+      for(const m of field){const hp=state.pilots[m.id].health;if(battle){m.craft.health=hp;bars.get(m.id).value=hp;}}
+      const bag=state.pilots[own],weapon=bag.kind?names[bag.kind]+(bag.ammo?' × '+bag.ammo:''):t('Item einsammeln','Collect an item');
+      info.textContent=[weapon,bag.utility?names[bag.utility]:'',bag.shield>0?'◇ '+Math.ceil(bag.shield)+' s':''].filter(Boolean).join(' · ');
+      for(const [key,sound] of [['pickups','HIT_POD'],['hits','HIT_ROBT'],['blocks','SHIELD']]){
+        if(bag[key]>audioCounts[key])Hover.audio.getSound(sound).play();
+        audioCounts[key]=bag[key];
+      }
+      const alive=ids.filter(id=>state.pilots[id].health>0);
+      if(host&&mp&&!inFlight&&elapsed>=nextSync){
+        nextSync=elapsed+.13;inFlight=true;
+        mp.arcade('arcadeFrame',snapshot()).then(ok=>{
+          if(ok&&battle&&alive.length===1)return mp.arcade('battleWinner',alive[0]).then(done=>{ended=!!done;});
+        }).catch(()=>{}).finally(()=>inFlight=false);
+      }
+      if(!mp&&battle&&alive.length===1&&ids.length>1){
+        ended=true;info.textContent=alive[0]===own?t('Duell gewonnen','Duel won'):t('Duell verloren','Duel lost');home.hidden=false;
+      }
+    };
+    this.releaseArcade=()=>{active=null;for(const mesh of rendered.values())g.scene.remove(mesh);models.dispose();wallGeo.dispose();wallMat.dispose();hud.remove();};
+    return result;
+  };
+  proto.remove=function(){this.releaseArcade?.();return remove.call(this);};
+  window.HoverArcade={receive:data=>active?.receive(data),input:(id,action)=>active?.use(id,action),
+    driver(craft,id){const controller={craft};active?.driveBot(controller,id);return controller.update;}};
+})();
