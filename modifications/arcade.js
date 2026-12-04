@@ -4,9 +4,11 @@
   'use strict';
   const t=(de,en)=>hoverLocale.lang==='de'?de:en;
   const {weapons}=HoverBattle;
-  const colors={pulse:weapons.pulse.color,plasma:weapons.plasma.color,boost:0x68faaf,slow:0xe798ff,wall:0xf2a147,shield:0x53bdf2,spring:0xffe251};
   const names={pulse:weapons.pulse.name,plasma:'Plasma',boost:t('Schub','Boost'),slow:t('Bremspuls','Slow pulse'),wall:t('Wand','Wall'),shield:t('Schild','Shield'),spring:t('Feder','Spring')};
-  const kinds=Object.keys(colors),choose=list=>list[Math.floor(Math.random()*list.length)];
+  const stockPods={boost:1,slow:2,shield:4,spring:5,wall:7};
+  const pickupSounds={spring:'OBT_JUMP',wall:'OBT_WALL'};
+  const effectSounds={boost:'SPEED_EN',slow:'SPEED_RE',shield:'INVIN_ST',spring:'JUMP_ST',wall:'SHIELD',pulse:'ARC_PULSE',plasma:'ARC_PLASMA'};
+  const kinds=Object.keys(names),choose=list=>list[Math.floor(Math.random()*list.length)];
   let active;
   const proto=Hover.views.GameView.prototype,ready=proto.onSoundAndGameReady,remove=proto.remove;
   proto.onSoundAndGameReady=function(){
@@ -26,12 +28,17 @@
       return mp.room?.players.map(p=>({id:p.id,craft:p.id===own?g.craft:g.players.players[p.id]?.craftObj,bot:p.bot})).filter(p=>p.craft)||[];
     }
     const state={kinds:slots.map((_,i)=>host?choose(battle&&i<2?['pulse','plasma']:kinds):null),
-      pilots:Object.fromEntries(ids.map(id=>[id,{health:100,shield:0,kind:null,ammo:0,utility:null,speed:1,speedTime:0,jumps:0,pickups:0,hits:0,blocks:0,damage:0,landed:0,kills:0,by:null,rank:null,slowTarget:null,slowNotice:0,slowTime:0}]))};
+      pilots:Object.fromEntries(ids.map(id=>[id,{sounds:{},health:100,shield:0,kind:null,ammo:0,utility:null,speed:1,speedTime:0,jumps:0,pickups:0,hits:0,blocks:0,damage:0,landed:0,kills:0,by:null,rank:null,slowTarget:null,slowNotice:0,slowTime:0}]))};
     if(host&&battle&&slots.length>1)state.kinds[1]=state.kinds[0]==='pulse'?'plasma':'pulse';
-    const shots=[],walls=[],models=hoverItemModels(colors),cooldowns=new Map(),rendered=new Map(),jumps=new Map();
-    const audioCounts={pickups:0,hits:0,blocks:0,damage:0,landed:0,kills:0,by:null,rank:null,slowTarget:null,slowNotice:0,slowTime:0};
-    const wallGeo=new THREE.CubeGeometry(760,215,34),wallMat=new THREE.MeshBasicMaterial({color:0x59dff5,transparent:true,opacity:.65});
-    const hud=document.createElement('section');hud.id=battle?'battle-hud':'race-item-hud';this.el.append(hud);
+    const shots=[],walls=[],models=hoverItemModels({pulse:weapons.pulse.color,plasma:weapons.plasma.color}),cooldowns=new Map(),rendered=new Map(),jumps=new Map();
+    const audioCounts={},pods=new Map();
+    function cue(bag,sound){bag.sounds[sound]=(bag.sounds[sound]||0)+1;}
+    function clearPod(index){
+      const pod=pods.get(index);
+      pod.remove();pod.mesh?.material.dispose();pods.delete(index);
+    }
+    const wallGeo=new THREE.PlaneGeometry(760,215),wallMat=new THREE.MeshBasicMaterial({map:Hover.Editor.schemeLoader.getTexture('FORCE_FIELD'),side:THREE.DoubleSide,transparent:true});
+    const hud=document.createElement('section');hud.id=battle?'battle-hud':'race-item-hud';(battle?this.el:document.getElementById('race-hud')).append(hud);
     if(battle)this.el.classList.add('battle-view');
     const bars=new Map();
     if(battle)for(const id of ids){
@@ -39,6 +46,9 @@
       label.append(id===own?t('Du ','You '):(mp?.room.players.find(p=>p.id===id)?.name||'Rival')+' ',bar);bars.set(id,bar);hud.append(label);
     }
     const info=document.createElement('span'),home=document.createElement('button');hud.append(info,home);
+    if(!battle){
+      const label=document.createElement('b');label.textContent='Item';hud.prepend(label);
+    }
     home.hidden=true;home.textContent=t('Hauptmenü','Home');home.onclick=()=>HoverEnhanced.showHome();
     let elapsed=0,serial=0,nextSync=0,ended=false,inFlight=false,nextRequest=0;
     function entity(kind,pos,angle=0){
@@ -59,6 +69,7 @@
       const rival=state.pilots[enemy.id],prior=pulseWindows.get(enemy.id);
       const start=rival.slowTime>0&&prior?prior.start:elapsed;
       const end=Math.min(start+5,elapsed+3);
+      cue(rival,effectSounds.slow);
       rival.speed=.55;rival.slowTime=rival.speedTime=end-elapsed;
       pulseWindows.set(enemy.id,{start,immuneUntil:end>=start+5?end+2:0});
       state.pilots[id].slowTarget=enemy.id;state.pilots[id].slowNotice=2;
@@ -70,6 +81,7 @@
       if(!kind)return;
       const craft=m.craft,p=craft.position;
       if(kind==='spring'&&Math.abs(craft.velocity.y)>40)return;
+      if(kind!=='slow')cue(bag,effectSounds[kind]);
       if(weapons[kind]){
         const shot=entity(kind,p,craft.angle);
         shots.push({...shot,owner:id,life:2.5});
@@ -106,6 +118,8 @@
       else{
         slowOpponent(id,slots[index].location);
       }
+      const instant=battle&&['shield','boost'].includes(kind);
+      cue(bag,instant?effectSounds[kind]:pickupSounds[kind]||'HIT_POD');
       bag.pickups++;state.kinds[index]=null;slots[index].wait=10;nextSync=0;
     }
     function advance(dt,field){
@@ -136,7 +150,7 @@
         if(hit&&(!battle||Object.values(state.pilots).filter(pilot=>pilot.health>0).length>1)){
           const bag=state.pilots[hit.id];
           if(bag.shield<=0){
-            bag.hits++;
+            bag.hits++;cue(bag,'HIT_ROBT');
             if(battle){
               const attacker=state.pilots[s.owner];
               attacker.landed++;attacker.damage+=Math.min(bag.health,weapon.damage);
@@ -145,14 +159,14 @@
             }
             else{bag.slowTime=0;bag.speed=s.kind==='plasma'?.48:.65;bag.speedTime=2;bag.shield=2;}
             nextSync=0;
-          }else bag.blocks++;
+          }else{bag.blocks++;cue(bag,'SHIELD');}
         }
         if(hit||(s.life-=dt)<=0||w.getCollision(p,q)||w.getGroundHeightBelowPoint(new THREE.Vector3(q.x,q.y+128,q.z))>q.y)shots.splice(i,1);
         else {s.x=q.x;s.z=q.z;}
       }
       for(let i=walls.length-1;i>=0;i--)if((walls[i].life-=dt)<=0)walls.splice(i,1);
     }
-    function renderObjects(){
+    function renderObjects(dt){
       const seen=new Set();
       function draw(key,kind,x,y,z,angle,size){
         seen.add(key);let mesh=rendered.get(key);
@@ -163,7 +177,17 @@
         }
         mesh.position.set(x,y,z);mesh.rotation.y=angle;
       }
-      slots.forEach((s,i)=>{const k=state.kinds[i],p=s.location;if(k)draw('pod'+i,k,p.x,p.y+12,p.z,elapsed*1.6+i,90);});
+      slots.forEach((s,i)=>{const k=state.kinds[i],p=s.location;const pod=pods.get(i);
+        if(pod&&pod.kind!==k)clearPod(i);
+        if(stockPods[k]){
+          if(!pods.has(i)){
+            // Keep arcade collisions authoritative; only borrow CTF's visual constructor.
+            const visual=w.spawnPod.call({map:w.map,scene:g.scene,pods:[]},{X:p.x,Y:p.y,Z:p.z},stockPods[k]);
+            if(visual.mesh)visual.location.y=p.y-76;
+            visual.kind=k;pods.set(i,visual);
+          }
+          pods.get(i).update(dt);
+        }else if(k)draw('pod'+i,k,p.x,p.y+12,p.z,elapsed*1.6+i,90);});
       for(const s of shots)draw('shot'+s.id,s.kind,s.x,s.y,s.z,elapsed*4,40);
       for(const v of walls)draw('wall'+v.id,'wall',v.x,v.y,v.z,v.angle,1);
       for(const [key,mesh] of rendered)if(!seen.has(key)){g.scene.remove(mesh);rendered.delete(key);}
@@ -205,13 +229,13 @@
       }
       if(host)advance(dt,field);
       else for(const s of shots){s.x-=Math.sin(s.angle)*weapons[s.kind].speed*dt;s.z-=Math.cos(s.angle)*weapons[s.kind].speed*dt;}
-      renderObjects();
+      renderObjects(dt);
       for(const m of field){const hp=state.pilots[m.id].health;if(battle){m.craft.health=hp;bars.get(m.id).value=hp;}}
       const bag=state.pilots[own],weapon=bag.kind?names[bag.kind]+(bag.ammo?' × '+bag.ammo:''):t('Item einsammeln','Collect an item');
       info.textContent=[weapon,bag.utility?names[bag.utility]:'',bag.shield>0?'◇ '+Math.ceil(bag.shield)+' s':''].filter(Boolean).join(' · ');
-      for(const [key,sound] of [['pickups','HIT_POD'],['hits','HIT_ROBT'],['blocks','SHIELD']]){
-        if(bag[key]>audioCounts[key])Hover.audio.getSound(sound).play();
-        audioCounts[key]=bag[key];
+      for(const [sound,count] of Object.entries(bag.sounds||{})){
+        if(count>(audioCounts[sound]||0))Hover.audio.getSound(sound).play();
+        audioCounts[sound]=count;
       }
       feedback.textContent=[bag.slowTime>0?t('Bremspuls ','Slow pulse ')+Math.ceil(bag.slowTime)+' s':'',
         bag.slowNotice>0?name(bag.slowTarget)+t(' gebremst',' slowed'):''].filter(Boolean).join(' · ');
@@ -240,7 +264,7 @@
         }).sort((a,b)=>a.rank-b.rank));info.textContent=alive[0]===own?t('Duell gewonnen','Duel won'):t('Duell verloren','Duel lost');home.hidden=false;
       }
     };
-    this.releaseArcade=()=>{active=null;g.spectatorCraft=null;for(const f of flashes.values())g.scene.remove(f.mesh);flashGeo.dispose();flashMat.dispose();for(const mesh of rendered.values())g.scene.remove(mesh);models.dispose();wallGeo.dispose();wallMat.dispose();hud.remove();};
+    this.releaseArcade=()=>{active=null;for(const index of pods.keys())clearPod(index);g.spectatorCraft=null;for(const f of flashes.values())g.scene.remove(f.mesh);flashGeo.dispose();flashMat.dispose();for(const mesh of rendered.values())g.scene.remove(mesh);models.dispose();wallGeo.dispose();wallMat.dispose();hud.remove();};
     return result;
   };
   proto.remove=function(){this.releaseArcade?.();return remove.call(this);};

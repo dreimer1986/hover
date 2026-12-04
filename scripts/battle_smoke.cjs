@@ -12,6 +12,14 @@ const {chromium}=require('playwright-core');
       assert(await page.locator('#battle-hud').isHidden());
       await page.click('#solo-options summary');
       await page.locator('#solo-retro').setChecked(retro);
+      await page.evaluate(()=>{
+        const original=Hover.views.GameView.prototype.onSoundAndGameReady;
+        Hover.views.GameView.prototype.onSoundAndGameReady=function(){
+          const random=Math.random;
+          Math.random=()=>.49; // deterministic slow pods outside the two weapon spawns
+          try{return original.call(this);}finally{Math.random=random;}
+        };
+      });
       await page.click('#enhanced-battle');
       await page.waitForSelector('#battle-hud');
       const result=await page.evaluate(retro=>{
@@ -21,7 +29,15 @@ const {chromium}=require('playwright-core');
         tick(1);
         // Both opening weapons are available. Later spawns can draw any item.
         const plasma=g.scene.children.find(m=>m.userData.kind==='plasma'&&m.position.z===16384&&[14168,19624].includes(m.position.x));
-        if(!plasma||plasma.children.length!==3)throw Error('Missing plasma globe');
+        if(!plasma||plasma.children.length!==(retro?1:3))throw Error('Missing plasma globe');
+        const pod=w.map.ArcadePods[0],start=rival.position.clone(),drive=drone.update;
+        drone.update=()=>{};
+        const slow=Hover.audio.getSound('SPEED_RE'),play=slow.play;
+        let heard=0;slow.play=function(){heard++;return play.call(this);};
+        rival.position.set(pod.X,pod.Y,pod.Z);tick(2);
+        if(heard!==1||player.maxSpeedModifier>=1)throw Error('Missing slowdown or CTF cue on target');
+        rival.position.copy(start);tick(190);
+        slow.play=play;drone.update=drive;
         if(!retro){
           drone.update=dt=>rival.update(dt,0,0);
           player.position.copy(plasma.position);player.position.y=96;tick(1);
@@ -50,7 +66,7 @@ const {chromium}=require('playwright-core');
         return {health:[player.health,rival.health],flags:w.flags.length,result:hud.innerText};
       },retro);
       assert.equal(result.flags,0);assert.match(result.result,retro?/Duel lost/:/Duel won/);
-      await page.locator('#battle-hud button').click();
+      await page.locator('#battle-hud > button').click();
       await page.waitForSelector('#enhanced-battle');
       await page.waitForSelector('#battle-hud',{state:'hidden'});assert.deepEqual(errors,[]);
       console.log('PASS',retro?'Retro stair recovery, player hit protection and bot victory':'Modern plasma globe, half-speed healing, hit protection and victory');

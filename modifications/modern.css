@@ -309,7 +309,9 @@ html:not(.modern-wide) .modern #dash-top { transform:scale(var(--preference-hud,
 .battle-view #flag_counts,.battle-view #dash-top { display:none !important; }
 
 #battle-hud[hidden],#battle-hud [hidden] { display:none !important; }
-#race-item-hud { position:fixed; bottom:12%; left:50%; transform:translateX(-50%); background:#101a2ee8; color:white; padding:.3em .7em; pointer-events:none; z-index:89; }
+#race-item-hud { margin-top:.3em; padding:.25em .6em; background:#152a42; border:1px solid #6b9aaa; color:white; }
+#race-item-hud > b { margin-right:.6em; color:#88ead7; }
+#race-item-hud .slow-feedback:not(:empty) { display:block; }
 #race-item-hud button[hidden] { display:none; }
 .round-report { overflow:auto; max-height:36vh; }
 .round-report table { margin:.4em auto; border-collapse:collapse; font:inherit; }

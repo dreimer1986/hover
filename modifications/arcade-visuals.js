@@ -13,32 +13,37 @@ function hoverItemModels(colors){
       last=v;
     }
   }
-  const materials=[],shapes={};
-  const minerals={boost:4,slow:3,wall:4,shield:8,spring:3};
-  const icons={};
+  const materials=[],shapes={},textures=[];
   for(const [kind,color] of Object.entries(colors)){
     const group=new THREE.Object3D();
-    const material=new THREE.MeshBasicMaterial({color});
-    materials.push(material);
-    if(kind==='pulse'||kind==='plasma'){
+    if(!Hover.retro){
+      const material=new THREE.MeshBasicMaterial({color});
+      materials.push(material);
       const core=new THREE.Mesh(sphere,material);core.scale.set(.24,.24,.24);group.add(core);
       const shell=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.18,depthWrite:false});
       const arc=new THREE.LineBasicMaterial({color:new THREE.Color(color).lerp(new THREE.Color(0xffffff),.42)});
       materials.push(shell,arc);group.add(new THREE.Mesh(sphere,shell));group.add(new THREE.Line(lines,arc,THREE.LinePieces));
     }else{
-      const geometry=new THREE.CylinderGeometry(kind==='boost'?0:.55,1,1.3,minerals[kind]);
-      icons[kind]=geometry;group.add(new THREE.Mesh(geometry,material));
-      // Mark utility pickups by symbol as well as silhouette and colour.
-      const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
-      const ctx=canvas.getContext('2d');ctx.fillStyle='#111827';ctx.fillRect(0,0,64,64);ctx.fillStyle='#fff';
-      ctx.font='bold 48px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillText({boost:'»',slow:'−',wall:'▥',shield:'◇',spring:'↑'}[kind],32,32);
+      const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
+      const ctx=canvas.getContext('2d');
+      ctx.strokeStyle='#'+color.toString(16).padStart(6,'0');
+      ctx.fillStyle=ctx.strokeStyle;ctx.globalAlpha=.28;
+      ctx.beginPath();ctx.arc(16,16,14,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.stroke();
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4;
+        ctx.beginPath();ctx.moveTo(16,16);
+        ctx.lineTo(16+6*Math.cos(a+.4),16+6*Math.sin(a+.4));
+        ctx.lineTo(16+13*Math.cos(a),16+13*Math.sin(a));ctx.stroke();
+      }
+      ctx.fillStyle='white';ctx.fillRect(14,14,4,4);
       const texture=new THREE.Texture(canvas);texture.needsUpdate=true;
-      const label=new THREE.SpriteMaterial({map:texture});materials.push(label);
-      const sprite=new THREE.Sprite(label);sprite.scale.set(1,1,1);sprite.position.y=.95;group.add(sprite);
+      texture.magFilter=THREE.NearestFilter;textures.push(texture);
+      const label=new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false});
+      materials.push(label);
+      const sprite=new THREE.Sprite(label);sprite.scale.set(2,2,1);group.add(sprite);
     }
     shapes[kind]=group;
   }
   return {make(kind,size){const mesh=shapes[kind].clone();mesh.scale.set(size,size,size);return mesh;},
-    dispose(){sphere.dispose();lines.dispose();Object.values(icons).forEach(g=>g.dispose());materials.forEach(m=>{m.map?.dispose();m.dispose();});}};
+    dispose(){sphere.dispose();lines.dispose();textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());}};
 }

@@ -53,6 +53,22 @@
     }).then(data => ensureContext().decodeAudioData(data)));
     return buffers.get(url);
   }
+  function weaponBuffer(name, retro) {
+    const pulse = name === 'ARC_PULSE', duration = pulse ? .24 : .48;
+    const rate = 22050, buffer = ensureContext().createBuffer(1, Math.ceil(rate * duration), rate);
+    const samples = buffer.getChannelData(0);
+    let phase = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / rate, progress = t / duration;
+      const sweep = retro ? Math.floor(progress * 12) / 12 : progress;
+      const frequency = pulse ? 1250 * Math.exp(-3 * sweep) : 180 + 370 * (1 - sweep) ** 2;
+      phase += 2 * Math.PI * frequency / rate;
+      const wave = retro ? (pulse ? Math.sign(Math.sin(phase)) : 2 / Math.PI * Math.asin(Math.sin(phase))) :
+        Math.sin(phase + (pulse ? .8 : 2.8) * Math.sin(phase * (pulse ? 2 : .47)));
+      samples[i] = .34 * wave * Math.min(1, t / .006) * (1 - progress) ** 2;
+    }
+    return buffer;
+  }
   class Sound {
     constructor(name, urls) {
       this.name = name; this.urls = urls; this.file = urls[0] || '';
@@ -62,6 +78,7 @@
       allSounds.add(this);
     }
     async load() {
+      if (this.buffer) return;
       for (const url of this.urls) {
         try {
           this.buffer = await decode(url); this.file = url;
@@ -128,6 +145,10 @@
         const urls = [source.m4a[name], source.ogg[name]].filter(Boolean).map(file => Hover.cdn.getSoundUrl(file));
         if (name.startsWith('ENG_')) urls.unshift('engine-loops/' + name + '.pcm-v1.wav');
         sounds[name] = new Sound(name, [...new Set(urls)]);
+      }
+      for (const name of ['ARC_PULSE','ARC_PLASMA']) {
+        const sound = new Sound(name, []);
+        sound.buffer = weaponBuffer(name, retro); sounds[name] = sound; names.add(name);
       }
       const bank = {sounds, ready:null};
       banks.set(key, bank); this[property] = this.sounds = sounds;
