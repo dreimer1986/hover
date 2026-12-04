@@ -8,11 +8,11 @@ const {chromium}=require('playwright-core');
       const page=await browser.newPage({viewport:{width:1280,height:720}});
       await page.addInitScript(()=>sessionStorage.setItem('hover-input-ready','1'));
       await page.goto(process.env.HOVER_URL||'http://127.0.0.1:8787/play/modified/');
-      await page.click('#enhanced-race');
+      await page.click('#solo-options summary');
       await page.selectOption('.race-track','50');
-      await page.locator('.race-bot').uncheck();
-      await page.locator('.race-retro').setChecked(retro);
-      await page.click('[data-section=race] button');
+      await page.locator('#solo-bots').uncheck();
+      await page.locator('#solo-retro').setChecked(retro);
+      await page.click('#enhanced-race');
       await page.waitForSelector('#race-hud');
       await page.evaluate(()=>{
         const game=Hover.router.currentView.game;

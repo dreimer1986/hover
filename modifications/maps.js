@@ -57,7 +57,7 @@
   if(mazeId===51)await loadOpen();if(mazeId===55)await loadBuiltin();
   await HoverCrafts.ready;HoverAudio.unlock();Hover.retro=retro;await new Promise(resolve=>Hover.audio.loadSounds(resolve));
   api.closeSection();Hover.settings.setIntroMessageShown(true);Hover.router.navigate('battle',{trigger:false});
-  Hover.router.setCurrentView(new Hover.views.GameView({mazeId,retro,battle:true,craftProfile:Hover.Profiles[api.controls.get('modern-craft').value]}));
+  Hover.router.setCurrentView(new Hover.views.GameView({mazeId,retro,soloBots:api.controls.get('solo-bots').checked,battle:true,craftProfile:Hover.Profiles[api.controls.get('modern-craft').value]}));
  }
  window.HoverMaps={ready,add,start,startBattle,isBattle,list:()=>[...entries.values()],collisionIndex};preview();
 })();

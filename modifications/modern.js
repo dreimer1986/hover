@@ -28,6 +28,10 @@
           <label>Hovercraft<select id="modern-craft"><option value="Easy">Chicago (Einfach)</option><option value="Normal">Wizard (Normal)</option><option value="Hard">Bambi (Schwer)</option></select></label>
           <label title="${hoverLocale.lang==='de'?'Flaggen je Team oder Runden je Rennen':'Flags per team or laps per race'}">${hoverLocale.lang==='de'?'Flaggen / Runden':'Flags / laps'}<select id="modern-flags"><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
         </div>
+        <details id="solo-options"><summary>${hoverLocale.lang==='de'?'Spieloptionen':'Game options'}</summary><div class="modern-options">
+          <label><input id="solo-retro" type="checkbox"> Retro</label>
+          <label><input id="solo-bots" type="checkbox" checked> ${hoverLocale.lang==='de'?'KI-Gegner':'AI opponents'}</label>
+        </div></details>
         <button id="modern-play" class="homeButton" type="button">${hoverLocale.lang==='de'?'Flaggenjagd':'Flag hunt'}</button>
         <button id="enhanced-race" class="homeButton" type="button">${hoverLocale.lang==='de'?'Rennen':'Race'}</button>
         <button id="enhanced-battle" class="homeButton" type="button">Battle</button>
@@ -130,14 +134,14 @@
     starting = false;
     Hover.router.navigate(retro ? 'retro' : 'single-player/play', {trigger: false});
     Hover.router.setCurrentView(new Hover.views.GameView({
-      retro, mazeId: window.HoverEnhanced.levelUnlocked ? Number($('modern-arena').value) : 44,
+      soloBots:$('solo-bots').checked, retro, mazeId: window.HoverEnhanced.levelUnlocked ? Number($('modern-arena').value) : 44,
       flagCount: Number($('modern-flags').value), craftProfile: Hover.Profiles[$('modern-craft').value]
     }));
   }
   window.HoverEnhanced.start = start;
   window.HoverEnhanced.controls = controls;
   window.HoverEnhanced.ui = ui;
-  $('modern-play').onclick = () => start(false);
+  $('modern-play').onclick = () => start($('solo-retro').checked);
   $('modern-retro').onclick = () => start(true);
   function active() { return !HoverEnhanced.menuOpen && !HoverEnhanced.mapOpen && touch && view && view.playing && controller && !document.hidden; }
   function applyDirections() {

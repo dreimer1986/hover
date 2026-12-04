@@ -5,6 +5,14 @@
   const api = window.HoverEnhanced = {levelUnlocked:sessionStorage.getItem('hover-levels')==='1'};
   const $ = id => document.getElementById(id) || (api.controls && api.controls.get(id));
   api.showHome = () => { Hover.router.navigate('',{trigger:false}); if(Hover.router.currentView?.id!=='homeView')Hover.router.home(); };
+  let launching=false;
+  api.launchSolo=async mode=>{
+    if(launching||window.HoverMultiplayer?.room)return;
+    launching=true;
+    try{await (mode==='race'?api.startRace():api.startBattle());}
+    catch(error){$('enhanced-unlock-message').textContent=error.message;}
+    finally{launching=false;}
+  };
   async function unlock() {
     api.levelUnlocked = !api.levelUnlocked;
     const enabled=api.levelUnlocked;sessionStorage.setItem('hover-levels',enabled?'1':'0');
@@ -28,8 +36,8 @@
     hole.addEventListener('click',unlock);title.appendChild(hole);
     const buttons=this.el.querySelector('#homeButtons');buttons.replaceChildren();
     for(const id of ['modern-play','enhanced-race','enhanced-battle','enhanced-multiplayer','modern-retro'])buttons.appendChild($(id));
-    $('enhanced-battle').onclick=()=>api.openSection('battle');
-    $('enhanced-race').onclick=()=>api.openSection('race');
+    $('enhanced-battle').onclick=()=>api.launchSolo('battle');
+    $('enhanced-race').onclick=()=>api.launchSolo('race');
     content.appendChild($('modern-launcher'));
     api.installPreview?.();
     $('modern-launcher').hidden=false;
@@ -57,6 +65,12 @@
   // Preserve the original secret keyboard entry as an alternative to the button.
   Hover.Router.prototype.retro=function(){api.start(true);};
   const view=Hover.views.GameView.prototype, ready=view.onSoundAndGameReady, dispose=view.remove;
+  const initialize=view.initialize;
+  view.initialize=function(){
+    const result=initialize.call(this);
+    if(!this.options.gameId&&this.options.soloBots===false)this.game.spawnDrones=()=>{};
+    return result;
+  };
   view.onSoundAndGameReady=function(){
     if(!this.options.gameId&&!this.enhancedFlagsPrepared){
       this.enhancedFlagsPrepared=true;
@@ -66,9 +80,21 @@
     }
     ready.call(this);
   };
+  function flagResult(view){
+    const flags=view.game.world.flags;
+    if(!flags.length||view.el.querySelector('.flag-result'))return;
+    const el=document.createElement('p');el.className='flag-result';
+    el.textContent=['red','blue'].map(enemy=>{
+      const targets=flags.filter(f=>f.team===enemy);
+      const team=enemy==='blue'?t('Rot','Red'):t('Blau','Blue');
+      return team+' '+targets.filter(f=>f.captured).length+'/'+targets.length;
+    }).join(' · ');
+    view.el.append(el);
+  }
   view.onGameWon=function(){
     if(this.options.gameId)return; // The server owns multiplayer round outcomes.
     this.stopGame();
+    flagResult(this);
     const next=this.mazeIndex+1, last=next>=this.mazeIds.length;
     let advanced=false;
     const advance=()=>{
@@ -85,6 +111,7 @@
   const lost=view.onGameLost;
   view.onGameLost=function(){
     if(this.options.gameId)return;
+    flagResult(this);
     if(!this.options.retro)return lost.call(this);
     this.stopGame();
     this.gameMessageView.showMessage(this.gameMessageView.messageTypes.LEVEL_LOST,()=>Hover.router.setCurrentView(new Hover.views.GameView(Object.assign({},this.options))));

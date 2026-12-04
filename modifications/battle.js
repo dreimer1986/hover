@@ -2,17 +2,10 @@
 (function(){
   'use strict';
   const de=hoverLocale.lang==='de',t=(a,b)=>de?a:b;
-  const panel=document.createElement('div');
-  panel.innerHTML=`<p>${t('Duell gegen die KI in der gewählten Arena. Sammle Waffen, bevor du feuerst. Ein Schild fängt Treffer ab. Mit einer Feder kannst du über Schüsse springen.','Duel the AI in the selected arena. Collect weapons before firing. Shields block hits. Collect a spring to jump over shots.')}</p>
-    <p>${t('Blau: Impuls · Rot: Plasma · Trefferschutz: 5 Sekunden · Schild: 6 Sekunden','Blue: pulse · Red: plasma · Hit protection: 5 seconds · Shield: 6 seconds')}</p>
-    <label>Arena <select><option value="51">Neon Battle Arena</option><option value="52">${t('Stadt','City')}</option><option value="53">${t('Kanalisation','Sewer')}</option><option value="54">${t('Burg','Castle')}</option><option value="55">Neon Causeway</option></select></label> <label><input type="checkbox"> Retro</label> <button type="button">${t('Duell starten','Start duel')}</button><p role="status"></p>`;
-  HoverEnhanced.registerSection('battle','Battle',panel);
-  const start=panel.querySelector('button'),status=panel.querySelector('[role=status]');
-  start.onclick=async()=>{
-    start.disabled=true;status.textContent=t('Arena wird geladen …','Loading arena …');
-    try{await HoverMaps.startBattle(panel.querySelector('input').checked,Number(panel.querySelector('select').value));status.textContent='';}
-    catch(error){status.textContent=error.message;}finally{start.disabled=false;}
-  };
+  const panel=document.createElement('label');
+  panel.innerHTML=`${t('Battle-Arena','Battle arena')} <select><option value="51">Neon Battle Arena</option><option value="52">${t('Stadt','City')}</option><option value="53">${t('Kanalisation','Sewer')}</option><option value="54">${t('Burg','Castle')}</option><option value="55">Neon Causeway</option></select>`;
+  HoverEnhanced.controls.get('solo-options').querySelector('div').append(panel);
+  HoverEnhanced.startBattle=()=>HoverMaps.startBattle(HoverEnhanced.controls.get('solo-retro').checked,Number(panel.querySelector('select').value));
   const weapons={
     pulse:{name:t('Impuls','Pulse'),color:0x45caff,damage:18,speed:3700,delay:.32,ammo:14},
     plasma:{name:'Plasma',color:0xff693f,damage:36,speed:2350,delay:.8,ammo:8}

@@ -7,11 +7,11 @@ const {chromium} = require('playwright-core');
     const page = await browser.newPage({locale:'en-US'});
     await page.addInitScript(()=>sessionStorage.setItem('hover-input-ready','1'));
     await page.goto(process.env.HOVER_URL || 'http://127.0.0.1:8776/play/modified/');
-    await page.click('#enhanced-race');
+    await page.click('#solo-options summary');
     assert.equal(await page.locator('.race-items').isChecked(), false);
     await page.check('.race-items');
-    await page.uncheck('.race-bot');
-    await page.click('[data-section=race] button');
+    await page.uncheck('#solo-bots');
+    await page.click('#enhanced-race');
     await page.waitForSelector('#race-item-hud');
     await page.evaluate(()=>{
       const g=Hover.router.currentView.game,c=g.craft,hud=document.querySelector('#race-item-hud');

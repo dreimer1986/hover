@@ -311,3 +311,11 @@ html:not(.modern-wide) .modern #dash-top { transform:scale(var(--preference-hud,
 #battle-hud[hidden],#battle-hud [hidden] { display:none !important; }
 #race-item-hud { position:fixed; bottom:12%; left:50%; transform:translateX(-50%); background:#101a2ee8; color:white; padding:.3em .7em; pointer-events:none; z-index:89; }
 #race-item-hud button[hidden] { display:none; }
+.round-report { overflow:auto; max-height:36vh; }
+.round-report table { margin:.4em auto; border-collapse:collapse; font:inherit; }
+.round-report th,.round-report td { text-align:left; padding:.15em .45em; border-bottom:1px solid #71869b77; }
+#race-hud select,#battle-hud select { pointer-events:auto; max-width:12em; }
+#solo-options summary { cursor:pointer; }
+#solo-options input[type=checkbox] { width:1em; height:1em; }
+#race-item-hud .slow-feedback,#battle-hud .slow-feedback { color:#ed9dff; }
+.flag-result { position:fixed; z-index:90; left:50%; top:.5rem; transform:translateX(-50%); background:#101a2ee8; color:white; padding:.4rem .8rem; pointer-events:none; }

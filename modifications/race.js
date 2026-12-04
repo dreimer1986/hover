@@ -155,22 +155,20 @@
     mesh.position.set(gate.x,retro?540:365,gate.z);
     return mesh;
   }
-  const panel=document.createElement('div');
-  panel.innerHTML='<p>'+t('Solo fliegender Start, mit Gegnern gemeinsame Startampel.','Flying start solo, grid start with opponents.')+'</p><label>'+t('Strecke','Circuit')+' <select class="race-track">'+courses.map(c=>'<option value="'+c.id+'">'+c.name+(c.heights?t(' · Treppe',' · Stairs'):t(' · Flach',' · Flat'))+'</option>').join('')+'</select></label> <label>'+t('Runden','Laps')+' <select class="race-laps"></select></label> <label><input type="checkbox" class="race-retro"> Retro</label> <label><input type="checkbox" class="race-bot" checked> '+t('KI mitfahren lassen','Race with AI')+'</label> <label><input type="checkbox" class="race-items"> '+t('Items und Waffen','Items and weapons')+'</label> <button type="button">▶ '+t('Starten','Start')+'</button>';
-  panel.querySelector('.race-track').value='50';
-  const homeCount=api.controls.get('modern-flags'),raceCount=panel.querySelector('.race-laps');
-  raceCount.replaceChildren(...Array.from(homeCount.options,o=>o.cloneNode(true)));
-  raceCount.value=homeCount.value;
-  homeCount.addEventListener('change',()=>raceCount.value=homeCount.value);
-  raceCount.onchange=()=>homeCount.value=raceCount.value;
-  api.registerSection('race',t('Zeitfahren','Time trial'),panel);
-  panel.querySelector('button').onclick=async()=>{
+  const panel=document.createElement('label');
+  panel.textContent=t('Rennstrecke','Circuit');
+  const track=document.createElement('select');track.className='race-track';
+  for(const c of courses)track.add(new Option(c.name,c.id));track.value='50';panel.append(track);
+  const items=document.createElement('label');items.innerHTML='<input class="race-items" type="checkbox"> '+t('Renn-Items','Racing items');
+  api.controls.get('solo-options').querySelector('div').append(panel,items);
+  const homeCount=api.controls.get('modern-flags');
+  api.startRace=async()=>{
     if(window.HoverMultiplayer?.room)return alert(t('Bitte zuerst die Lobby verlassen.','Leave the lobby first.'));
     await HoverCrafts.ready;HoverAudio.unlock();
-    const retro=panel.querySelector('.race-retro').checked;
+    const retro=api.controls.get('solo-retro').checked;
     Hover.retro=retro;await new Promise(resolve=>Hover.audio.loadSounds(resolve));
     Hover.settings.setIntroMessageShown(true);api.closeSection();Hover.router.navigate('time-trial',{trigger:false});
-    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:Number(panel.querySelector('.race-track').value),retro,raceItems:panel.querySelector('.race-items').checked,raceLaps:Number(homeCount.value),aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:panel.querySelector('.race-bot').checked,
+    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:Number(track.value),retro,raceItems:items.querySelector('input').checked,raceLaps:Number(homeCount.value),aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:api.controls.get('solo-bots').checked,
       craftProfile:Hover.Profiles[api.controls.get('modern-craft').value]}));
   };
   const hud=document.createElement('div');
@@ -183,7 +181,7 @@
   guidance.append(arrow,document.createTextNode(t(' Nächstes Tor · ',' Next gate · ')),reset);
   hud.append(lights,standing,guidance);
   let active=null,gridSignal=null;
-  function advance(count,time){if(active){active.count=count;active.finish=time;}}
+  function advance(count,time){if(active&&count>=active.count){active.count=count;if(time!=null)active.finish=time;}}
   function moveCraft(c,pos,angle){
     c.position.set(pos.X,pos.Y,pos.Z);c.velocity.set(0,0,0);c.angle=angle;c.turnRate=0;
   }
@@ -200,7 +198,7 @@
     finally{run.recovering=false;reset.blur();}
   }
   reset.onclick=recover;
-  window.HoverRace={pickupPositions:()=>gates.map(g=>point(g.x,g.z,g.height+96)),get driving(){return active&&!active.locked&&(active.mp||active.finish===null);},advance,driver,tune,recover,
+  window.HoverRace={pickupPositions:()=>gates.map(g=>point(g.x,g.z,g.height+96)),get driving(){return active&&!active.locked&&(active.mp||active.finish===null);},finished(id){return !!active?.finishedIds?.has(id);},advance,driver,tune,recover,
     lights(delay,grid){gridSignal={green:performance.now()+delay*1000,grid};},
     field(rows,elapsed){
       if(!active)return;
@@ -274,6 +272,17 @@
       return {mat,marker:add(0,690,360,55,marker)};
     });
     const run=active={count:0,finish:null,factors:new Map(),rows:[],craft:g.craft,mp,locked:true};
+    run.finishedIds=new Set();
+    const report=document.createElement('div');report.className='round-report';hud.append(report);
+    const spectator=document.createElement('div');hud.append(spectator);
+    const watch=HoverResults.watch(g,spectator);
+    this.clearRaceResults=()=>{report.remove();spectator.remove();g.spectatorCraft=null;};
+    const collision=g.world.checkCraftCollisions;
+    g.world.checkCraftCollisions=function(craft,...args){
+      if(craft.raceFinished)return null;
+      const hit=collision.call(this,craft,...args);
+      return hit?.raceFinished?null:hit;
+    };
     const homeButton=hud.querySelector('button');
     lights.hidden=true;standing.textContent='';guidance.hidden=false;
     const bots=g.world.drones.map(d=>({craft:d.craft,count:0,splits:[],previous:d.craft.position.clone()}));
@@ -362,6 +371,28 @@
         t('Runde ','Lap ')+Math.min(totalLaps,1+Math.floor((run.count-1)/size))+'/'+totalLaps+' · '+(gate?t('Tor ','Gate ')+gate:'/ START');
       hud.querySelector('span').textContent=(run.finish??elapsed).toFixed(2)+' s'+(lastLap?' · '+t('Letzte Runde ','Last lap ')+lastLap.toFixed(2)+' s':'')+(best&&!mp?' · '+t('Bestzeit ','Best ')+best.toFixed(2)+' s':'')+(mp&&done?' · '+t('Warte auf das Feld','Waiting for finishers'):'');
       guidance.hidden=done;homeButton.hidden=mp||!done;
+      const localId=mp?network.playerId:'player';
+      const entries=mp?network.room.players.map(p=>{
+        const craft=p.id===localId?g.craft:g.players.players[p.id]?.craftObj;
+        const row=run.rows.find(r=>r.id===p.id);
+        return {id:p.id,name:p.name,craft,time:p.id===localId?run.finish:row?.time};
+      }):[{id:'player',name:t('Du','You'),craft:g.craft,time:run.finish},...bots.map((b,i)=>({
+        id:'bot'+i,name:'Bot '+(i+1),craft:b.craft,time:b.count>size*totalLaps?b.splits.at(-1):null
+      }))];
+      for(const entry of entries)if(Number.isFinite(entry.time)){
+        run.finishedIds.add(entry.id);
+        if(entry.craft&&!entry.craft.raceFinished){
+          entry.craft.raceFinished=true;
+          if(!mp||entry.id===localId||entry.craft.networkBotId){
+            entry.craft.velocity.set(0,0,0);entry.craft.turnRate=0;entry.craft.update=()=>{};
+          }
+        }
+      }
+      if(done){
+        const ordered=entries.sort((a,b)=>(a.time??Infinity)-(b.time??Infinity));
+        HoverResults.show(report,'race',ordered.map((p,i)=>({name:p.name,rank:Number.isFinite(p.time)?i+1:null,time:p.time})));
+        watch(ordered.filter(p=>p.id!==localId&&!Number.isFinite(p.time)&&p.craft));
+      }
       const next=gates[gate],c=g.craft;
       const bearing=Math.atan2(-(next.x-c.position.x),-(next.z-c.position.z));
       arrow.style.transform='rotate('+(c.angle-bearing)+'rad)';
@@ -371,5 +402,5 @@
     };
     return result;
   };
-  proto.remove=function(){gridSignal=null;active=null;hud.hidden=true;return remove.call(this);};
+  proto.remove=function(){this.clearRaceResults?.();gridSignal=null;active=null;hud.hidden=true;return remove.call(this);};
 })();

@@ -60,7 +60,7 @@ def crosses_gate(previous, current, index, course=COURSE):
     return abs(lateral) <= width and height-40 <= previous['Y'] + t*(current['Y']-previous['Y']) <= height+640
 
 
-VERSION = '0.9.0'
+VERSION = '0.10.0'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:
@@ -170,7 +170,7 @@ class Service:
                 'host': room['host'], 'phase': room['phase'], 'round': room['round'],
                 'name': room['name'], 'public': room['public'], 'rotation': room.get('rotation', []), 'votes': room.get('votes', {}),
                 'crafts': [{k: m[k] for k in ('hash', 'id', 'name')} for m in room['crafts'].values()],
-                'flagCount': room['flagCount'], 'arcadeVersion':1, 'raceItems':room.get('raceItems',False), 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
+                'flagCount': room['flagCount'], 'arcadeVersion':2, 'report':room.get('report'), 'raceItems':room.get('raceItems',False), 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
                 'aiDifficulty': room.get('aiDifficulty', 'normal'),
                 'players': [{'bot': c.bot, 'id': c.id, 'name': c.name, 'team': c.team, 'ready': c.ready, 'lobbyReady': c.lobby_ready, 'connected': c.disconnected_at is None, 'profile': c.profile} for c in room['players']]}
 
@@ -246,6 +246,12 @@ class Service:
                 if room['host'] != c.id: raise ValueError('Only the host may set the rotation')
                 rotation = args[0]
                 if not isinstance(rotation, list) or len(rotation) > len(MAPS) or any(type(m) is not int or str(m) not in MAPS for m in rotation) or len(set(rotation)) != len(rotation): raise ValueError('Invalid rotation')
+                if any(discipline(m) != discipline(room['maze']) for m in rotation):
+                    raise ValueError('Choose a rotation for the current mode')
+                room.pop('series', None)
+                if rotation and room['maze'] in COURSES:
+                    room['maze'] = rotation[0]
+                    room['votes'].clear()
                 room['rotation'] = rotation
             await self.broadcast(room, 'lobby', self.info(room))
             return True
@@ -359,6 +365,9 @@ class Service:
                         raise ValueError('Invalid round settings')
                     if discipline(maze) != discipline(room['maze']):
                         room['votes'].clear()
+                    if maze != room['maze'] and (discipline(maze) != discipline(room['maze']) or maze in COURSES):
+                        room['rotation'] = []
+                        room.pop('series', None)
                     room.update(maze=maze, flagCount=count, retro=retro, raceLaps=laps, raceItems=items)
                     for player in room['players']: player.lobby_ready = player.bot
                 elif method == 'configureBots':
@@ -399,7 +408,7 @@ class Service:
             if not all(p.lobby_ready and p.disconnected_at is None for p in room['players']):
                 raise ValueError('All players must be ready and connected')
             selected = room['maze']
-            if room['votes']:
+            if room['votes'] and not (selected in COURSES and room['rotation']):
                 counts = {m: sum(v == m for v in room['votes'].values()) for m in map(int, MAPS)}
                 best = max(counts.values())
                 if counts.get(room['maze'], 0) != best:
@@ -410,6 +419,7 @@ class Service:
                 raise ValueError('Both teams need at least one player')
             room['maze'] = selected
             room['votes'] = {}
+            room.pop('report', None)
             room['phase'] = 'countdown'
             await self.broadcast(room, 'lobby', self.info(room))
             async def countdown():
@@ -471,6 +481,10 @@ class Service:
                         raise ValueError('Invalid pilot inventory')
                     for key in ('ammo','shield','jumps','speed','speedTime','pickups','hits','blocks'):
                         number(pilot[key])
+                    for key in ('damage','landed','kills','rank'):
+                        if pilot.get(key) is not None: number(pilot[key])
+                    if pilot.get('by') is not None and pilot['by'] not in ids:
+                        raise ValueError('Unknown attacker')
                 for shot in frame['shots']:
                     if shot['kind'] not in ('pulse','plasma') or shot['owner'] not in ids:
                         raise ValueError('Invalid shot')
@@ -489,6 +503,14 @@ class Service:
             winner = alive[0]
             room['phase'] = 'waiting'
             room['lastResult'] = 'battle'
+            names = {p.id:p.name for p in room['players']}
+            rows = []
+            for p in room['players']:
+                stats = frame['pilots'][p.id]
+                rows.append(dict(name=p.name, rank=1 if p is winner else stats.get('rank') or 2,
+                                 damage=stats.get('damage', 0), hits=stats.get('landed', 0),
+                                 kills=stats.get('kills', 0), by=names.get(stats.get('by'))))
+            room['report'] = dict(mode='battle', rows=sorted(rows, key=lambda row:row['rank']))
             room['scores'][winner.id]['wins'] += 1
             for p in room['players']:
                 p.lobby_ready = p.bot
@@ -538,6 +560,8 @@ class Service:
                 progress = room['raceProgress'][c.id]
                 if time.monotonic() < (room['raceStart'] or 0) or ('reset' in progress and distance(progress['reset'], result['Position']) > 500):
                     return [p.state | {'ConnectionId':p.id,'Name':p.name,'Team':p.team,'Profile':p.profile} for p in room['players'] if p is not c and p.state]
+                if progress['time'] is not None:
+                    result = dict(c.state)
                 progress.pop('reset', None)
                 course = COURSES[room['maze']]
                 gate = progress['gate']
@@ -550,12 +574,27 @@ class Service:
                     if gate == room['raceLaps'] * len(course['corners']):
                         progress['time'] = round(now - progress['start'], 3)
                     await self.broadcast(room, 'raceGate', c.id, progress['gate'], progress['time'])
-                    if all(p['time'] is not None for p in room['raceProgress'].values()):
+                    if room['phase'] == 'playing' and all(p['time'] is not None for p in room['raceProgress'].values()):
                         standings = sorted([(p.name, room['raceProgress'][p.id]['time']) for p in room['players']], key=lambda row: row[1])
                         room['phase'] = 'waiting'
                         room['lastResult'] = 'race'
                         winner = min(room['players'], key=lambda p: room['raceProgress'][p.id]['time'])
                         room['scores'][winner.id]['wins'] += 1
+                        rows = [dict(rank=i, name=name, time=seconds) for i,(name,seconds) in enumerate(standings,1)]
+                        room['report'] = dict(mode='race', rows=rows)
+                        rotation = room['rotation']
+                        if rotation:
+                            series = room.setdefault('series', {'leg':0, 'scores':{}})
+                            series['leg'] += 1
+                            ordered = sorted(room['players'], key=lambda p:room['raceProgress'][p.id]['time'])
+                            for i,pilot in enumerate(ordered):
+                                entry = series['scores'].setdefault(pilot.id, dict(name=pilot.name, points=0))
+                                entry['points'] += len(ordered)-i
+                            results = sorted(series['scores'].values(), key=lambda row:-row['points'])
+                            room['report']['series'] = dict(leg=series['leg'], total=len(rotation),
+                                rows=[dict(row,rank=1+sum(other['points']>row['points'] for other in results)) for row in results])
+                            room['maze'] = rotation[series['leg'] % len(rotation)]
+                            if series['leg'] == len(rotation): room.pop('series')
                         for player in room['players']:
                             player.lobby_ready = player.bot
                         await self.broadcast(room, 'roundEnded', self.info(room), standings)
@@ -594,6 +633,7 @@ class Service:
             if won:
                 room['phase'] = 'waiting'
                 room['lastResult'] = c.team
+                room['report'] = dict(mode='flags',rows=[dict(name=p.name,team=p.team,flags=p.state['CapturedFlags']) for p in room['players']])
                 room['teamWins'][c.team] += 1
                 for flag_state in room['flags']:
                     if flag_state['captured'] and flag_state['captor'] in room['scores']:

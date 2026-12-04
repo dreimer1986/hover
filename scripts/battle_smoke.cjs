@@ -10,9 +10,9 @@ const {chromium}=require('playwright-core');
       await page.addInitScript(()=>sessionStorage.setItem('hover-input-ready','1'));
       await page.goto(process.env.HOVER_URL||'http://127.0.0.1:8787/play/modified/');
       assert(await page.locator('#battle-hud').isHidden());
+      await page.click('#solo-options summary');
+      await page.locator('#solo-retro').setChecked(retro);
       await page.click('#enhanced-battle');
-      await page.locator('[data-section=battle] input').setChecked(retro);
-      await page.click('[data-section=battle] button');
       await page.waitForSelector('#battle-hud');
       const result=await page.evaluate(retro=>{
         const g=Hover.router.currentView.game,w=g.world,drone=w.drones[0],player=g.craft,rival=drone.craft;

@@ -117,8 +117,8 @@ Quellen im Repository / Repository references: [Spielcode / Game code](web/2019-
 - [x] Regeln für Waffen, platzierbare Hindernisse und Extras festlegen / Define rules for weapons, deployable obstacles and pickups.
 - [x] Modern und Retro berücksichtigen / Support both Modern and Retro.
 - [x] Danach Multiplayer-Rennen mit den vorhandenen bis zu acht Spielern / Then add multiplayer races for the existing maximum of eight players.
-- [ ] Rennfortschritt, Checkpointfolge und Ergebnisse serverseitig prüfen / Validate progress, checkpoint order and results on the server.
-- [ ] Rennrunden in die bestehende dauerhafte Lobby und Kartenrotation integrieren / Integrate races with persistent lobbies and map rotation.
+- [x] Rennfortschritt, Checkpointfolge und Ergebnisse serverseitig prüfen / Validate progress, checkpoint order and results on the server.
+- [x] Rennrunden in die bestehende dauerhafte Lobby und Kartenrotation integrieren / Integrate races with persistent lobbies and map rotation.
 - [x] Renn-KI separat und zuletzt prüfen; die vorhandene Flaggen-/Verfolger-KI kann nicht unverändert mitfahren / Evaluate racing AI separately and last; existing flag/pursuit AI cannot race unchanged.
 
 ## 10. Standalone Windows / ReactOS
@@ -203,7 +203,7 @@ Zur Umsetzung freigegeben / Authorized:
 
 Weitere Vorschläge, noch nicht zur Umsetzung freigegeben / Further suggestions, not yet authorized:
 - [ ] Geisterschiff der eigenen Bestzeit tatsächlich aufzeichnen und abspielen / Record and replay a ghost of the player's best run.
-- [ ] Zuschauermodus mit Wechsel zwischen Spielern / Spectator mode with player switching.
+- [x] Zuschauermodus mit Wechsel zwischen Spielern / Spectator mode with player switching.
 - [ ] Team-Symbole zusätzlich zu Farben an Flaggen, Radar und Schiffen / Team symbols alongside colours on flags, radar and crafts.
 - [ ] Optionale Herausforderungen, etwa ohne Sprung-Extras oder mit Zielzeit / Optional challenges such as no jump pickups or target times.
 - [x] Battle-Modus mit passenden Regeln und Wertung; offene ursprüngliche Neon-Causeway-Karte dafür aufheben / Battle mode with suitable rules and scoring; preserve the original open Neon Causeway layout for it.

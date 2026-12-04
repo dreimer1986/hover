@@ -13,15 +13,15 @@ const assert=require('node:assert/strict');
         await page.selectOption('#modern-craft',await page.evaluate(()=>'custom_'+HoverCrafts.list().find(e=>e.builtin).hash));
       }
       await page.selectOption('#modern-flags','4');
-      await page.click('#enhanced-race');
+      await page.click('#solo-options summary');
       assert.equal(await page.locator('.race-track').inputValue(),'50');
-      assert.equal(await page.locator('.race-laps').inputValue(),'4');
+      assert.equal(await page.locator('.race-laps').count(),0);
       const laps=retro?6:3;
-      await page.selectOption('.race-laps',String(laps));
+      await page.selectOption('#modern-flags',String(laps));
       assert.equal(await page.locator('#modern-flags').inputValue(),String(laps));
       await page.selectOption('.race-track',String(course));
-      await page.locator('.race-retro').setChecked(retro);
-      await page.click('[data-section=race] button');
+      await page.locator('#solo-retro').setChecked(retro);
+      await page.click('#enhanced-race');
       await page.waitForSelector('#race-hud',{timeout:35000});
       const result=await page.evaluate(laps=>{
         const game=Hover.router.currentView.game,hud=document.querySelector('#race-hud');
