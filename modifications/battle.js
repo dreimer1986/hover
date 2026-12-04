@@ -5,6 +5,7 @@
   const panel=document.createElement('label');
   panel.innerHTML=`${t('Battle-Arena','Battle arena')} <select><option value="51">Neon Battle Arena</option><option value="52">${t('Stadt','City')}</option><option value="53">${t('Kanalisation','Sewer')}</option><option value="54">${t('Burg','Castle')}</option><option value="55">Neon Causeway</option></select>`;
   HoverEnhanced.controls.get('solo-options').querySelector('div').append(panel);
+  HoverEnhanced.registerHomeMode('enhanced-battle',panel);
   HoverEnhanced.startBattle=()=>HoverMaps.startBattle(HoverEnhanced.controls.get('solo-retro').checked,Number(panel.querySelector('select').value));
   const weapons={
     pulse:{name:t('Impuls','Pulse'),color:0x45caff,damage:18,speed:3700,delay:.32,ammo:14},

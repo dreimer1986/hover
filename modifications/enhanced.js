@@ -13,11 +13,38 @@
     catch(error){$('enhanced-unlock-message').textContent=error.message;}
     finally{launching=false;}
   };
+  // Keep the original selectors alive when Backbone replaces the home view.
+  const modeControls=new Map();
+  api.registerHomeMode=(buttonId,map,items)=>{
+    const select=map.querySelector('select'),key='hover-solo-map-'+buttonId;
+    const saved=sessionStorage.getItem(key);
+    if([...select.options].some(option=>option.value===saved))select.value=saved;
+    select.addEventListener('change',()=>sessionStorage.setItem(key,select.value));
+    modeControls.set(buttonId,{map,items});
+    layoutModes();
+  };
+  function layoutModes(buttons=document.getElementById('homeButtons')){
+    const options=$('solo-options');
+    if(!buttons||!options)return;
+    for(const [id,{map,items}] of modeControls){
+      const button=$(id);
+      if(!buttons.contains(button))continue;
+      let group=button.parentElement;
+      if(group===buttons){
+        group=document.createElement('div');group.className='solo-mode';
+        button.before(group);group.append(button);
+      }
+      if(items)group.append(items);
+      if(api.levelUnlocked)group.append(map);
+      else if(id!=='modern-play')options.querySelector('div').append(map);
+      map.hidden=id==='modern-play'&&!api.levelUnlocked;
+    }
+  }
   async function unlock() {
     api.levelUnlocked = !api.levelUnlocked;
     const enabled=api.levelUnlocked;sessionStorage.setItem('hover-levels',enabled?'1':'0');
     $('enhanced-level-control').hidden = !enabled;
-    if(!enabled)$('modern-arena').value='44';
+    layoutModes();
     $('enhanced-unlock-message').textContent = enabled?t('Levelauswahl freigeschaltet!','Level select unlocked!'):t('Levelauswahl gesperrt. Start bei Karte 1.','Level select locked. Start on map 1.');
     if (window.HoverAudio) {
       HoverAudio.unlock();
@@ -41,6 +68,7 @@
     content.appendChild($('modern-launcher'));
     api.installPreview?.();
     $('modern-launcher').hidden=false;
+    if(!modeControls.has('modern-play'))api.registerHomeMode('modern-play',$('enhanced-level-control'));
     $('enhanced-level-control').hidden=!api.levelUnlocked;
     this.el.querySelector('#homeIE').setAttribute('aria-hidden','true');
     $('enhanced-multiplayer').onclick=()=>{
@@ -53,9 +81,14 @@
       const panel=$('mp-panel');if(panel){panel.hidden=false;panel.open=true;}
     }
     api.installHome?.(this.el);
+    layoutModes(buttons);
     return this;
   };
   home.remove=function(){
+    for(const [id,{map,items}] of modeControls){
+      if(this.el.contains(map))(id==='modern-play'?$('enhanced-single-options'):$('solo-options').querySelector('div')).append(map);
+      if(items&&this.el.contains(items))$('solo-options').append(items);
+    }
     // Keep reusable controls alive when the archived router removes this view.
     for(const id of ['modern-play','enhanced-race','enhanced-battle','enhanced-multiplayer','modern-retro','modern-launcher']) {
       const el=$(id); if(el&&this.el.contains(el))api.ui.appendChild(el);

@@ -159,8 +159,10 @@
   panel.textContent=t('Rennstrecke','Circuit');
   const track=document.createElement('select');track.className='race-track';
   for(const c of courses)track.add(new Option(c.name,c.id));track.value='50';panel.append(track);
-  const items=document.createElement('label');items.innerHTML='<input class="race-items" type="checkbox"> '+t('Renn-Items','Racing items');
+  const items=document.createElement('label');items.innerHTML='<input class="race-items" type="checkbox"> '+t('Mit Items und Waffen','With items and weapons');
   api.controls.get('solo-options').querySelector('div').append(panel,items);
+  items.className='race-item-option';
+  api.registerHomeMode('enhanced-race',panel,items);
   const homeCount=api.controls.get('modern-flags');
   api.startRace=async()=>{
     if(window.HoverMultiplayer?.room)return alert(t('Bitte zuerst die Lobby verlassen.','Leave the lobby first.'));

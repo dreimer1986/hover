@@ -319,3 +319,9 @@ html:not(.modern-wide) .modern #dash-top { transform:scale(var(--preference-hud,
 #solo-options input[type=checkbox] { width:1em; height:1em; }
 #race-item-hud .slow-feedback,#battle-hud .slow-feedback { color:#ed9dff; }
 .flag-result { position:fixed; z-index:90; left:50%; top:.5rem; transform:translateX(-50%); background:#101a2ee8; color:white; padding:.4rem .8rem; pointer-events:none; }
+#homeButtons { align-items:flex-start; }
+#homeButtons .solo-mode { display:flex; flex-direction:column; align-items:center; gap:4px; max-width:100%; }
+#homeButtons .solo-mode label { color:#fff; font:16px/1.3 proxima-nova,Arial,sans-serif; text-align:center; }
+#homeButtons .solo-mode select { display:block; max-width:100%; margin:4px auto; padding:5px; background:#1b0c2d; color:#fff; border:1px solid #9772aa; border-radius:5px; }
+#homeButtons .race-item-option { display:flex; align-items:center; gap:6px; cursor:pointer; padding:4px; }
+#homeButtons .race-items { width:18px; height:18px; margin:0; accent-color:#ffab00; }
