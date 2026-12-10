@@ -205,7 +205,7 @@
     if(racing)raceArena=room.maze;else if(battle)battleArena=room.maze;else flagArena=room.maze;
     lastPulse.hidden=!battle||!host;lastPulse.firstElementChild.disabled=!waiting||busy;
     $('mp-damage').parentElement.hidden=!racing||!(room.arcadeVersion>=6)||!room.raceItems;
-    $('mp-damage').checked=!!room.raceDamage;$('mp-damage').disabled=!host||!waiting||busy;
+    if(!busy)$('mp-damage').checked=!!room.raceDamage;$('mp-damage').disabled=!host||!waiting||busy;
     items.hidden=!racing||!room.arcadeVersion;if(!busy)$('mp-items').checked=!!room.raceItems;$('mp-items').disabled=!host||!waiting||busy;
     $('mp-team').parentNode.hidden=ffa;$('mp-flags').parentNode.hidden=battle;
     for(const id of ['mp-bots-blue','mp-bots-red'])$(id).parentNode.hidden=ffa;
