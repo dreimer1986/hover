@@ -17,7 +17,7 @@ const base=(process.env.HOVER_URL||'http://127.0.0.1:8767/hover/').replace(/\/?$
       await p.locator(retro?'#modern-retro':'#modern-play').tap();await p.waitForFunction(()=>Hover.router.currentView.playing);await p.waitForFunction(()=>HoverAudio.context.state==='running',null,{timeout:10000}).catch(async e=>{console.log('audio state',await p.evaluate(()=>({state:HoverAudio.context?.state,errors:HoverAudio.errors})));throw e;});
       await p.waitForTimeout(2200); // let the original delayed music start settle
       assert.deepEqual(await p.evaluate(()=>HoverAudio.errors),[]);
-      const music=await p.evaluate(()=>{const s=Hover.audio.getSound('MUSIC');return {present:!!s.buffer,playing:s.playing};});
+      const music=await p.evaluate(()=>{const s=Hover.audio.getSound('MUSIC');return {present:!!s.file,playing:s.playing};});
       if(!retro)assert(music.present&&music.playing);
       await p.evaluate(()=>Hover.audio.getSound('MUSIC').stop());
       const engines=[];
@@ -77,8 +77,8 @@ const base=(process.env.HOVER_URL||'http://127.0.0.1:8767/hover/').replace(/\/?$
       await p.evaluate(()=>HoverAudio.context.suspend());assert.equal(await p.evaluate(()=>HoverAudio.context.state),'suspended');
       await navigationClick(p,'#modern-wide');await p.waitForFunction(()=>HoverAudio.context.state==='running');await audible();
       const contextState=await p.evaluate(()=>HoverAudio.context.state);
-      await navigationClick(p,'#modern-settings');await p.locator('[data-command=home]').tap();await p.waitForSelector('#modern-play');await p.waitForTimeout(2200);assert(await energy()<.00001);
-      results.push({retro,engines,loopChecks,continuousIdle,music,wallRms,item,itemRms,mute:true,resume:contextState,menuSilent:true});console.log('PASS '+engine+' '+(retro?'retro':'modern')+' engine/effects/mute/resume/menu');
+      await navigationClick(p,'#modern-settings');await p.locator('[data-command=home]').tap();await p.waitForSelector('#modern-play');await p.waitForFunction(()=>HoverAudio.score.file.endsWith('/menu.m4a')&&HoverAudio.score.playing);await audible();
+      results.push({retro,engines,loopChecks,continuousIdle,music,wallRms,item,itemRms,mute:true,resume:contextState,menuMusic:true});console.log('PASS '+engine+' '+(retro?'retro':'modern')+' engine/effects/mute/resume/menu');
     }
     assert.deepEqual(errors,[]);assert.deepEqual(missing,[]);
     fs.writeFileSync(path.resolve(__dirname,'../verification/audio-'+engine+'-results.json'),JSON.stringify({base,engine,autoplayPolicy:'browser default',results,errors,missing},null,2)+'\n');

@@ -97,3 +97,7 @@ The podium shows the ships and points for each map played. Retro uses pixelated 
 **Split screen.** Open two local pilots from the multiplayer menu and choose names and separate inputs. The first seat creates a room or joins by code. The second follows. Both mark ready. A private room can contain just those two pilots and bots. Set a higher player limit when inviting other devices. Each device displays one podium. The offline package runs its own local lobby with Python 3.11 or newer.
 
 **Last pulse.** In a battle with three or more entrants, an eliminated pilot can ram one opponent while at least two regular ships remain. The drone arms after 1.5 seconds, deals 34 HP once and switches to spectating. A shield absorbs the pulse. The pilot retains their elimination rank. The lobby host chooses whether to enable the rule.
+
+## Race music and boost lanes
+
+On the final lap, each course switches to its faster arrangement. City keeps its original theme across all three modes. Follow the arrows on the outside lane before a bend to charge a 1.8-second boost. It raises top speed and acceleration by 18% and also works with race items disabled. [Music credits](NEW-ASSETS.en.md)

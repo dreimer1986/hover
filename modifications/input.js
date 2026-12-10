@@ -64,6 +64,7 @@
 (function(){
  const de=hoverLocale.lang==='de',details=document.createElement('details');details.className='enhanced-changes';
  const items=de?[
+ 'Musik je Karte mit schneller Schlussrunde und befahrbarer Ladespur. Menümusik „Circuit Punk Game Menu“ von Eric Matyas (soundimage.org), Streckenmusik von MintoDog und Arenamusik von Patrick de Arteaga.',
  'Horizon Cup und Original Cup, speicherbare Geisterfahrten, lokaler Splitscreen, Letzter Puls im Battle sowie Crepé, Spacer und Streamer.',
  'Ursprünglicher Startbildschirm, Schiffsvorschau und originale Schiffswerte.',
  'Großansicht beim Start auf PC und Mobilgeräten, Touch-Steuerung auf Mobilgeräten. Beide Startvorgaben sind in den Einstellungen änderbar.',
@@ -90,6 +91,7 @@
  'Rennen direkt im Hauptmenü und als Spielmodus in der Lobby. Zeitfahren: Switchback Circuit, Skyline Viaduct und Tidal Power Station mit Torpfeil, Checkpoint-Rücksetzung und Renn-KI. 3–6 Runden mit getrennten Bestzeiten. Das Gezeitenkraftwerk schließt die Rennserie ab. Der Rangierbahnhof ergänzt Battle mit zwei Verladebrücken. Bots ziehen ihr eigenes Schiff. Gemeinsame Startampel und Platzierung im Feld, fliegender Start und Zwischenzeiten solo. Rennwerte aus dem Grundprofil, sanfter Feldausgleich, rot/grüne Tore und kariertes Ziel. Multiplayer-Zeiten prüft der Server.',
  'Beide Original-Webfassungen und Store-Pakete bleiben separat erhalten.'
  ]:[
+ 'Map soundtracks with a faster final lap and a boost lane. Menu music “Circuit Punk Game Menu” by Eric Matyas (soundimage.org), course music by MintoDog and arena music by Patrick de Arteaga.',
  'Horizon and Original Cups, saved ghost runs, local split screen, last-pulse battle drones and three new ships.',
  'Original home screen, craft preview and original craft statistics.',
  'Wide view starts enabled on desktop and mobile, and touch controls start enabled on mobile. Both startup defaults are adjustable in Settings.',

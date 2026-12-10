@@ -35,3 +35,24 @@ Die Quelldateien werden für die Beleuchtungsanpassung in 0.5.2 nicht bearbeitet
 Das Gezeitenkraftwerk nutzt prozedurale Turbinen, Wasserflächen und die vorhandenen Hover-Streckenmaterialien. Im Rangierbahnhof sind die Gleis- und Wagentexturen, Wagenaufbauten und der Grundriss neu gezeichnet. Die Himmel stammen aus Skyline Gardens.
 
 Die vier Original-Cup-Strecken verwenden die archivierten Arenen und die vorhandene Neon Causeway mit separaten Rennlinien und Absperrungen. Crepé, Spacer und Streamer wurden vom Projektinhaber für diese Fassung bereitgestellt. Das Offline-Paket enthält die Python-Bibliotheken für den lokalen Server. Ihre Lizenztexte stehen in den jeweiligen dist-info-Verzeichnissen unter local-lobby.
+
+## Musiknachweis
+
+Menü · [Circuit Punk Game Menu](https://opengameart.org/content/circuit-punk-game-menu-looping) — Eric Matyas, [Soundimage](https://soundimage.org/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+MintoDog · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+- Switchback Circuit · [Fever Stadium](https://opengameart.org/content/fever-stadium)
+- Skyline Viaduct · [Sky Blue Street](https://opengameart.org/content/sky-blue-street)
+- Tidal Power Station · [Strange Factory](https://opengameart.org/content/strange-factory)
+- Sewer · [Darkness Road (Remake)](https://opengameart.org/content/darkness-roadremake)
+- Castle · [Hot Roadway (Remake)](https://opengameart.org/content/hot-roadway-remake)
+- Neon · [Neon Sign Circuit](https://opengameart.org/content/neon-sign-circuit)
+
+Patrick de Arteaga · [Action music](https://patrickdearteaga.com/en/action-music/)
+
+- Neon Battle Arena · Intergalactic Odyssey
+- Skyline Gardens · Acción (Merodeador Nocturno)
+- Freight Yard · Biological Weapon
+
+Die neuen Stücke wurden in AAC umgewandelt. Die Schlussrunden-Arrangements stammen von MintoDog. City verwendet das archivierte Hover-Thema und für die Schlussrunde eine um 18 % beschleunigte Bearbeitung mit gleicher Tonhöhe.

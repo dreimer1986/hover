@@ -30,8 +30,17 @@ if(parent!==window&&new URLSearchParams(location.search).has('seat')){
     }
     return context;
   }
+  const score = api.score = hoverScore(player, element => {
+    const node = ensureContext().createMediaElementSource(element);
+    node.connect(buses.music);
+  });
+  const archivedGetSound = player.getSound;
+  player.getSound = function(name) {
+    return name === 'MUSIC' ? score : archivedGetSound.call(this,name);
+  };
   function unlock() {
     const ctx = ensureContext();
+    score.unlock();
     if (!document.hidden && ctx.state !== 'running') {
       // Called synchronously from trusted pointer/key/click handlers, including
       // after iOS interrupts audio while the page is in the background.
@@ -43,6 +52,7 @@ if(parent!==window&&new URLSearchParams(location.search).has('seat')){
     document.addEventListener(type, e => { if (e.isTrusted) unlock(); }, {capture:true, passive:true});
   });
   document.addEventListener('visibilitychange', () => {
+    score.visibility();
     if (!context) return;
     if (document.hidden) context.suspend().catch(() => {});
     else unlock();
@@ -135,13 +145,14 @@ if(parent!==window&&new URLSearchParams(location.search).has('seat')){
   player.stopAll();
   player.modernSounds = null; player.retroSounds = null; player.sounds = {};
   player.nonsound = new Sound('', []);
-  player.stopAll = () => allSounds.forEach(sound => sound.stop());
+  player.stopAll = () => {score.stop();allSounds.forEach(sound => sound.stop());};
   player.loadSounds = function (completed) {
     const retro = !!Hover.retro, key = retro ? 'retro' : 'modern';
     const property = retro ? 'retroSounds' : 'modernSounds';
     if (!banks.has(key)) {
       const files = retro ? Hover.retroSoundFiles : Hover.modernSoundFiles;
       const names = new Set([...Object.keys(files.m4a), ...Object.keys(files.ogg)]);
+      names.delete('MUSIC');
       // Modern's original manifest has no engine sounds. Reuse the preserved
       // retro engines for this optional edition; provenance is documented.
       ['ENG_IDLE','ENG_NORM','ENG_LOW','ENG_HIGH'].forEach(name => names.add(name));

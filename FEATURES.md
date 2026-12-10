@@ -97,3 +97,7 @@ Die Siegerehrung zeigt die Schiffe und die Punkte jeder gespielten Karte. Retro 
 **Splitscreen.** Im Multiplayer-Menü zwei lokale Piloten öffnen, Namen und Eingabegeräte wählen. Der erste Platz erstellt die Lobby oder tritt per Code bei, der zweite folgt. Beide bestätigen ihre Bereitschaft. Eine private Lobby kann nur diese beiden Plätze und Bots enthalten. Für weitere Geräte die Spielergrenze entsprechend setzen. Beide Piloten teilen sich ein Siegertreppchen. Das Offline-Paket startet mit Python 3.11 oder neuer auch den lokalen Lobbyserver auf demselben Gerät.
 
 **Letzter Puls.** In einem Battle ab drei Teilnehmern kannst du nach dem Ausscheiden noch einmal einen Gegner rammen, solange mindestens zwei reguläre Schiffe übrig sind. Die Drohne lädt 1,5 Sekunden, trifft einmal für 34 Lebenspunkte und geht in die Zuschaueransicht. Ein Schild fängt den Treffer ab. Die Platzierung des ausgeschiedenen Piloten steht bereits fest. In der Lobby entscheidet der Gastgeber über die Regel.
+
+## Rennmusik und Ladespuren
+
+Zum Beginn der letzten Runde wechselt jede Strecke zur schnelleren Musikfassung. City behält in allen drei Modi sein Originalthema. Folge vor einer Kurve den Pfeilen auf der äußeren Ladespur. Eine Durchfahrt erhöht Höchstgeschwindigkeit und Beschleunigung für 1,8 Sekunden um 18 %. Das funktioniert auch bei ausgeschalteten Rennitems. [Musiknachweis](NEW-ASSETS.md)

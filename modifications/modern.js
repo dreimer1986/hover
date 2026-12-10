@@ -334,6 +334,7 @@
         ' · Booster ' + value('dash-boost-number-big');
       if (readout.textContent !== text) readout.textContent = text;
     }
+    window.HoverAudio?.score.update(next);
     HoverEnhanced.updateInput?.(game,next);
     HoverEnhanced.updateMap?.(game,next);
     const controls = !HoverEnhanced.menuOpen && !HoverEnhanced.mapOpen && inGame && !!(next && next.playing) && touch;

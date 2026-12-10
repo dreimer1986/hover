@@ -321,6 +321,10 @@
     const result=ready.call(this);
     if(this.options.mazeId!==course.id)return result;
     const thisView=this,g=this.game, mp=!!this.options.gameId;
+    const strip=hoverChargeLane(g,corners,gates);
+    const chargeLabel=document.createElement('span');chargeLabel.className='charge-status';chargeLabel.hidden=true;
+    hud.append(chargeLabel);
+    this.clearLane=()=>{strip?.close();chargeLabel.remove();};
     const totalLaps=this.options.raceLaps??course.laps;
     this.el.classList.add('race-view');
     if(this.options.raceItems)this.el.classList.add('with-race-items');
@@ -422,7 +426,25 @@
         run.rows=rows;run.factors=pacing.factors(rows);
         for(const r of rows)adjust(r.id,run.factors.get(r.id)??1,dt);
       }
-      const ret=update.call(this,dt);
+      const boosted=[];
+      if(strip){
+        const local=mp?[g.craft,...Object.values(g.players.players).map(p=>p.craftObj).filter(c=>c?.networkBotId)]:[g.craft,...bots.map(b=>b.craft)];
+        for(const craft of local){
+          if(craft.raceFinished)continue;
+          const state=strip.step(craft,dt);
+          if(craft===g.craft){
+            chargeLabel.hidden=!state.charge&&!state.boost;
+            const label=state.boost?t('Schub','Boost')+' '+state.boost.toFixed(1)+' s':t('Ladespur','Charging');
+            if(chargeLabel.textContent!==label)chargeLabel.textContent=label;
+          }
+          if(state.boost&&!(craft.maxSpeedModifier>1)){
+            boosted.push([craft,craft.maxSpeed,craft.acceleration]);
+            craft.maxSpeed*=1.18;craft.acceleration*=1.18;
+          }
+        }
+      }
+      let ret;
+      try{ret=update.call(this,dt);}finally{for(const [craft,speed,acceleration] of boosted){craft.maxSpeed=speed;craft.acceleration=acceleration;}}
       if(run.clock)elapsed=run.clock.elapsed+(performance.now()-run.clock.at)/1000;
       else if(grid||run.count>0)elapsed+=dt;
       for(const b of bots){
@@ -438,6 +460,7 @@
       }
       if(ghost&&run.count&&!run.ghostDone){ghost.sample(run.finish??elapsed,run.finish!==null);if(run.finish!==null){run.ghostDone=true;ghost.finish(run.finish);}}
       const laps=Math.max(0,Math.floor((run.count-1)/size));
+      if(laps>=totalLaps-1)g.finalLapMusic=true;
       if(laps>completedLaps){lastLap=(run.finish??elapsed)-lapStart;lapStart=run.finish??elapsed;completedLaps=laps;}
       const gate=run.count%size;
       if(run.count!==highlight){
@@ -450,6 +473,7 @@
         highlight=run.count;
       }
       const done=run.finish!==null;
+      if(done)chargeLabel.hidden=true;
       hud.querySelector('strong').textContent=done?t('Ziel','Finish'):run.count===0?t('Startlinie durchfahren','Cross the start line'):
         t('Runde ','Lap ')+Math.min(totalLaps,1+Math.floor((run.count-1)/size))+'/'+totalLaps+' · '+(gate?t('Tor ','Gate ')+gate:'/ START');
       hud.querySelector('span').textContent=(run.finish??elapsed).toFixed(2)+' s'+(lastLap?' · '+t('Letzte Runde ','Last lap ')+lastLap.toFixed(2)+' s':'')+(best&&!mp?' · '+t('Bestzeit ','Best ')+best.toFixed(2)+' s':'')+(mp&&done?' · '+t('Warte auf das Feld','Waiting for finishers'):'');
@@ -498,5 +522,5 @@
     };
     return result;
   };
-  proto.remove=function(){clearTimeout(this.nextRaceTimer);this.closeGhost?.();this.releaseScenery?.();this.clearRaceResults?.();gridSignal=null;active=null;hud.hidden=true;return remove.call(this);};
+  proto.remove=function(){clearTimeout(this.nextRaceTimer);this.clearLane?.();this.closeGhost?.();this.releaseScenery?.();this.clearRaceResults?.();gridSignal=null;active=null;hud.hidden=true;return remove.call(this);};
 })();

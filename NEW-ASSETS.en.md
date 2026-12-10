@@ -37,3 +37,24 @@ Lighting changes in 0.5.2 do not edit the source artwork. At load time, `neon-li
 Tidal Power Station uses procedural turbines and water alongside the existing Hover track materials. Freight Yard adds original track-bed and wagon textures, rolling-stock geometry and an overhead preview. Its skies come from Skyline Gardens.
 
 The four Original Cup circuits reuse the archived arenas and Neon Causeway, with separate racing lines and barriers. Crepé, Spacer and Streamer were supplied by the project owner. The offline package contains Python dependencies for the local server. Their licences are included in the respective dist-info directories under local-lobby.
+
+## Music credits
+
+Menu · [Circuit Punk Game Menu](https://opengameart.org/content/circuit-punk-game-menu-looping) — Eric Matyas, [Soundimage](https://soundimage.org/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+
+MintoDog · [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+- Switchback Circuit · [Fever Stadium](https://opengameart.org/content/fever-stadium)
+- Skyline Viaduct · [Sky Blue Street](https://opengameart.org/content/sky-blue-street)
+- Tidal Power Station · [Strange Factory](https://opengameart.org/content/strange-factory)
+- Sewer · [Darkness Road (Remake)](https://opengameart.org/content/darkness-roadremake)
+- Castle · [Hot Roadway (Remake)](https://opengameart.org/content/hot-roadway-remake)
+- Neon · [Neon Sign Circuit](https://opengameart.org/content/neon-sign-circuit)
+
+Patrick de Arteaga · [Action music](https://patrickdearteaga.com/en/action-music/)
+
+- Neon Battle Arena · Intergalactic Odyssey
+- Skyline Gardens · Acción (Merodeador Nocturno)
+- Freight Yard · Biological Weapon
+
+The new tracks were transcoded to AAC. MintoDog supplied the final-lap arrangements. City uses the archived Hover theme and a pitch-preserving 18% faster edit for the final lap.

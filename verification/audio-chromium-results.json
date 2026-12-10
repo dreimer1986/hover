@@ -1,5 +1,5 @@
 {
-  "base": "http://127.0.0.1:8770/",
+  "base": "http://127.0.0.1:18915/",
   "engine": "chromium",
   "autoplayPolicy": "browser default",
   "results": [
@@ -8,19 +8,19 @@
       "engines": [
         {
           "name": "ENG_IDLE",
-          "rms": 0.08744014492850197
+          "rms": 0.0802073657427541
         },
         {
           "name": "ENG_NORM",
-          "rms": 0.07010015390617892
+          "rms": 0.07434019718622355
         },
         {
           "name": "ENG_LOW",
-          "rms": 0.06951136939881093
+          "rms": 0.06492775300840399
         },
         {
           "name": "ENG_HIGH",
-          "rms": 0.07316181778011834
+          "rms": 0.07303272679705575
         }
       ],
       "loopChecks": [
@@ -28,93 +28,93 @@
           "name": "ENG_IDLE",
           "rate": 44100,
           "cycles": 4,
-          "min10msRms": 0.03363384315555508,
+          "min10msRms": 0.03363383940194181,
           "duration": 1.9609791666666667
         },
         {
           "name": "ENG_IDLE",
           "rate": 48000,
           "cycles": 4,
-          "min10msRms": 0.03366223624426734,
+          "min10msRms": 0.03366223243684395,
           "duration": 1.9609791666666667
         },
         {
           "name": "ENG_NORM",
           "rate": 44100,
           "cycles": 4,
-          "min10msRms": 0.042193854581043584,
+          "min10msRms": 0.042193840119468064,
           "duration": 1.8049791666666666
         },
         {
           "name": "ENG_NORM",
           "rate": 48000,
           "cycles": 4,
-          "min10msRms": 0.04221765889093252,
+          "min10msRms": 0.04221764419069154,
           "duration": 1.8049791666666666
         },
         {
           "name": "ENG_LOW",
           "rate": 44100,
           "cycles": 4,
-          "min10msRms": 0.0374565573264435,
+          "min10msRms": 0.037456548703978715,
           "duration": 1.325875
         },
         {
           "name": "ENG_LOW",
           "rate": 48000,
           "cycles": 4,
-          "min10msRms": 0.03748590496686192,
+          "min10msRms": 0.03748589622235489,
           "duration": 1.325875
         },
         {
           "name": "ENG_HIGH",
           "rate": 44100,
           "cycles": 4,
-          "min10msRms": 0.04168281334806665,
+          "min10msRms": 0.04168281377618918,
           "duration": 1.3439375
         },
         {
           "name": "ENG_HIGH",
           "rate": 48000,
           "cycles": 4,
-          "min10msRms": 0.04171405058928248,
+          "min10msRms": 0.04171405104039201,
           "duration": 1.3439375
         }
       ],
       "continuousIdle": {
-        "samples": 117,
-        "minRms": 0.0631685308383621,
+        "samples": 168,
+        "minRms": 0.06471175466055477,
         "sameSource": true
       },
       "music": {
         "present": true,
         "playing": true
       },
-      "wallRms": 0.17570973193351314,
+      "wallRms": 0.18713638386005899,
       "item": "OBT_JUMP",
-      "itemRms": 0.36717257865272274,
+      "itemRms": 0.3658082032517312,
       "mute": true,
       "resume": "running",
-      "menuSilent": true
+      "menuMusic": true
     },
     {
       "retro": true,
       "engines": [
         {
           "name": "ENG_IDLE",
-          "rms": 0.08934247319179456
+          "rms": 0.07888908058667374
         },
         {
           "name": "ENG_NORM",
-          "rms": 0.08815096711374275
+          "rms": 0.06333351023384223
         },
         {
           "name": "ENG_LOW",
-          "rms": 0.06951136939881093
+          "rms": 0.07486118880726718
         },
         {
           "name": "ENG_HIGH",
-          "rms": 0.0730327270654073
+          "rms": 0.07057696372981918
         }
       ],
       "loopChecks": [
@@ -122,74 +122,74 @@
           "name": "ENG_IDLE",
           "rate": 44100,
           "cycles": 4,
-          "min10msRms": 0.03363384315555508,
+          "min10msRms": 0.03363383940194181,
           "duration": 1.9609791666666667
         },
         {
           "name": "ENG_IDLE",
           "rate": 48000,
           "cycles": 4,
-          "min10msRms": 0.03366223624426734,
+          "min10msRms": 0.03366223243684395,
           "duration": 1.9609791666666667
         },
         {
           "name": "ENG_NORM",
           "rate": 44100,
           "cycles": 4,
-          "min10msRms": 0.042193854581043584,
+          "min10msRms": 0.042193840119468064,
           "duration": 1.8049791666666666
         },
         {
           "name": "ENG_NORM",
           "rate": 48000,
           "cycles": 4,
-          "min10msRms": 0.04221765889093252,
+          "min10msRms": 0.04221764419069154,
           "duration": 1.8049791666666666
         },
         {
           "name": "ENG_LOW",
           "rate": 44100,
           "cycles": 4,
-          "min10msRms": 0.0374565573264435,
+          "min10msRms": 0.037456548703978715,
           "duration": 1.325875
         },
         {
           "name": "ENG_LOW",
           "rate": 48000,
           "cycles": 4,
-          "min10msRms": 0.03748590496686192,
+          "min10msRms": 0.03748589622235489,
           "duration": 1.325875
         },
         {
           "name": "ENG_HIGH",
           "rate": 44100,
           "cycles": 4,
-          "min10msRms": 0.04168281334806665,
+          "min10msRms": 0.04168281377618918,
           "duration": 1.3439375
         },
         {
           "name": "ENG_HIGH",
           "rate": 48000,
           "cycles": 4,
-          "min10msRms": 0.04171405058928248,
+          "min10msRms": 0.04171405104039201,
           "duration": 1.3439375
         }
       ],
       "continuousIdle": {
-        "samples": 144,
-        "minRms": 0.06542155769275157,
+        "samples": 162,
+        "minRms": 0.06471175466055477,
         "sameSource": true
       },
       "music": {
-        "present": false,
-        "playing": false
+        "present": true,
+        "playing": true
       },
-      "wallRms": 0.334990928408316,
+      "wallRms": 0.3403735455219053,
       "item": "OBT_JUMP",
-      "itemRms": 0.12330790373829514,
+      "itemRms": 0.13084311872063548,
       "mute": true,
       "resume": "running",
-      "menuSilent": true
+      "menuMusic": true
     }
   ],
   "errors": [],
