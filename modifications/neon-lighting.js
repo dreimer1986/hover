@@ -18,7 +18,7 @@
  function install(world){
   if(!isNeon(world.map))return;
   for(const mesh of [...world.statics1,...world.statics2]){
-   if(!['CUSTOM_WALL','CUSTOM_FLOOR'].includes(mesh.texture?.name)||mesh.neonLighting)continue;
+   if(!['CUSTOM_WALL','CUSTOM_FLOOR','mat_deck','mat_tread','mat_facade'].includes(mesh.texture?.name)||mesh.neonLighting)continue;
    const original=mesh.FRAGMENT_SHADER;
    let source=original.replace('vec3 color = fcolor.rgb;', 'vec3 color = pow(fcolor.rgb, vec3(0.65)) * 1.08;');
    if(mesh.shaderName==='Basic'){

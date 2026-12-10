@@ -70,12 +70,12 @@ Umsetzung und Bedienung / Implementation and controls: [Deutsch](FEATURES.md) ·
 
 ## 8. Karteneditor / Map editor
 
-- [ ] Auf vorhandenen strukturierten Maze-Daten aufbauen / Build on the existing structured Maze data.
-- [ ] Erste Fassung als Raster-/Draufsicht mit einfachen Bauteilen: Wände, Bodenflächen, Höhen und Texturen / Start with a grid/top-down editor for simple walls, floors, heights and textures.
-- [ ] Startplätze, Flaggenplätze, Items und weitere Spielobjekte platzieren / Place spawns, flags, pickups and other game objects.
+- [x] Auf vorhandenen strukturierten Maze-Daten aufbauen / Build on the existing structured Maze data.
+- [x] Erste Fassung als Raster-/Draufsicht mit einfachen Bauteilen: Wände, Bodenflächen, Höhen und Texturen / Start with a grid/top-down editor for simple walls, floors, heights and textures.
+- [x] Startplätze, Flaggenplätze, Items und weitere Spielobjekte platzieren / Place spawns, flags, pickups and other game objects.
 - [ ] 3D-Vorschau mit der Hover-Engine und direkter Probefahrt / Hover-engine 3D preview and immediate test drive.
 - [ ] Erreichbare Start-/Flaggenplätze, ausreichende Flaggenpositionen und sinnvolle Kollisionsflächen prüfen / Validate reachable spawns/flags, sufficient flag positions and sensible collision geometry.
-- [ ] Für Rennen Startaufstellung, Ziellinie und geordnete Checkpoints ergänzen / Add race grids, finish lines and ordered checkpoints.
+- [x] Für Rennen Startaufstellung, Ziellinie und geordnete Checkpoints ergänzen / Add race grids, finish lines and ordered checkpoints.
 - [ ] OBJ/GLTF später als Dekoration erwägen; eine automatische Umwandlung beliebiger 3D-Modelle in spielbare Karten ist ein separates Projekt / Consider OBJ/GLTF decoration later; automatic conversion of arbitrary models into playable maps is a separate project.
 
 ## 9. Rennmodus und größere Strecken / Racing and larger tracks

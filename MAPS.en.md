@@ -2,13 +2,21 @@
 
 [Deutsch](MAPS.md) · **English**
 
-In the extended edition, open **☰ → Custom maps**. **Load Neon Causeway** imports the bundled example. Alternatively select a `.hovermap.json` file and choose **Import map**. The overhead preview shows floors, walls and flag locations. Select Modern/Retro and 3–6 flags per team, then play. Choose your craft on the home screen.
+Open **☰ → Custom maps**. Import a `.hovermap.json` file or load **Depot Loop** as a playable template. Choose **CTF**, **Race** or **Battle** and **Modern** or **Retro** in the importer. **Play map** starts single player. **Select for multiplayer lobby** opens lobby creation or lets the waiting host select the next round. Players receive the map and its textures at round start. Guests need no local copy. Each lobby offers one shared map at a time.
 
-Up to eight maps persist in this browser. **Export** saves the selected map including its textures. Export important maps before clearing browser storage. The existing combined craft/settings backup does not include maps. Individual maps can be deleted and imported again. Import currently supports single player; multiplayer map sharing and a graphical editor remain on the TODO list.
+The library stores up to eight maps locally. **Export** backs up the complete package including images. Racing needs a closed driving line. For an older arena choose **Race → Draw racing line**, click the corners in driving order and set the road elevation before clicking points on another level. **Save as a copy** preserves the original. Gates are halfway between consecutive points. Start/finish is on the first segment. Leave space there for eight craft. Test the route with bots to check clearances and turns.
+
+## Working in Tiled
+
+1. Download **Tiled Add-on** from the importer. Copy `hover.js` into the folder opened by **Edit → Preferences → Plugins → Open Extensions Folder**. Restart Tiled if needed. Tested with Tiled 1.12.2.
+2. Load **Depot Loop** in the importer and export it. Open the `.hovermap.json` in Tiled and save a working copy as `.tmj`. Objects are grouped on layers by purpose. One Tiled pixel equals 16 Hover units.
+3. Draw convex polygons or rectangles on `Floors` and polylines on `Walls`. Set `elevation` for the floor or wall base and `top` for the wall top. Place points on `Spawns`, `Flags`, `Pods` and `Beacons`. Use `team` of `RED` or `BLUE` for spawns and flags. On `Route`, set point properties `order`, `elevation` and `halfWidth` for driving order, road height and gate half-width.
+4. To use your own PNG/JPEG artwork, add **File** properties under **Map Properties**. Use `modern.wall`, `modern.floor` and `modern.sky` for defaults. Define `modern.mat_brick` and give individual wall or floor objects the property `material = mat_brick`. Supply `retro.mat_brick` for separate pixel artwork. The same applies to `retro.wall`, `retro.floor` and `retro.sky`. Omitted Retro variants use the matching Modern image. Up to 16 additional materials are supported.
+5. Choose **File → Export As → Hover! Map**. Existing embedded images survive export and new image files are packed into the map. Import the file in Hover and test both styles.
 
 ## Neon Causeway
 
-**Neon Causeway is integrated as map 4.** Single player advances to it automatically after completing map 3, in both Modern and Retro. Unlocking level selection allows direct access. Multiplayer includes it in map selection, voting and rotation without importing (server 0.5.1 or later). Map 4 ends the single-player campaign. Arbitrary user-imported maps remain single-player only.
+**Neon Causeway is integrated as map 4.** Single player advances to it automatically after completing map 3, in both Modern and Retro. Unlocking level selection allows direct access. Multiplayer includes it in map selection, voting and rotation without importing (server 0.5.1 or later). Map 4 ends the single-player campaign.
 
 33,792 × 33,792 units: **50% longer sides** than a 22,528-unit stock arena, corresponding to 125% more area. Four broad stair flights with 24 steps each climb 1,536 units. A continuous ring and cross-bridges connect the upper floor. The ground floor remains accessible beneath the bridges. Each team has six potential flag locations, on both levels.
 
@@ -39,8 +47,10 @@ Since 0.5.2, Neon Causeway uses brighter per-material lighting: more readable da
 
 Neon Causeway now contains nine lower districts, offset doorways and additional upper-floor partitions. Three courtyards are recessed by 192 units and accessible over three 64-unit steps. Four main stairs still connect both levels. Pickups have separate locations at least 1,024 units from every flag location. Long sightlines are interrupted on both floors.
 
-The previous open layout remains [available as an importable file](models/maps/Neon-Causeway-open-battle-layout.hovermap.json), as a basis for a future battle mode. Battle rules are not implemented yet. Bundled map 4 and the import-menu example use the new capture-the-flag layout. Existing user-stored copies are not overwritten; load the current example again if desired.
+The previous open layout remains [available as an importable file](models/maps/Neon-Causeway-open-battle-layout.hovermap.json), as a template for Battle arenas. Bundled map 4 and the import-menu example use the new capture-the-flag layout. Existing user-stored copies are not overwritten; load the current example again if desired.
 
 ## Solid city architecture from 0.6.1
 
 256-unit-thick partitions, 18 solid buildings with chamfered corners and additional upper partitions subdivide the open areas. All four stairs have closed sides and undersides; their higher sections retain 512 units of underpass clearance. All 16 existing pickups remain, with four more in side streets. The map format now accepts up to 512 AI beacons. The open battle template is preserved unchanged.
+
+Upper decks, stair treads and building facades use separate materials from the Modern and Retro City artwork.

@@ -2,15 +2,21 @@
 
 **Deutsch** · [English](MAPS.en.md)
 
-In der erweiterten Fassung öffnet **☰ → Eigene Karten** die Kartenbibliothek. **Neon Causeway laden** importiert das mitgelieferte Beispiel. Alternativ eine `.hovermap.json` auswählen und **Karte importieren** drücken. Die Draufsicht zeigt Böden, Wände und Flaggenplätze. Modern/Retro und 3–6 Flaggen pro Team wählen, dann starten. Das Schiff wird im Hauptmenü gewählt.
+Öffne **☰ → Eigene Karten**. Wähle eine Datei mit der Endung `.hovermap.json` oder lade **Depot Loop** als spielbare Vorlage. Wähle im Importer **CTF**, **Rennen** oder **Battle** und **Modern** oder **Retro**. **Karte starten** öffnet den Einzelspieler. **Für Multiplayer-Lobby wählen** öffnet die Lobby-Erstellung oder übernimmt die Karte als Gastgeber für die nächste Runde. Alle Teilnehmer laden die Karte einschließlich Texturen beim Rundenstart. Gäste brauchen keine eigene Kopie. Die Lobby bietet jeweils eine geteilte Karte an.
 
-Bis zu acht Karten bleiben im lokalen Browserspeicher erhalten. **Exportieren** sichert die gewählte Karte einschließlich Texturen; Browserdaten können gelöscht werden, daher wichtige Karten exportieren. Die bisherige gemeinsame Schiff-/Einstellungssicherung enthält keine Karten. Karten können einzeln gelöscht und wieder importiert werden. Der Import ist derzeit für Einzelspieler; Multiplayer-Kartenübertragung und ein grafischer Editor stehen noch auf der TODO-Liste.
+Bis zu acht Karten bleiben lokal gespeichert. **Exportieren** sichert ein komplettes Paket mit Bildern. Für ein Rennen braucht die Karte eine geschlossene Fahrstrecke. Hat eine ältere Karte keine Rennlinie, wähle **Rennen → Rennlinie zeichnen**. Klicke die Kurven in Fahrtrichtung an. Bei mehreren Stockwerken trage vor dem Klicken die Fahrbahnhöhe ein. **Als Kopie speichern** erhält das ursprüngliche Layout. Tore liegen zwischen aufeinanderfolgenden Punkten, Start/Ziel zwischen den ersten beiden. Plane hier Platz für bis zu acht Schiffe ein. Spiele die Strecke einmal mit Bots, um enge Kurven und Durchfahrten zu prüfen.
 
-Für die freistehende Plattform in Arena 3 sammelt die KI zuerst ein vorhandenes Sprung-Extra und verbraucht beim Springen eine Ladung. Sie erhält keine Gratisladungen. Ohne erreichbares Sprung-Extra kann sie eine ausschließlich per Sprung erreichbare Flagge nicht holen. Die Sprungplanung unterstützt einen Sprung pro Route, keine beliebigen Ketten von Sprungplattformen.
+## Mit Tiled arbeiten
+
+1. Lade **Tiled Add-on** im Importer herunter. Kopiere `hover.js` über **Bearbeiten → Einstellungen → Plugins → Erweiterungsordner öffnen** in den Erweiterungsordner von Tiled und starte Tiled bei Bedarf neu. Getestet mit Tiled 1.12.2.
+2. Lade **Depot Loop** im Importer und exportiere die Karte. Öffne die `.hovermap.json` in Tiled. Speichere eine Arbeitskopie als `.tmj`. Die Objekte sind nach Funktion auf Ebenen verteilt. Ein Tiled-Pixel entspricht 16 Hover-Einheiten.
+3. Zeichne auf `Floors` konvexe Polygone oder Rechtecke, auf `Walls` Linienzüge. `elevation` setzt die Boden- oder Wandunterkante, `top` die Wandoberkante. Auf `Spawns`, `Flags`, `Pods` und `Beacons` setzt du Punkte. Die Eigenschaft `team` ist bei Start- und Flaggenpunkten `RED` oder `BLUE`. Auf `Route` setzt du Punkte mit `order` für die Reihenfolge, `elevation` für die Fahrbahnhöhe und `halfWidth` für die halbe Torbreite.
+4. Für eigene PNG-/JPEG-Bilder lege in den **Karteneigenschaften** Eigenschaften vom Typ **Datei** an. `modern.wall`, `modern.floor` und `modern.sky` sind die Grundausstattung. Mit `modern.mat_backstein` und der Objekteigenschaft `material = mat_backstein` bekommt eine einzelne Wand oder Bodenfläche ein eigenes Material. Für ein alternatives Pixelmotiv setze `retro.mat_backstein`. Das funktioniert ebenso mit `retro.wall`, `retro.floor` und `retro.sky`. Fehlende Retro-Varianten verwenden das entsprechende Modern-Bild. Bis zu 16 zusätzliche Materialien sind möglich.
+5. Wähle **Datei → Exportieren als → Hover! Map**. Importierte Bilder bleiben beim Export eingebettet, ausgewählte Bilddateien werden mit eingepackt. Importiere die neue Datei im Spiel und teste beide Darstellungen.
 
 ## Neon Causeway
 
-**Neon Causeway ist fest als Karte 4 integriert.** Im Einzelspieler startet sie nach Abschluss von Karte 3 automatisch; Modern und Retro verhalten sich gleich. Mit freigeschalteter Levelauswahl ist sie direkt wählbar. Im Multiplayer steht sie ohne Import in Kartenauswahl, Abstimmung und Rotation bereit (Server ab 0.5.1). Nach Karte 4 endet der Einzelspieler-Durchlauf. Beliebige selbst importierte Karten bleiben vorerst Einzelspieler-Karten.
+**Neon Causeway ist fest als Karte 4 integriert.** Im Einzelspieler startet sie nach Abschluss von Karte 3 automatisch; Modern und Retro verhalten sich gleich. Mit freigeschalteter Levelauswahl ist sie direkt wählbar. Im Multiplayer steht sie ohne Import in Kartenauswahl, Abstimmung und Rotation bereit (Server ab 0.5.1). Nach Karte 4 endet der Einzelspieler-Durchlauf.
 
 33.792 × 33.792 Einheiten: **50 % längere Seiten** als eine 22.528-Einheiten-Originalarena, entsprechend 125 % mehr Fläche. Vier breite Treppen mit jeweils 24 Stufen führen 1.536 Einheiten nach oben. Ein umlaufender Ring und Querbrücken verbinden die obere Ebene. Unter den Brücken bleibt die untere Ebene befahrbar. Beide Teams haben sechs mögliche Flaggenplätze, darunter obere und untere Plätze.
 
@@ -39,8 +45,10 @@ Neon Causeway verwendet ab 0.5.2 eine eigene, hellere Materialbeleuchtung: besse
 
 Neon Causeway enthält nun neun untere Bezirke, versetzte Durchgänge und zusätzliche Trennwände auf der oberen Ebene. Drei Höfe sind um 192 Einheiten abgesenkt und über drei 64er-Stufen erreichbar. Vier Haupttreppen verbinden weiterhin beide Ebenen. Extras stehen auf eigenen Positionen mindestens 1.024 Einheiten von jedem Flaggenplatz entfernt. Die längsten Sichtachsen werden auf beiden Ebenen unterbrochen.
 
-Die bisherige offene Fassung bleibt [hier als importierbare Datei erhalten](models/maps/Neon-Causeway-open-battle-layout.hovermap.json), als Grundlage für einen späteren Battle-Modus. Battle-Spielregeln sind noch nicht implementiert. Die feste Karte 4 und das Beispiel im Importmenü verwenden die neue Flaggenkarte. Bereits gespeicherte eigene Kopien werden nicht überschrieben; bei Bedarf das aktuelle Beispiel erneut laden.
+Die bisherige offene Fassung bleibt [hier als importierbare Datei erhalten](models/maps/Neon-Causeway-open-battle-layout.hovermap.json), als Vorlage für Battle-Arenen. Die feste Karte 4 und das Beispiel im Importmenü verwenden die neue Flaggenkarte. Bereits gespeicherte eigene Kopien werden nicht überschrieben; bei Bedarf das aktuelle Beispiel erneut laden.
 
 ## Massive Stadtarchitektur ab 0.6.1
 
 256 Einheiten dicke Trennwände, 18 massive Gebäudeblöcke mit abgeschrägten Ecken und zusätzliche obere Raumteiler verkleinern die freien Abschnitte. Die vier Treppen besitzen geschlossene Seiten und eine Unterseite; unter dem höheren Teil bleiben 512 Einheiten Durchfahrtshöhe. Die 16 bisherigen Itemplätze bleiben bestehen, vier weitere ergänzen die Nebenstraßen. Das Kartenformat erlaubt jetzt bis zu 512 KI-Wegpunkte. Die offene Battle-Vorlage bleibt unverändert erhalten.
+
+Die Oberdecks, Treppenstufen und Gebäudefassaden nutzen getrennte Materialien aus den Modern- und Retro-Grafiksätzen der Stadtarena.

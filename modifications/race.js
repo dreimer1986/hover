@@ -5,7 +5,7 @@
   const api = HoverEnhanced;
   const t = (de, en) => hoverLocale.lang === 'de' ? de : en;
   const point = (X, Z, Y = 0) => ({X, Y, Z});
-  function buildTrack(course){
+  function buildTrack(course,imported=false){
     const corners = course.corners.map(([x,z]) => point(x,z));
     const size = corners.length;
     const gates = corners.map((a,i) => {
@@ -42,6 +42,7 @@
           new THREE.Face3(i,i+3,i+2,undefined,new THREE.Color(color)));
       }
     }
+    if(imported)return {course,corners,gates,size,risers,deck,pacing:HoverRacePacing(course.corners)};
     const edges = [-1,1].map(side => corners.map((p,i) => {
       const a = gates[(i+size-1)%size], b = gates[i];
       const scale = side*(course.widths?.[i]??course.halfWidth)/(1+a.dx*b.dx+a.dz*b.dz);
@@ -200,7 +201,12 @@
     finally{run.recovering=false;reset.blur();}
   }
   reset.onclick=recover;
-  window.HoverRace={pickupPositions:()=>gates.map(g=>point(g.x,g.z,g.height+96)),get driving(){return active&&!active.locked&&(active.mp||active.finish===null);},finished(id){return !!active?.finishedIds?.has(id);},advance,driver,tune,recover,
+  window.HoverRace={registerMap(entry,id){
+    const route=entry.data.route;
+    if(!route)throw Error(t('Eine Rennlinie mit mindestens drei Punkten zeichnen.','Draw a racing line with at least three points.'));
+    const old=tracks.get(id);old?.risers.dispose();old?.deck.dispose();
+    tracks.set(id,buildTrack({id,name:entry.data.name,laps:3,corners:route.map(p=>[p.X,p.Z]),heights:route.map(p=>p.Y),widths:route.map(p=>p.width)},true));
+  },pickupPositions:()=>gates.map(g=>point(g.x,g.z,g.height+96)),get driving(){return active&&!active.locked&&(active.mp||active.finish===null);},finished(id){return !!active?.finishedIds?.has(id);},advance,driver,tune,recover,
     lights(delay,grid){gridSignal={green:performance.now()+delay*1000,grid};},
     field(rows,elapsed){
       if(!active)return;
@@ -246,7 +252,8 @@
     const totalLaps=this.options.raceLaps??course.laps;
     this.el.classList.add('race-view');
     tune(g.craft);
-    g.craft.angle=0;
+    const startAngle=this.options.customMap?Math.atan2(-gates[0].dx,-gates[0].dz):0;
+    g.craft.angle=startAngle;
     g.craft.fire=()=>{};g.craft.placeWall=()=>{};
     const geometry=new THREE.CubeGeometry(1,1,1);
     const risers=tracks.get(course.id).risers;
@@ -300,7 +307,7 @@
         return hit;
       };
       const slots=Hover.json.mazes[course.id].Spawns;
-      [g.craft,...bots.map(b=>b.craft)].forEach((craft,i)=>moveCraft(craft,slots[i%slots.length],0));
+      [g.craft,...bots.map(b=>b.craft)].forEach((craft,i)=>moveCraft(craft,slots[i%slots.length],startAngle));
       for(const b of bots)b.previous.copy(b.craft.position);
     }
     for(const bot of g.world.drones){
@@ -311,7 +318,7 @@
       }
       driver(bot,this.options.aiDifficulty||'normal');
     }
-    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+course.id+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro)+(totalLaps===3?'':':laps-'+totalLaps)+(this.options.raceItems?':items':'');
+    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+(this.options.customMap||course.id)+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro)+(totalLaps===3?'':':laps-'+totalLaps)+(this.options.raceItems?':items':'');
     const splits=[];let reference=[];
     try{reference=JSON.parse(localStorage.getItem(key+'-splits'))||[];}catch(_){}
     let elapsed=0,lapStart=0,lastLap=0,completedLaps=0,highlight=-1,best=Number(localStorage.getItem(key))||0,splitDelta=null;

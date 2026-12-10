@@ -1,6 +1,7 @@
 """A race uses directional crossings, never client-reported lap counts or times."""
 import asyncio
 import math
+from pathlib import Path
 import time
 from server.app import COURSE, RACE, race_gate, viaduct
 from server.test_server import MultiplayerTests
@@ -40,6 +41,32 @@ class RaceTests(MultiplayerTests):
             self.assertEqual(progress['gate'],i+1)
         self.assertEqual(room['phase'],'waiting')
         self.assertGreater(progress['time'],0)
+
+    async def test_shared_race_gates_and_lobby_scope(self):
+        host, guest = await self.connect(), await self.connect()
+        raw = (Path(__file__).resolve().parents[1] / 'modifications/maps/Depot-Loop.hovermap.json').read_text()
+        code = (await self.rpc(host, 'createGame', 44, 3, 2))['result']
+        await self.rpc(host, 'join', code, 0, 'Host')
+        await self.rpc(guest, 'join', code, 0, 'Guest')
+        args = (raw, 57, True, 3, True)
+        self.assertIn('error', await self.rpc(guest, 'shareMap', *args))
+        self.assertTrue((await self.rpc(host, 'shareMap', *args))['result'])
+        room = self.server.app['service'].rooms[code]
+        self.assertEqual((await self.rpc(guest, 'getMap', room['shared']['hash']))['result'], raw)
+        await self.rpc(guest,'leave')
+        self.assertIn('error',await self.rpc(guest,'getMap',room['shared']['hash']))
+        await self.rpc(host,'beginRoom')
+        await self.rpc(host,'spawnMe')
+        pilot = room['players'][0]
+        course = room['shared']['course']
+        for gate in range(3*len(course['corners'])+1):
+            x,z,dx,dz,y,_ = race_gate(course,gate)
+            for d in (-64,64):
+                pos = dict(X=x+dx*d,Y=y+96,Z=z+dz*d)
+                await self.rpc(host,'setCraftState',pilot.state | {'Position':pos})
+        self.assertEqual(room['phase'],'waiting')
+        self.assertEqual(room['report']['rows'][0]['rank'],1)
+        self.assertEqual(room['maze'],57)
 
     async def test_viaduct_grid_and_checkpoint_recovery(self):
         host, guest = await self.connect(), await self.connect()

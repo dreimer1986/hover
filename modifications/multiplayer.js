@@ -52,10 +52,11 @@
   const roundReport=document.createElement('section');roundReport.className='round-report';roundReport.id='mp-round-report';
   $('mp-room').after(roundReport);
   $('mp-rotation').add(new Option(t('Rennserie · Switchback → Skyline','Race series · Switchback → Skyline'),'49,50'));
+  let pendingMap=null,sessionMap=null;
   let flagArena=44,raceArena=50,battleArena=51;
-  const isBattle=id=>id>=51&&id<=55;
+  const isBattle=id=>(id>=51&&id<=55)||id===58;
   const discipline=id=>isRace(id)?'race':isBattle(id)?'battle':'flags';
-  function isRace(id){return id===49||id===50;}
+  function isRace(id){return id===49||id===50||id===57;}
   const chat=document.createElement('div');chat.id='mp-quick';chat.hidden=true;chat.innerHTML=`<span id="mp-ping"></span><select id="mp-message" aria-label="${t('Schnellnachricht','Quick message')}"></select><button id="mp-send">${t('Senden','Send')}</button><span id="mp-chat-log" role="status"></span>`;document.getElementById('modern-toolbar').append(chat);
   const messages={hello:t('Hallo!','Hello!'),ready:t('Bereit!','Ready!'),help:t('Brauche Hilfe!','Need help!'),defend:t('Verteidigen!','Defend!'),attack:t('Angreifen!','Attack!'),thanks:t('Danke!','Thanks!'),gg:t('Gutes Spiel!','Good game!')};
   for(const [value,text]of Object.entries(messages)){const o=document.createElement('option');o.value=value;o.textContent=text;$('mp-message').append(o);}
@@ -114,7 +115,7 @@
   }
   function rpc(method,...args){return new Promise((resolve,reject)=>{
     if(socket?.readyState!==WebSocket.OPEN)return reject(Error('Disconnected'));
-    const id=++sequence,timer=setTimeout(()=>{pending.delete(id);reject(Error('Server timeout'));},10000);
+    const id=++sequence,timer=setTimeout(()=>{pending.delete(id);reject(Error('Server timeout'));},method==='shareMap'||method==='getMap'?90000:10000);
     pending.set(id,{resolve,reject,timer});socket.send(JSON.stringify({id,method,args,round:room?.round}));
   });}
   const server={};
@@ -162,6 +163,13 @@
     $('enhanced-battle').disabled=$('enhanced-race').disabled=$('modern-play').disabled=$('modern-retro').disabled=!!room||busy;
     $('enhanced-single-options').hidden=!!room;
     if(!room)return;
+    for(const id of ['mp-arena','mp-vote']){
+      const select=$(id);select.querySelector('[data-shared]')?.remove();
+      if(room.sharedMap){const option=new Option(room.sharedMap.name,room.sharedMap.id);option.dataset.shared='1';select.add(option);}
+    }
+    if(flagArena===56&&room.sharedMap?.id!==56)flagArena=44;
+    if(raceArena===57&&room.sharedMap?.id!==57)raceArena=50;
+    if(battleArena===58&&room.sharedMap?.id!==58)battleArena=51;
     panel.hidden=false;
     roundReport.hidden=!room.report||room.phase!=='waiting';
     if(!roundReport.hidden)HoverResults.show(roundReport,room.report.mode,room.report.rows,room.report.series);
@@ -223,8 +231,8 @@
     if((room.crafts||[]).some(c=>c.id===chosen))await rpc('selectCraft',chosen);
     $('mp-scores').hidden=true;localStorage.setItem('hover-mp-name',name);status(t('Bereitschaft bestätigen. Der Gastgeber startet die Runde.','Mark yourself ready. The host starts the round.'));
   }
-  $('mp-create').onclick=()=>guarded(async()=>{window.HoverAudio?.unlock();await connect();const code=await rpc('createGame',44,4,Number($('mp-size').value)/2,{name:$('mp-lobby-name').value.trim(),public:$('mp-public').checked});await join(code);});
-  $('mp-join').onclick=()=>guarded(async()=>{window.HoverAudio?.unlock();await connect();await join($('mp-code').value.trim().toUpperCase());});
+  $('mp-create').onclick=()=>guarded(async()=>{window.HoverAudio?.unlock();await connect();const code=await rpc('createGame',44,4,Number($('mp-size').value)/2,{name:$('mp-lobby-name').value.trim(),public:$('mp-public').checked});await join(code);if(pendingMap){const choice=pendingMap;pendingMap=null;await sendMap(...choice);}});
+  $('mp-join').onclick=()=>guarded(async()=>{pendingMap=null;window.HoverAudio?.unlock();await connect();await join($('mp-code').value.trim().toUpperCase());});
   async function syncCrafts(snapshot){
     await HoverCrafts.ready;
     if((snapshot.crafts||[]).length>8)throw Error('Too many shared crafts');
@@ -281,13 +289,23 @@
     if(event==='roundAborted'){room=args[0];showLobby(t('Runde abgebrochen: Ein Spieler hat die Verbindung getrennt. Die Lobby bleibt offen.','Round aborted: a player disconnected. The lobby remains open.'));return;}
     if(event==='launch'){
       room=args[0];renderLobby();const generation=++launchGeneration;
-      await syncCrafts(room);
+      const snapshot=room;
+      await syncCrafts(snapshot);
+      let entry=null;
+      if(snapshot.sharedMap?.id===snapshot.maze){
+        const {id,hash}=snapshot.sharedMap;
+        entry=HoverMaps.list().find(m=>m.hash===hash)||(sessionMap?.hash===hash?sessionMap:null);
+        if(!entry)entry=await HoverMaps.checked(await rpc('getMap',hash));
+        if(entry.hash!==hash)throw Error('Map checksum mismatch');
+        if(generation!==launchGeneration||!room)return;
+        HoverMaps.prepare(entry,id);sessionMap=entry;
+      }
       if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
       Hover.retro=room.retro;window.HoverAudio?.unlock();
       if(window.HoverAudio)await new Promise(resolve=>Hover.audio.loadSounds(resolve));
       if(generation!==launchGeneration||!room)return;
       Hover.router.navigate('multiplayer-room',{trigger:false});
-      Hover.router.setCurrentView(new Hover.views.GameView({gameId:room.code,mazeId:room.maze,raceLaps:room.raceLaps??3,raceItems:isRace(room.maze)&&room.raceItems,retro:room.retro,aiDifficulty:room.aiDifficulty,playerName:$('mp-name').value.trim(),craftProfile:Hover.Profiles.fromId(room.players.find(p=>p.id===playerId).profile)}));
+      Hover.router.setCurrentView(new Hover.views.GameView({gameId:room.code,mazeId:room.maze,customMap:entry?.hash,customMapName:entry?.data.name,raceLaps:room.raceLaps??3,raceItems:isRace(room.maze)&&room.raceItems,retro:room.retro,aiDifficulty:room.aiDifficulty,playerName:$('mp-name').value.trim(),craftProfile:Hover.Profiles.fromId(room.players.find(p=>p.id===playerId).profile)}));
       setTimeout(()=>{if(game&&generation===launchGeneration)game.useMazeId(room.maze);},0);return;
     }
     if(event==='arcadeInput'){HoverArcade.input(...args);return;}
@@ -399,5 +417,17 @@
       };
     }
   }
-  window.HoverMultiplayer={arcade:rpc,resetCheckpoint:()=>rpc('resetCheckpoint'),get room(){return room;},get game(){return game;},get playerId(){return playerId;},disconnect,leave:()=>rpc('leave').finally(disconnect)};
+  async function sendMap(entry,id,retro,count,items){
+    if(room?.host!==playerId||room.phase!=='waiting')throw Error(t('Nur der Gastgeber einer wartenden Lobby kann Karten wählen.','Only the host of a waiting lobby can choose maps.'));
+    if(!room.customMapVersion)throw Error(t('Für eigene Karten den NAS-Server auf 0.11.0 aktualisieren.','Update the NAS server to 0.11.0 for custom maps.'));
+    await rpc('shareMap',entry.json,id,retro,count,items);
+  }
+  async function selectMap(entry,id,retro,count,items){
+    if(id===57&&!entry.data.route)throw Error(t('Zuerst eine Rennlinie zeichnen.','Draw a racing line first.'));
+    if(room)await sendMap(entry,id,retro,count,items);
+    else pendingMap=[entry,id,retro,count,items];
+    HoverEnhanced.openSection('multiplayer');
+    if(!room)status(t('Lobby erstellen für ','Create a lobby for ')+entry.data.name);
+  }
+  window.HoverMultiplayer={selectMap,arcade:rpc,resetCheckpoint:()=>rpc('resetCheckpoint'),get room(){return room;},get game(){return game;},get playerId(){return playerId;},disconnect,leave:()=>rpc('leave').finally(disconnect)};
 })();

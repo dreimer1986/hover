@@ -11,7 +11,9 @@ def block(x1,z1,x2,z2,y0=0,y1=1024):
  for a,b in [((x1,z1),(x1,z2)),((x1,z2),(x2,z2)),((x2,z2),(x2,z1)),((x2,z1),(x1,z1))]:wall(*a,*b,y0,y1)
  floor(x1,z1,x2,z2,y1)
 def prism(points,y0,y1):
- for a,b in zip(points,points[1:]+points[:1]):wall(*a,*b,y0,y1)
+ for a,b in zip(points,points[1:]+points[:1]):
+  wall(*a,*b,y0,y1)
+  walls[-1]['Texture']='mat_facade'
  floors.append({'Points':[point(x,z,y1) for x,z in points+[points[0]]]})
 def solidwall(x1,z1,x2,z2,y0=0,y1=1152):
  # 256-unit structural thickness, including top and end faces.
@@ -52,6 +54,7 @@ for orientation in range(4):
   elif orientation==2:box=(low,19456,high,21504)
   else:box=(size-high,12288,size-low,14336)
   floor(*box,y)
+  floors[-1]['Texture']='mat_tread'
   x1,z1,x2,z2=box
   bottom=0 if i<8 else 512
   if y>bottom:
@@ -170,6 +173,14 @@ beacons=list({(p['X'],p['Y'],p['Z']):p for p in beacons}.values())
 assert all(((p['X']-f['X'])**2+(p['Y']-f['Y'])**2+(p['Z']-f['Z'])**2)**.5>=1024 for p in pods for f in flags)
 def image(name):return 'data:image/png;base64,'+base64.b64encode((ROOT/'modifications/maps/assets'/name).read_bytes()).decode()
 result={'format':'hover-map','version':1,'name':'Neon Causeway','author':'Hover archive project','description':'33,792 × 33,792 units, 50% longer sides than a 22,528-unit stock arena. Solid service buildings and winding streets, thick partitions, four solid staircases with underpasses, three recessed courtyards. / Massive Gebäude, verwinkelte Straßen, dicke Trennwände, vier massive Treppen mit Unterführungen und drei abgesenkte Höfe.','assets':{'wall':image('cyber-panel.png'),'floor':image('cyber-panel.png'),'sky':image('city-panorama.png')},'maze':{'Walls':walls,'Floors':floors,'Spawns':[dict(p,Team='RED') for p in red]+[dict(p,Team='BLUE') for p in blue],'Flags':flags,'Pods':pods,'Beacons':beacons}}
+# Use separate period artwork for the elevated deck, stair treads and building facades.
+for surface in floors:
+ if surface['Points'][0]['Y']==upper:surface.setdefault('Texture','mat_deck')
+result['retroAssets']={}
+scheme=ROOT/'web/assets/images/Schemes/Maze1'
+for key,source in [('mat_deck','FBASE_02'),('mat_tread','STEPS_00'),('mat_facade','WBASE_05')]:
+ for bank,path,mime in [('assets',scheme/(source+'.jpg'),'jpeg'),('retroAssets',scheme/'Retro'/(source+'.png'),'png')]:
+  result[bank][key]='data:image/'+mime+';base64,'+base64.b64encode(path.read_bytes()).decode()
 out=ROOT/'modifications/maps/Neon-Causeway.hovermap.json';out.write_text(json.dumps(result,separators=(',',':')));print(out,len(walls),'walls',len(floors),'floors',out.stat().st_size,'bytes')
 
 # Keep the bundled multiplayer arena's authoritative object locations in sync.
