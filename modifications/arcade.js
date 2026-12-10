@@ -28,7 +28,7 @@
       return mp.room?.players.map(p=>({id:p.id,craft:p.id===own?g.craft:g.players.players[p.id]?.craftObj,bot:p.bot})).filter(p=>p.craft)||[];
     }
     const state={kinds:slots.map((_,i)=>host?choose(battle&&i<2?['pulse','plasma']:kinds):null),
-      pilots:Object.fromEntries(ids.map(id=>[id,{sounds:{},health:100,shield:0,kind:null,ammo:0,utility:null,speed:1,speedTime:0,jumps:0,pickups:0,hits:0,blocks:0,damage:0,landed:0,kills:0,by:null,rank:null,slowTarget:null,slowNotice:0,slowTime:0}]))};
+      pilots:Object.fromEntries(ids.map(id=>[id,{sounds:{},health:100,hitGrace:0,shield:0,kind:null,ammo:0,utility:null,speed:1,speedTime:0,jumps:0,pickups:0,hits:0,blocks:0,damage:0,landed:0,kills:0,by:null,rank:null,slowTarget:null,slowNotice:0,slowTime:0}]))};
     if(host&&battle&&slots.length>1)state.kinds[1]=state.kinds[0]==='pulse'?'plasma':'pulse';
     const shots=[],walls=[],models=hoverItemModels({pulse:weapons.pulse.color,plasma:weapons.plasma.color}),cooldowns=new Map(),rendered=new Map(),jumps=new Map();
     const audioCounts={},pods=new Map();
@@ -63,7 +63,7 @@
     const name=id=>mp?.room.players.find(p=>p.id===id)?.name||(id===own?t('Du','You'):'Bot '+ids.indexOf(id));
     const eligible=id=>state.pilots[id].health>0&&(battle||!HoverRace.finished(id));
     function slowOpponent(id,position){
-      const enemy=members().filter(p=>p.id!==id&&eligible(p.id)&&state.pilots[p.id].shield<=0&&elapsed>=(pulseWindows.get(p.id)?.immuneUntil||0))
+      const enemy=members().filter(p=>p.id!==id&&eligible(p.id)&&state.pilots[p.id].shield<=0&&state.pilots[p.id].hitGrace<=0&&elapsed>=(pulseWindows.get(p.id)?.immuneUntil||0))
         .sort((a,b)=>a.craft.position.distanceToSquared(position)-b.craft.position.distanceToSquared(position))[0];
       if(!enemy)return;
       const rival=state.pilots[enemy.id],prior=pulseWindows.get(enemy.id);
@@ -130,7 +130,7 @@
       for(const m of field){
         const bag=state.pilots[m.id];
         if(!bag.health)continue;
-        bag.health=Math.min(100,bag.health+2.5*dt);bag.shield=Math.max(0,bag.shield-dt);
+        bag.hitGrace=Math.max(0,bag.hitGrace-dt);bag.shield=Math.max(0,bag.shield-dt);
         bag.slowTime=Math.max(0,bag.slowTime-dt);bag.slowNotice=Math.max(0,bag.slowNotice-dt);
         if((bag.speedTime-=dt)<=0){bag.speedTime=0;bag.speed=1;}
         if(!battle&&m.bot&&bag.kind)use(m.id,'fire');
@@ -147,19 +147,19 @@
             hit=m;best=f;
           }
         }
-        if(hit&&(!battle||Object.values(state.pilots).filter(pilot=>pilot.health>0).length>1)){
+        if(hit&&state.pilots[hit.id].hitGrace<=0&&(!battle||Object.values(state.pilots).filter(pilot=>pilot.health>0).length>1)){
           const bag=state.pilots[hit.id];
           if(bag.shield<=0){
             bag.hits++;cue(bag,'HIT_ROBT');
             if(battle){
               const attacker=state.pilots[s.owner];
               attacker.landed++;attacker.damage+=Math.min(bag.health,weapon.damage);
-              bag.health=Math.max(0,bag.health-weapon.damage);bag.shield=5;
+              bag.health=Math.max(0,bag.health-weapon.damage);bag.hitGrace=1;
               if(!bag.health){bag.by=s.owner;attacker.kills++;bag.rank=1+ids.filter(id=>state.pilots[id].health>0).length;}
             }
             else{bag.slowTime=0;bag.speed=s.kind==='plasma'?.48:.65;bag.speedTime=2;bag.shield=2;}
             nextSync=0;
-          }else{bag.blocks++;cue(bag,'SHIELD');}
+          }else{bag.blocks++;cue(bag,'SHIELD');if(battle)bag.shield=0;nextSync=0;}
         }
         if(hit||(s.life-=dt)<=0||w.getCollision(p,q)||w.getGroundHeightBelowPoint(new THREE.Vector3(q.x,q.y+128,q.z))>q.y)shots.splice(i,1);
         else {s.x=q.x;s.z=q.z;}
@@ -209,7 +209,7 @@
       for(const m of local){
         const bag=state.pilots[m.id],c=m.craft;
         c.maxSpeedModifier=bag.speed;c.maxSpeedModifierTime=bag.speedTime+dt;
-        c.protectionTime=bag.shield;
+        c.protectionTime=Math.max(bag.hitGrace||0,bag.shield);
         if(bag.jumps>(jumps.get(m.id)||0)){c.velocity.y=800;jumps.set(m.id,bag.jumps);}
         if(!bag.health){c.disabledTime=1;c.velocity.set(0,0,0);}
       }

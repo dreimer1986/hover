@@ -43,14 +43,24 @@ const {chromium}=require('playwright-core');
           player.position.copy(plasma.position);player.position.y=96;tick(1);
           if(!hud.innerText.includes('Plasma × 8'))throw Error('Missing plasma pickup');
           rival.position.set(15600,96,16384);player.position.set(14500,96,16384);player.angle=-Math.PI/2;
-          player.fire();tick(60);
-          const hit=rival.health;
-          if(hit<=64||hit>=67||!rival.isProtected())throw Error('Damage, regeneration or hit protection failed');
-          tick(180);player.fire();tick(60);
-          if(Math.abs(rival.health-hit-10)>.05)throw Error('Expected 2.5 HP/s and a blocked shot');
-          tick(30);player.fire();tick(60);
-          if(rival.health>50)throw Error('Blocked shot extended protection');
-          for(let i=0;i<4&&rival.health>0;i++){tick(300);player.fire();tick(60);}
+          const pulse=g.scene.children.find(m=>m.userData.kind==='pulse');
+          const random=Math.random;
+          try{Math.random=()=>.80;tick(610);}finally{Math.random=random;}
+          rival.position.set(pod.X,pod.Y,pod.Z);tick(2);
+          rival.position.set(15600,96,16384);
+          if(!rival.isProtected())throw Error('Missing shield pickup');
+          function shot(frames,expected){
+            player.fire();tick(frames);
+            if(rival.health!==expected)throw Error('Expected '+expected+' HP, saw '+rival.health);
+          }
+          shot(50,100); // shield absorbs one shot
+          shot(50,60);  // the next shot deals full damage
+          shot(50,60);  // recovery absorbs a rapid follow-up
+          tick(240);
+          if(rival.health!==60||rival.isProtected())throw Error('Passive healing or extended protection');
+          shot(90,20);
+          player.position.copy(pulse.position);player.position.y=96;tick(1);
+          player.position.set(14500,96,16384);shot(60,0);
         }else{
           rival.position.copy(plasma.position);rival.position.y=96;tick(1);
           rival.position.set(12711,480,9611);rival.velocity.set(0,0,0);
@@ -69,7 +79,7 @@ const {chromium}=require('playwright-core');
       await page.locator('#battle-hud > button').click();
       await page.waitForSelector('#enhanced-battle');
       await page.waitForSelector('#battle-hud',{state:'hidden'});assert.deepEqual(errors,[]);
-      console.log('PASS',retro?'Retro stair recovery, player hit protection and bot victory':'Modern plasma globe, half-speed healing, hit protection and victory');
+      console.log('PASS',retro?'Retro stair recovery, player hit protection and bot victory':'Modern single-hit shield, persistent damage, hit protection and mixed-weapon victory');
       await page.close();
     }
   }finally{await browser.close();}

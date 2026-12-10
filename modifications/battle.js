@@ -8,8 +8,8 @@
   HoverEnhanced.registerHomeMode('enhanced-battle',panel);
   HoverEnhanced.startBattle=()=>HoverMaps.startBattle(HoverEnhanced.controls.get('solo-retro').checked,Number(panel.querySelector('select').value));
   const weapons={
-    pulse:{name:t('Impuls','Pulse'),color:0x45caff,damage:18,speed:3700,delay:.32,ammo:14},
-    plasma:{name:'Plasma',color:0xff693f,damage:36,speed:2350,delay:.8,ammo:8}
+    pulse:{name:t('Impuls','Pulse'),color:0x45caff,damage:25,speed:3700,delay:.32,ammo:14},
+    plasma:{name:'Plasma',color:0xff693f,damage:40,speed:2350,delay:.8,ammo:8}
   };
   function drive(drone,id,world,slots,state,members,use){
     const rival=drone.craft||drone.craftObj;
@@ -60,7 +60,7 @@
         const cap=Math.min(850,Math.max(80,Math.hypot(dx,dz)*.7));
         const throttle=!firing&&Math.abs(delta)<.25&&speed<cap?1:0;
         rival.update(dt,Math.max(-1,Math.min(1,-2*(delta-rival.turnRate*4))),throttle);
-        if(firing&&state.pilots[enemy.id].shield<=0&&Math.abs(delta)<.09)use(id,'fire');
+        if(firing&&state.pilots[enemy.id].hitGrace<=0&&Math.abs(delta)<.09)use(id,'fire');
       }else rival.update(dt,0,0);
       if(firing||!aim||p.distanceTo(lastProgress)>100){
         lastProgress.copy(p);stalled=0;
