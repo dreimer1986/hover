@@ -6,7 +6,7 @@
   const {weapons}=HoverBattle;
   const names={pulse:weapons.pulse.name,plasma:'Plasma',boost:t('Schub','Boost'),slow:t('Bremspuls','Slow pulse'),wall:t('Wand','Wall'),shield:t('Schild','Shield'),spring:t('Feder','Spring')};
   const stockPods={boost:1,slow:2,shield:4,spring:5,wall:7};
-  const pickupSounds={spring:'OBT_JUMP',wall:'OBT_WALL'};
+  const pickupSounds={pulse:'OBT_PULSE',plasma:'OBT_PLASMA',spring:'OBT_JUMP',wall:'OBT_WALL'};
   const effectSounds={boost:'SPEED_EN',slow:'SPEED_RE',shield:'INVIN_ST',spring:'JUMP_ST',wall:'SHIELD',pulse:'ARC_PULSE',plasma:'ARC_PLASMA'};
   const kinds=Object.keys(names),choose=list=>list[Math.floor(Math.random()*list.length)];
   let active;

@@ -146,6 +146,11 @@
         if (name.startsWith('ENG_')) urls.unshift('engine-loops/' + name + '.pcm-v1.wav');
         sounds[name] = new Sound(name, [...new Set(urls)]);
       }
+      for (const weapon of ['pulse','plasma']) {
+        const name = 'OBT_' + weapon.toUpperCase();
+        sounds[name] = new Sound(name, ['weapon-audio/' + key + '-' + weapon + '.wav']);
+        names.add(name);
+      }
       for (const name of ['ARC_PULSE','ARC_PLASMA']) {
         const sound = new Sound(name, []);
         sound.buffer = weaponBuffer(name, retro); sounds[name] = sound; names.add(name);

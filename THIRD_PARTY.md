@@ -22,3 +22,5 @@ Die getrennte Importfunktion verwendet Three.js r160 sowie OBJLoader, MTLLoader,
 FBX verwendet zusätzlich fflate 0.6.9 (MIT): https://github.com/101arrowz/fflate/tree/v0.6.9. Die vollständige Lizenz liegt in `modifications/vendor/three/fflate.LICENSE`.
 
 [Neue Schiff-/Kartenassets und deren Herkunft](NEW-ASSETS.md).
+
+Die Aufnahmetöne für Impuls und Plasma stammen aus Kenneys „Digital Audio“ (powerUp2 und powerUp4, CC0). Für Retro wurden Abtastrate und Auflösung reduziert. [Kenney – Digital Audio](https://kenney.nl/assets/digital-audio)

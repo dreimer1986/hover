@@ -45,6 +45,13 @@ const {chromium} = require('playwright-core');
               if(!visible)throw Error('Missing stock pickup '+kind);
             }
             played.length=0;collect(home);
+            if(kind==='pulse'||kind==='plasma'){
+              const cue='OBT_'+kind.toUpperCase(),sound=Hover.audio.getSound(cue);
+              const style=Hover.retro?'retro':'modern';
+              if(!played.includes(cue)||!sound.buffer||!sound.file.endsWith(style+'-'+kind+'.wav'))throw Error('Missing pickup audio '+cue);
+              if(played.includes('ARC_'+kind.toUpperCase()))throw Error('Shot sound during pickup');
+              played.length=0;
+            }
             const expected={pulse:'Pulse',plasma:'Plasma',boost:'Boost',slow:'Slow pulse',wall:'Wall',shield:'Shield',spring:'Spring'}[kind];
             if(!hud.innerText.includes(expected))throw Error('Slot did not show '+kind);
             c.position.copy(start);c.fire();tick(2);

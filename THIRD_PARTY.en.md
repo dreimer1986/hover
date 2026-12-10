@@ -22,3 +22,5 @@ The isolated importer uses Three.js r160 with OBJLoader, MTLLoader, GLTFLoader, 
 FBX additionally uses fflate 0.6.9 (MIT): https://github.com/101arrowz/fflate/tree/v0.6.9. Full license: `modifications/vendor/three/fflate.LICENSE`.
 
 [New craft/map assets and their provenance](NEW-ASSETS.en.md).
+
+The pulse and plasma pickup cues use Kenney’s Digital Audio (powerUp2 and powerUp4, CC0). The Retro versions use a reduced sample rate and bit depth. [Kenney – Digital Audio](https://kenney.nl/assets/digital-audio)
