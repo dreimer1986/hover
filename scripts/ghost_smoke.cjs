@@ -13,8 +13,8 @@ const { chromium } = require('playwright-core'),
     await p.click('#enhanced-unlock');
     await p.click('#solo-options summary');
     await p.uncheck('#solo-bots');
-    await p.selectOption('.race-track', '62');
-    await p.click('#enhanced-race');
+    await p.click('#enhanced-race');await p.selectOption('.race-track', '62');
+    await p.click('#race-launch');
     await p.waitForFunction(() => HoverRace.driving);
     await p.evaluate(() => {
       const g = Hover.router.currentView.game,

@@ -10,7 +10,7 @@ const {chromium}=require('playwright-core');
       await page.goto(process.env.HOVER_URL||'http://127.0.0.1:8797/play/modified/');
       await page.click('#enhanced-unlock');
       await page.click('#solo-options summary');await page.locator('#solo-retro').setChecked(retro);await page.uncheck('#solo-bots');
-      await page.selectOption('.race-track',String(id));await page.click('#enhanced-race');
+      await page.click('#enhanced-race');await page.selectOption('.race-track',String(id));await page.click('#race-launch');
       await page.waitForFunction(()=>Hover.router.currentView.playing);
       const n=await page.evaluate(()=>{
         const game=Hover.router.currentView.game,w=game.world;

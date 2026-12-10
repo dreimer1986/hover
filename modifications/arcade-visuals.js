@@ -47,3 +47,38 @@ function hoverItemModels(colors){
   return {make(kind,size){const mesh=shapes[kind].clone();mesh.scale.set(size,size,size);return mesh;},
     dispose(){sphere.dispose();lines.dispose();textures.forEach(t=>t.dispose());materials.forEach(m=>m.dispose());}};
 }
+
+// Three silhouettes made from the same scrap set in both render styles.
+function hoverWreck(game,position,index){
+  const root=new THREE.Object3D(),parts=[];
+  const shape=new THREE.CubeGeometry(1,1,1),retro=Hover.retro;
+  const metal=new THREE.MeshBasicMaterial({color:retro?0x686563:0x515663});
+  root.position.set(position[0],position[1]-85,position[2]);
+  root.rotation.y=(index%3)*1.9;
+  for(let i=0;i<8;i++){
+    const angle=i*2.39+index%3,radius=23*(i%4);
+    const shard=new THREE.Mesh(shape,metal);
+    shard.position.set(Math.sin(angle)*radius,14+i%3*8,Math.cos(angle)*radius);
+    shard.scale.set(33+i%4*10,12+i%2*13,50+i%3*17);
+    shard.rotation.set(.2*i,angle,.25*(i%3));root.add(shard);
+  }
+  const fire=new THREE.MeshBasicMaterial({color:retro?0xffba39:0xff833d,transparent:true});
+  const geo=new THREE.OctahedronGeometry(1,retro?0:1);
+  for(let i=0;i<9;i++){
+    const spark=new THREE.Mesh(geo,fire);root.add(spark);parts.push(spark);
+  }
+  game.scene.add(root);
+  const started=performance.now();let frame;
+  function animate(){
+    const t=(performance.now()-started)/720;
+    fire.opacity=Math.max(0,1-t);
+    for(const [i,p] of parts.entries()){
+      const a=i*2.4,r=t*(65+13*i);
+      p.position.set(Math.sin(a)*r,40+Math.sin(Math.min(1,t)*Math.PI*.75)*(55+9*i),Math.cos(a)*r);
+      const size=Math.max(1,(1-t)*(85-5*i));p.scale.set(size,size,size);p.visible=t<1;
+    }
+    if(t<1)frame=requestAnimationFrame(animate);
+  }
+  animate();
+  return {close(){cancelAnimationFrame(frame);game.scene.remove(root);shape.dispose();geo.dispose();metal.dispose();fire.dispose();}};
+}

@@ -9,11 +9,10 @@ const {chromium} = require('playwright-core');
       await page.addInitScript(()=>sessionStorage.setItem('hover-input-ready','1'));
       await page.goto(process.env.HOVER_URL || 'http://127.0.0.1:8776/play/modified/');
       await page.click('#solo-options summary');
-      assert.equal(await page.locator('.race-items').isChecked(), false);
-      await page.check('.race-items');
       await page.uncheck('#solo-bots');
       await page.locator('#solo-retro').setChecked(retro);
       await page.click('#enhanced-race');
+      assert.equal(await page.locator('.race-items').isChecked(),false);await page.check('.race-items');await page.click('#race-launch');
       await page.waitForSelector('#race-item-hud');
       await page.waitForFunction(()=>HoverRace.driving);
       await page.evaluate(()=>{

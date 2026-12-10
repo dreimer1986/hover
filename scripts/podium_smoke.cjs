@@ -14,7 +14,7 @@ const {chromium} = require('playwright-core');
       await page.locator('#solo-retro').setChecked(retro);
       await page.uncheck('#solo-bots');
       await page.evaluate(()=>document.querySelector('#modern-wide').click());
-      await page.click('#enhanced-race');
+      await page.click('#enhanced-race');await page.click('#race-launch');
       for(const id of [49,50,60]){
         await page.waitForFunction(id=>Hover.router.currentView.options.mazeId===id && Hover.router.currentView.playing,id);
         await page.evaluate(()=>{HoverRace.advance(100,31);Hover.router.currentView.game.updatePhysics(.016);});

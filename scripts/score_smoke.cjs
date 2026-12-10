@@ -26,13 +26,15 @@ const assert=require('node:assert/strict');
     const courses=await page.evaluate(()=>Array.from(document.querySelector('.race-track').options,o=>Number(o.value)));
     const tracks=['switchback','skyline','tidal','original','sewer','castle','neon'];
     for(const [index,id] of courses.entries()){
-      await page.selectOption('.race-track',String(id));
       await page.locator('#solo-retro').setChecked(index%2===1);
       await page.click('#enhanced-race');
+      await page.selectOption('.race-track',String(id));
+      await page.click('#race-launch');
       await page.waitForFunction(()=>HoverRace.driving);
       await music(id===62?'MUSIC.4108bf25':tracks[index]);
       const boost=await page.evaluate(()=>{
         const game=Hover.router.currentView.game,{lane,step}=testLane;
+        if(game.world.map.MazeId>=62 && game.world.map.Floors.some(f=>f.Texture.includes('SLED')))throw Error('Steering pad on Original Cup circuit');
         const craft={position:new THREE.Vector3(),velocity:new THREE.Vector3(lane.dx*800,0,lane.dz*800)};
         for(let distance=-lane.halfLength;distance<lane.halfLength*.25;distance+=8){
           craft.position.set(lane.x+distance*lane.dx,lane.height+96,lane.z+distance*lane.dz);

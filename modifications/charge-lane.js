@@ -64,5 +64,22 @@ function hoverChargeLane(game, corners, gates) {
     if(!inside){state.charge=0;state.used=false;}
     return state;
   }
-  return {lane,step,close(){game.scene.remove(mesh);material.dispose();meshData.dispose();}};
+  // Clip the movement segment to the strip, including its deck height.
+  function healing(from,to,dt){
+    if(!from||dt<=0||Math.hypot(to.x-from.x,to.z-from.z)<.001)return 0;
+    function coordinates(p){
+      const x=p.x-lane.x,z=p.z-lane.z;
+      return [x*lane.dx+z*lane.dz,x*lane.dz-z*lane.dx,p.y-lane.height-96];
+    }
+    const a=coordinates(from),b=coordinates(to),bounds=[h,w,125];
+    let enter=0,exit=1;
+    for(let i=0;i<3;i++){
+      const delta=b[i]-a[i],limit=bounds[i];
+      if(!delta){if(Math.abs(a[i])>limit)return 0;continue;}
+      const t1=(-limit-a[i])/delta,t2=(limit-a[i])/delta;
+      enter=Math.max(enter,Math.min(t1,t2));exit=Math.min(exit,Math.max(t1,t2));
+    }
+    return Math.max(0,exit-enter)*dt*75*1920/(2*h);
+  }
+  return {lane,step,healing,close(){game.scene.remove(mesh);material.dispose();meshData.dispose();}};
 }

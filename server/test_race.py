@@ -133,3 +133,29 @@ class RaceTests(MultiplayerTests):
         await self.rpc(host, 'configureRoom', RACE, 3, True, 4, True)
         self.assertTrue(room['raceItems'])
         self.assertEqual(room['raceLaps'], 4)
+
+    async def test_damage_race_dnf_and_post_game_vote(self):
+        host, guest = await self.connect(), await self.connect()
+        code = (await self.rpc(host, 'createGame', RACE, 3, 2, {'modeVoting':True}))['result']
+        for ws,name in [(host,'Host'),(guest,'Guest')]:
+            await self.rpc(ws,'join',code,0,name)
+        room = self.server.app['service'].rooms[code]
+        self.assertIn('error',await self.rpc(guest,'configureRoom',RACE,3,False,3,True,True))
+        self.assertIn('error',await self.rpc(guest,'voteMode','battle'))
+        await self.rpc(host,'configureRoom',RACE,3,False,3,True,True)
+        for ws in [host,guest]: await self.rpc(ws,'setReady',True)
+        await self.rpc(host,'beginRoom')
+        for ws in [host,guest]: await self.rpc(ws,'spawnMe')
+        one,two=room['players']
+        room['raceProgress'][one.id]['time']=24.7
+        pilot=dict(health=100,kind=None,utility=None,ammo=0,shield=0,jumps=0,speed=1,speedTime=0,pickups=0,hits=0,blocks=0)
+        frame=dict(kinds=[],shots=[],walls=[],pilots={one.id:pilot,two.id:dict(pilot,health=0)})
+        self.assertTrue((await self.rpc(host,'arcadeFrame',frame))['result'])
+        self.assertEqual(room['phase'],'waiting')
+        self.assertEqual(room['report']['rows'],[dict(name='Host',rank=1,time=24.7),dict(name='Guest',rank=2,time=None,dnf=True)])
+        await self.rpc(guest,'voteMode','battle')
+        self.assertEqual(room['maze'],RACE)
+        await self.rpc(host,'voteMode','battle')
+        self.assertEqual(room['maze'],51)
+        self.assertFalse(any(p.lobby_ready for p in room['players']))
+        self.assertIn('error',await self.rpc(guest,'voteMode','race'))

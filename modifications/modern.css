@@ -326,13 +326,12 @@ html:not(.modern-wide) .modern #dash-top { transform:scale(var(--preference-hud,
 #homeButtons .solo-mode { display:flex; flex-direction:column; align-items:center; gap:4px; max-width:100%; }
 #homeButtons .solo-mode label { color:#fff; font:16px/1.3 proxima-nova,Arial,sans-serif; text-align:center; }
 #homeButtons .solo-mode select { display:block; max-width:100%; margin:4px auto; padding:5px; background:#1b0c2d; color:#fff; border:1px solid #9772aa; border-radius:5px; }
-#homeButtons .race-item-option { display:flex; align-items:center; gap:6px; cursor:pointer; padding:4px; }
 #homeButtons .race-items { width:18px; height:18px; margin:0; accent-color:#ffab00; }
-#battle-picker { max-width:min(42rem,92vw); max-height:85dvh; overflow:auto; background:#182333; color:white; border:2px solid #ef974a; text-align:center; }
-#battle-picker::backdrop { background:#09101bd9; }
+:is(#battle-picker,#race-picker) { max-width:min(42rem,92vw); max-height:85dvh; overflow:auto; background:#182333; color:white; border:2px solid #ef974a; text-align:center; }
+:is(#battle-picker,#race-picker)::backdrop { background:#09101bd9; }
 #battle-picker div { display:grid; grid-template-columns:repeat(auto-fit,minmax(8rem,1fr)); gap:.65rem; }
-#battle-picker button { background:#293a50; color:white; border:1px solid #71869b; padding:.45rem; cursor:pointer; }
-#battle-picker button:focus-visible { outline:3px solid #ffab4a; }
+:is(#battle-picker,#race-picker) button { background:#293a50; color:white; border:1px solid #71869b; padding:.45rem; cursor:pointer; }
+:is(#battle-picker,#race-picker) button:focus-visible { outline:3px solid #ffab4a; }
 #battle-picker img { display:block; width:100%; margin-bottom:.3rem; }
 #battle-picker > button { margin-top:.8rem; }
 .hover-ceremony { padding:.45rem; color:#f8ecd5; background:linear-gradient(165deg,#172e42,#101625 75%); text-align:center; }
@@ -378,5 +377,9 @@ html:not(.modern-wide) #hud :is(#race-hud,#battle-hud):has(.hover-ceremony) { to
 .hover-ceremony:not(.podium-retro) .hover-podium b::after { content:''; position:absolute; left:100%; top:0; height:100%; width:4px; background:#475363; transform-origin:left; transform:skewY(-50deg); }
 .mp-arena-preview { width:9rem; max-width:32vw; align-self:center; border:1px solid #71869b; }
 .hover-ceremony tfoot { font-weight:bold; }
-#homeButtons #race-cup{max-width:100%;margin-left:.5em}
 #mp-connect>a{display:inline-block;margin-bottom:.75rem}
+
+#race-picker { width:min(24rem,85vw); }
+#race-picker label:not([hidden]) { display:flex; align-items:center; justify-content:center; gap:.6rem; padding:.45rem; }
+#race-picker button { margin:.6rem .25rem 0; min-height:2.5rem; }
+#race-picker #race-launch { border-color:#ef974a; }

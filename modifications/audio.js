@@ -70,10 +70,10 @@ if(parent!==window&&new URLSearchParams(location.search).has('seat')){
     return buffers.get(url);
   }
   function weaponBuffer(name, retro) {
-    const pulse = name === 'ARC_PULSE', duration = pulse ? .24 : .48;
+    const explosion=name==='ARC_EXPLOSION', pulse = name === 'ARC_PULSE', duration = explosion ? .72 : pulse ? .24 : .48;
     const rate = 22050, buffer = ensureContext().createBuffer(1, Math.ceil(rate * duration), rate);
     const samples = buffer.getChannelData(0);
-    let phase = 0;
+    let phase = 0,noise = 0;
     for (let i = 0; i < samples.length; i++) {
       const t = i / rate, progress = t / duration;
       const sweep = retro ? Math.floor(progress * 12) / 12 : progress;
@@ -81,6 +81,11 @@ if(parent!==window&&new URLSearchParams(location.search).has('seat')){
       phase += 2 * Math.PI * frequency / rate;
       const wave = retro ? (pulse ? Math.sign(Math.sin(phase)) : 2 / Math.PI * Math.asin(Math.sin(phase))) :
         Math.sin(phase + (pulse ? .8 : 2.8) * Math.sin(phase * (pulse ? 2 : .47)));
+      if(explosion){
+        if(!retro||i%5===0)noise=noise*.6+(Math.random()*2-1)*.4;
+        samples[i]=(.7*noise+.28*Math.sin(2*Math.PI*(98*t-52*t*t)))*Math.min(1,t/.004)*(1-progress)**2;
+        continue;
+      }
       samples[i] = .34 * wave * Math.min(1, t / .006) * (1 - progress) ** 2;
     }
     return buffer;
@@ -168,7 +173,7 @@ if(parent!==window&&new URLSearchParams(location.search).has('seat')){
         sounds[name] = new Sound(name, ['weapon-audio/' + key + '-' + weapon + '.wav']);
         names.add(name);
       }
-      for (const name of ['ARC_PULSE','ARC_PLASMA']) {
+      for (const name of ['ARC_PULSE','ARC_PLASMA','ARC_EXPLOSION']) {
         const sound = new Sound(name, []);
         sound.buffer = weaponBuffer(name, retro); sounds[name] = sound; names.add(name);
       }

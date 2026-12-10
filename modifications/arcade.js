@@ -19,6 +19,7 @@
     const lastPulse=document.getElementById(mp?'mp-last-pulse':'battle-last-pulse')?.checked!==false;
     const releaseScenery=[59,61].includes(opts.mazeId)?HoverBattle.arenaScenery(g):null;
     if(releaseScenery){const center=opts.mazeId===61?8400:7200;g.craft.angle=Math.atan2(g.craft.position.x-center,g.craft.position.z-center);}
+    const damageRace=!battle&&!!opts.raceDamage;
     const slots=(battle?w.map.ArcadePods:HoverRace.pickupPositions()).map(p=>({location:new THREE.Vector3(p.X,p.Y,p.Z),wait:0}));
     if(battle&&opts.mazeId===51){
       for(const x of [14168,19624])slots.unshift({location:new THREE.Vector3(x,96,16384),wait:0});
@@ -48,9 +49,10 @@
       g.craft.getWallCount=()=>Number(state.pilots[own].utility==='wall');
     }
     const bars=new Map();
-    if(battle)for(const id of ids){
+    const lastPositions=new Map(),wrecks=new Map();
+    for(const id of battle?ids:damageRace?[own]:[]){
       const label=document.createElement('div'),bar=document.createElement('progress');bar.max=100;
-      label.append(id===own?t('Du ','You '):(mp?.room.players.find(p=>p.id===id)?.name||'Rival')+' ',bar);bars.set(id,bar);hud.append(label);
+      bar.setAttribute('aria-label',t('Energie','Energy'));label.append(damageRace?t('Energie ','Energy '):id===own?t('Du ','You '):(mp?.room.players.find(p=>p.id===id)?.name||'Rival')+' ',bar);bars.set(id,bar);hud.append(label);
     }
     const info=document.createElement('span'),home=document.createElement('button');hud.append(info,home);
     if(!battle){
@@ -83,7 +85,7 @@
     }
     function use(id,action){
       const m=members().find(p=>p.id===id),bag=state.pilots[id];
-      if(!host||ended||!m||!eligible(id)||(cooldowns.get(id)||0)>elapsed||(!battle&&!HoverRace.driving))return;
+      if(!host||ended||!m||!eligible(id)||(cooldowns.get(id)||0)>elapsed||(!battle&&!HoverRace.simulating))return;
       const kind=action==='fire'?bag.kind:battle&&({jump:'spring',wall:'wall'}[action]===bag.utility)?bag.utility:null;
       if(!kind)return;
       const craft=m.craft,p=craft.position;
@@ -135,7 +137,8 @@
       bag.health=Math.max(0,bag.health-amount);bag.hitGrace=1;
       if(!bag.health){
         bag.by=owner;attacker.kills++;bag.rank=1+ids.filter(id=>state.pilots[id].health>0).length;
-        bag.drone=ids.length>=3&&bag.rank>2&&lastPulse;bag.armTime=1.5;
+        bag.outAt=elapsed;const pos=members().find(p=>p.id===victim).craft.position;bag.wreck=[pos.x,pos.y,pos.z];
+        bag.drone=battle&&ids.length>=3&&bag.rank>2&&lastPulse;bag.armTime=1.5;
         bag.kind=bag.utility=null;bag.shield=bag.ammo=0;
       }
     }
@@ -161,6 +164,18 @@
           }
         }
         if(!bag.health)continue;
+        if(damageRace&&eligible(m.id)&&g.chargeLane){
+          const pos=m.craft.position,prev=lastPositions.get(m.id);
+          // Remote interpolation can repeat a sample between network packets.
+          const stamp=prev?.at??elapsed;
+          if(!prev||!prev.pos.equals(pos)||m.id===own||m.bot){
+            const gain=g.chargeLane.healing(prev?.pos,pos,Math.min(elapsed-stamp,.3));
+            if(gain>0&&bag.health<100&&!bag.repairing)cue(bag,'SPEED_EN');
+            bag.repairing=gain>0;
+            bag.health=Math.min(100,bag.health+gain);
+            lastPositions.set(m.id,{pos:pos.clone(),at:elapsed});
+          }
+        }
         bag.hitGrace=Math.max(0,bag.hitGrace-dt);bag.shield=Math.max(0,bag.shield-dt);
         bag.slowTime=Math.max(0,bag.slowTime-dt);bag.slowNotice=Math.max(0,bag.slowNotice-dt);
         if((bag.speedTime-=dt)<=0){bag.speedTime=0;bag.speed=1;}
@@ -182,12 +197,12 @@
           const bag=state.pilots[hit.id];
           if(bag.shield<=0){
             bag.hits++;cue(bag,'HIT_ROBT');
-            if(battle){
+            if(battle||damageRace){
               damage(hit.id,s.owner,weapon.damage);
             }
             else{bag.slowTime=0;bag.speed=s.kind==='plasma'?.48:.65;bag.speedTime=2;bag.shield=2;}
             nextSync=0;
-          }else{bag.blocks++;cue(bag,'SHIELD');if(battle)bag.shield=0;nextSync=0;}
+          }else{bag.blocks++;cue(bag,'SHIELD');if(battle||damageRace)bag.shield=0;nextSync=0;}
         }
         if(hit||(s.life-=dt)<=0||w.getCollision(p,q)||w.getGroundHeightBelowPoint(new THREE.Vector3(q.x,q.y+128,q.z))>q.y)shots.splice(i,1);
         else {s.x=q.x;s.z=q.z;}
@@ -239,13 +254,13 @@
       const positions=local.map(m=>m.craft.position.clone());
       for(const m of local){
         const bag=state.pilots[m.id],c=m.craft;
-        c.maxSpeedModifier=bag.speed;c.maxSpeedModifierTime=bag.speedTime+dt;
+        c.maxSpeedModifier=bag.speed*(damageRace ? .90+.10*bag.health/100 : 1);c.maxSpeedModifierTime=bag.speedTime+2*dt;
         c.protectionTime=Math.max(bag.hitGrace||0,bag.shield);
         if(bag.jumps>(jumps.get(m.id)||0)){c.velocity.y=800;jumps.set(m.id,bag.jumps);}
         if(!bag.health&&!bag.drone){c.disabledTime=1;c.velocity.set(0,0,0);}
       }
       update.call(this,dt);
-      if(mp&&!g.connected||!battle&&!HoverRace.driving)return;
+      if(mp&&!g.connected||!battle&&!HoverRace.simulating)return;
       for(const [i,m] of local.entries()){
         const c=m.craft,p=positions[i];
         if(!state.pilots[m.id].health&&!state.pilots[m.id].drone){c.position.copy(p);continue;}
@@ -261,7 +276,18 @@
       if(host)advance(dt,field);
       else for(const s of shots){s.x-=Math.sin(s.angle)*weapons[s.kind].speed*dt;s.z-=Math.cos(s.angle)*weapons[s.kind].speed*dt;}
       renderObjects(dt);
-      for(const m of field){const hp=state.pilots[m.id].health;if(battle){m.craft.health=hp;bars.get(m.id).value=hp;}}
+      for(const m of field){const hp=state.pilots[m.id].health;if(battle)m.craft.health=hp;
+        if(bars.has(m.id))bars.get(m.id).value=hp;
+        if(!hp&&state.pilots[m.id].wreck){
+          const pilot=state.pilots[m.id];
+          if(damageRace)m.craft.raceOut=pilot.outAt||1;
+          if(!wrecks.has(m.id))m.craft.isVisible=()=>false;
+          if(m.craft.mesh)m.craft.mesh.visible=false;
+          if(!wrecks.has(m.id)){
+            wrecks.set(m.id,hoverWreck(g,pilot.wreck,ids.indexOf(m.id)));
+            Hover.audio.getSound('ARC_EXPLOSION').play();
+          }
+        }}
       const bag=state.pilots[own],weapon=bag.kind?names[bag.kind]+(bag.ammo?' × '+bag.ammo:''):t('Item einsammeln','Collect an item');
       info.textContent=[weapon,bag.utility?names[bag.utility]:'',bag.shield>0?'◇ '+Math.ceil(bag.shield)+' s':''].filter(Boolean).join(' · ');
       for(const [sound,count] of Object.entries(bag.sounds||{})){
@@ -299,7 +325,7 @@
         })).sort((a,b)=>b.points-a.points)}]);info.textContent=alive[0]===own?t('Duell gewonnen','Duel won'):t('Duell verloren','Duel lost');home.hidden=false;
       }
     };
-    this.releaseArcade=()=>{releaseScenery?.();active=null;for(const index of pods.keys())clearPod(index);g.spectatorCraft=null;for(const f of flashes.values())g.scene.remove(f.mesh);flashGeo.dispose();flashMat.dispose();for(const mesh of rendered.values())g.scene.remove(mesh);models.dispose();wallGeo.dispose();wallMat.dispose();hud.remove();};
+    this.releaseArcade=()=>{for(const wreck of wrecks.values())wreck.close();releaseScenery?.();active=null;for(const index of pods.keys())clearPod(index);g.spectatorCraft=null;for(const f of flashes.values())g.scene.remove(f.mesh);flashGeo.dispose();flashMat.dispose();for(const mesh of rendered.values())g.scene.remove(mesh);models.dispose();wallGeo.dispose();wallMat.dispose();hud.remove();};
     return result;
   };
   proto.remove=function(){this.releaseArcade?.();return remove.call(this);};
