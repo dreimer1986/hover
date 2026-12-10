@@ -117,7 +117,14 @@ const used=Object.values(points()).reduce((a,b)=>a+b,0);$('craft-budget').textCo
  $('craft-delete').onclick=()=>action(async()=>{const e=selected();if(!e)throw Error('Select a custom craft');if(e.builtin)throw Error(t('Das mitgelieferte Schiff bleibt erhalten. Bearbeitete Kopien können gelöscht werden.','The bundled craft is retained. Edited copies can be deleted.'));if(e.persistent)await transaction('readwrite',s=>s.delete(e.hash));if(window.HoverMultiplayer?.room?.crafts.some(m=>m.hash===e.hash)){e.persistent=false;select.querySelector('option[value="'+key(e)+'"]').textContent=e.name+t(' · Sitzung',' · Session');}else{entries.delete(e.hash);delete Hover.Profiles[key(e)];select.querySelector('option[value="'+key(e)+'"]').remove();select.value='Easy';}select.dispatchEvent(new Event('change'));message(t('Lokale Kopie entfernt. Bereits geteilte Lobby-Kopien bleiben bis zum Sitzungsende bestehen.','Local copy removed. Shared lobby copies remain until the session ends.'));});
  const originalFromId=Hover.Profiles.fromId;Hover.Profiles.fromId=id=>{for(const e of entries.values())if(e.id===id)return profile(e);return originalFromId(id);};
  const ready=(async()=>{
-  policy=await format.policyReady;const response=await fetch('stock-crafts/ReactOS-Silver.hovercraft.json',{cache:'no-cache'});if(!response.ok)throw Error('Bundled ReactOS craft unavailable');const bundled=await add(await response.text());bundled.builtin=true;select.querySelector('option[value="'+key(bundled)+'"]').textContent=bundled.name+t(' (Ausgewogen)',' (Balanced)');$('craft-budget').after(createStatsHelp('craft-editor-help'));
+  policy=await format.policyReady;
+  for(const [file,style] of [['ReactOS-Silver',t('Ausgewogen','Balanced')],['Crep_',t('Wendig','Agile')],['Spacer',t('Tourer','Touring')],['Streamer',t('Sprinter','Sprinter')]]){
+    const response=await fetch('stock-crafts/'+file+'.hovercraft.json',{cache:'no-cache'});
+    if(!response.ok)throw Error('Missing bundled craft: '+file);
+    const bundled=await add(await response.text());bundled.builtin=true;
+    select.querySelector('option[value="'+key(bundled)+'"]').textContent=bundled.name+' ('+style+')';
+  }
+  $('craft-budget').after(createStatsHelp('craft-editor-help'));
   $('craft-limits').textContent=t('Grenzen: ','Limits: ')+policy.bounds.join(' × ')+' · '+policy.maxVertices+t(' Vertices · ',' vertices · ')+policy.maxTriangles+t(' Dreiecke · 16 Materialien · 1,5 MB pro Schiff. Texturen werden auf einen 512²-Atlas reduziert.',' triangles · 16 materials · 1.5 MB per craft. Textures are reduced to a 512² atlas.');
 
   for(const k of Object.keys(policy.parameters)){const label=document.createElement('label');label.textContent=labels[k]+' ';const input=document.createElement('input');input.type='range';input.min=0;input.max=10;input.step=1;input.value=k==='turnDrag'?10:0;input.id='point-'+k;input.oninput=budget;input.title=descriptions[k];input.setAttribute('aria-describedby','craft-editor-help-'+k);const output=document.createElement('output');output.id='point-value-'+k;label.append(input,output);$('craft-points').appendChild(label);}budget();

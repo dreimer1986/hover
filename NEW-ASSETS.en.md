@@ -35,3 +35,5 @@ The example embeds its textures. Original archived maps, textures and ship files
 Lighting changes in 0.5.2 do not edit the source artwork. At load time, `neon-lighting.js` derives a separate grayscale emissive mask for neon strips from colour saturation and adjusts the map shaders only for Neon Causeway.
 
 Tidal Power Station uses procedural turbines and water alongside the existing Hover track materials. Freight Yard adds original track-bed and wagon textures, rolling-stock geometry and an overhead preview. Its skies come from Skyline Gardens.
+
+The four Original Cup circuits reuse the archived arenas and Neon Causeway, with separate racing lines and barriers. Crepé, Spacer and Streamer were supplied by the project owner. The offline package contains Python dependencies for the local server. Their licences are included in the respective dist-info directories under local-lobby.

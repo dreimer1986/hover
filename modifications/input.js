@@ -2,14 +2,15 @@
 (function(){
  'use strict';
  const api=HoverEnhanced,de=hoverLocale.lang==='de',t=(a,b)=>de?a:b;
- let defaultTouch=hoverMobile;
- let ready=sessionStorage.getItem('hover-input-ready')==='1',mode=defaultTouch?'touch':'off',pad=null,seen=false,armed=false,lastButtons=[],mapButton=false,menuNavigation=false;
+ const seat=window.HoverSeat;
+ let defaultTouch=seat?seat.input==='touch':hoverMobile;
+ let ready=!!seat||sessionStorage.getItem('hover-input-ready')==='1',mode=defaultTouch?'touch':'off',pad=null,seen=false,armed=false,lastButtons=[],mapButton=false,menuNavigation=false;
  const root=document.documentElement,touch=document.getElementById('modern-touch'),selector=document.createElement('select');
  selector.id='modern-input-mode';selector.hidden=true;selector.setAttribute('aria-label',t('Eingabegerät','Input device'));
  selector.innerHTML=`<option value="off">${t('Aus','Off')}</option><option value="touch">Touch</option><option value="controller">Controller</option>`;touch.after(selector);
  function setMode(value){mode=value;armed=false;selector.value=value;api.setTouch(value==='touch');}
  api.setTouchDefault=value=>{
-  defaultTouch=value;
+  defaultTouch=seat?seat.input==='touch':value;value=defaultTouch;
   if(mode!=='controller')setMode(value?'touch':'off');
  };
  touch.onclick=()=>setMode(mode==='touch'?'off':'touch');
@@ -32,7 +33,7 @@
    const base=Object.getPrototypeOf(Object.getPrototypeOf(c)).update;
    c.update=function(dt,passive){
     clear(this);
-    if(mode==='controller'&&pad&&armed&&!menuNavigation&&!api.menuOpen&&!api.mapOpen&&!document.hidden&&document.hasFocus()){
+    if(mode==='controller'&&pad&&armed&&!menuNavigation&&!api.menuOpen&&!api.mapOpen&&!document.hidden&&(seat?parent.document.hasFocus():document.hasFocus())){
      this.turn=axis(pad.axes[0]);this.engine=-axis(pad.axes[1]);
      for(const [key,fallback]of [['forward',12],['reverse',13],['left',14],['right',15],['fire',7]])this[key]=down(pad,window.HoverBindings?.button(key)??fallback);
      for(const [i,key]of [[0,'jump'],[1,'cloak'],[2,'placeWall']]){const n=window.HoverBindings?.button(key)??i;this[key]=down(pad,n)&&!lastButtons[n];lastButtons[n]=down(pad,n);}
@@ -42,14 +43,15 @@
   }
  }
  api.updateInput=function(game,view){
-  let pads=[];try{pads=Array.from(navigator.getGamepads?.()||[]);}catch(e){}
-  pad=pads.find(p=>p?.connected&&p.mapping==='standard')||null;
+  let pads=[];try{pads=Array.from((seat?parent.navigator:navigator).getGamepads?.()||[]);}catch(e){}
+  pad=seat?pads.find(p=>p?.connected&&String(p.index)===seat.input):pads.find(p=>p?.connected&&p.mapping==='standard')||null;
+  if(seat&&mode!== (pad?'controller':defaultTouch?'touch':'off'))setMode(pad?'controller':defaultTouch?'touch':'off');
   if(pad&&!seen){seen=true;touch.hidden=true;selector.hidden=false;setMode('controller');}
   selector.querySelector('[value=controller]').disabled=!pad;
   if(!pad){armed=false;lastButtons=[];mapButton=false;if(mode==='controller')setMode(defaultTouch?'touch':'off');}
   if(pad){
    if(!ready&&pad.buttons.some(b=>b.pressed))start();
-   if(!armed&&neutral(pad)&&!document.hidden&&document.hasFocus())armed=true;
+   if(!armed&&neutral(pad)&&!document.hidden&&(seat?parent.document.hasFocus():document.hasFocus()))armed=true;
    menuNavigation=!!api.navigateController?.(pad,view);
    const pressed=down(pad,window.HoverBindings?.button('map')??8);
    if(ready&&mode==='controller'&&view?.playing&&!api.menuOpen&&pressed&&!mapButton&&armed)api.toggleMap?.();
@@ -62,6 +64,7 @@
 (function(){
  const de=hoverLocale.lang==='de',details=document.createElement('details');details.className='enhanced-changes';
  const items=de?[
+ 'Horizon Cup und Original Cup, speicherbare Geisterfahrten, lokaler Splitscreen, Letzter Puls im Battle sowie Crepé, Spacer und Streamer.',
  'Ursprünglicher Startbildschirm, Schiffsvorschau und originale Schiffswerte.',
  'Großansicht beim Start auf PC und Mobilgeräten, Touch-Steuerung auf Mobilgeräten. Beide Startvorgaben sind in den Einstellungen änderbar.',
  'Große Radarübersicht mit M, Controller-Back-Taste oder Touch; zum Fahren wieder schließen.',
@@ -87,6 +90,7 @@
  'Rennen direkt im Hauptmenü und als Spielmodus in der Lobby. Zeitfahren: Switchback Circuit, Skyline Viaduct und Tidal Power Station mit Torpfeil, Checkpoint-Rücksetzung und Renn-KI. 3–6 Runden mit getrennten Bestzeiten. Das Gezeitenkraftwerk schließt die Rennserie ab. Der Rangierbahnhof ergänzt Battle mit zwei Verladebrücken. Bots ziehen ihr eigenes Schiff. Gemeinsame Startampel und Platzierung im Feld, fliegender Start und Zwischenzeiten solo. Rennwerte aus dem Grundprofil, sanfter Feldausgleich, rot/grüne Tore und kariertes Ziel. Multiplayer-Zeiten prüft der Server.',
  'Beide Original-Webfassungen und Store-Pakete bleiben separat erhalten.'
  ]:[
+ 'Horizon and Original Cups, saved ghost runs, local split screen, last-pulse battle drones and three new ships.',
  'Original home screen, craft preview and original craft statistics.',
  'Wide view starts enabled on desktop and mobile, and touch controls start enabled on mobile. Both startup defaults are adjustable in Settings.',
  'Large radar with M, the controller Back button or touch; close it to resume driving.',

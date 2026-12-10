@@ -10,8 +10,9 @@ The Hover! browser remake, with an extended edition and preserved original relea
 
 The extended edition is the default on desktop and mobile. It includes:
 
+- Two local pilots can share a split screen with keyboard, touch or separate controllers. Other devices can join the same lobby. The offline download includes a local lobby server for Python 3.11+.
 - The original home screen with single player, multiplayer and Retro mode.
-- Solo and multiplayer free-for-all battles and races, with seven battle arenas, three circuits and optional racing items.
+- Solo and multiplayer free-for-all battles and races, with seven battle arenas, seven circuits in two cups and optional racing items.
 - Wide view on desktop and mobile, plus touch controls and action buttons on mobile. Both startup defaults can be changed in Settings. Fullscreen is optional.
 - Four arenas in Modern and Retro, including Neon Causeway as map 4, three to six flags per team and automatic single-player map progression.
 - Multiplayer lobbies for up to eight players with team selection, changing arenas, Modern/Retro and cumulative final scores across rounds.
@@ -27,7 +28,7 @@ Pause, training, personal records, controller menus, workshop test drives, backu
 
 Open [hover.dreimer.de](https://hover.dreimer.de/), choose **Multiplayer**, enter a name and create a lobby or join using a room code. Choose your team; the host selects the arena, graphics and flag count. The lobby stays open after each round. **End lobby · Scores** displays the final totals.
 
-The Python/WebSocket server runs without Microsoft services in a Docker container on **8080/TCP**, exposed through an HTTPS reverse proxy. [Synology installation and updates](SERVER.en.md) · [Download container v0.13.0](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.13.0).
+The Python/WebSocket server runs without Microsoft services in a Docker container on **8080/TCP**, exposed through an HTTPS reverse proxy. [Synology installation and updates](SERVER.en.md) · [Download container v0.14.0](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.14.0).
 
 
 ## Run locally

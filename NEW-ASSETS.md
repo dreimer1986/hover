@@ -33,3 +33,5 @@ Das Beispielpaket enthält seine Texturen. Ursprünglich archivierte Karten, Tex
 Die Quelldateien werden für die Beleuchtungsanpassung in 0.5.2 nicht bearbeitet. `neon-lighting.js` berechnet beim Laden aus der Farbsättigung eine separate Graustufen-Leuchtmaske für Neonstreifen und passt die Karten-Shader nur für Neon Causeway an.
 
 Das Gezeitenkraftwerk nutzt prozedurale Turbinen, Wasserflächen und die vorhandenen Hover-Streckenmaterialien. Im Rangierbahnhof sind die Gleis- und Wagentexturen, Wagenaufbauten und der Grundriss neu gezeichnet. Die Himmel stammen aus Skyline Gardens.
+
+Die vier Original-Cup-Strecken verwenden die archivierten Arenen und die vorhandene Neon Causeway mit separaten Rennlinien und Absperrungen. Crepé, Spacer und Streamer wurden vom Projektinhaber für diese Fassung bereitgestellt. Das Offline-Paket enthält die Python-Bibliotheken für den lokalen Server. Ihre Lizenztexte stehen in den jeweiligen dist-info-Verzeichnissen unter local-lobby.

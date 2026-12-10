@@ -89,3 +89,11 @@ Choose CTF, Race or Battle in the map importer for single player or lobby play. 
 Switchback and Skyline alternate covered sections with open trackside fences. Retro looks out over meadows, hills and trees. Modern passes illuminated buildings against the city panorama. The track boundary also holds during jumps.
 
 The podium shows the ships and points for each map played. Retro uses pixelated craft portraits and a 1995-style window. Multiplayer shows the round results after each map and the overall standings when the lobby closes.
+
+**Race cups.** Horizon Cup runs through Switchback, Skyline and Tidal Power Station. Original Cup uses marked and barricaded circuits on the four flag maps, in order: City Run, Sewer Sprint, Castle Circuit and Neon District. Solo advances automatically. In a lobby the host chooses a cup under map rotation.
+
+**Ghost runs.** Finish a time trial without AI. Open Ghost runs in the menu to export or import the run and replay its track overview. A translucent comparison craft appears in a matching time trial. Circuit, craft, laps, items and graphics must match.
+
+**Split screen.** Open two local pilots from the multiplayer menu and choose names and separate inputs. The first seat creates a room or joins by code. The second follows. Both mark ready. A private room can contain just those two pilots and bots. Set a higher player limit when inviting other devices. Each device displays one podium. The offline package runs its own local lobby with Python 3.11 or newer.
+
+**Last pulse.** In a battle with three or more entrants, an eliminated pilot can ram one opponent while at least two regular ships remain. The drone arms after 1.5 seconds, deals 34 HP once and switches to spectating. A shield absorbs the pulse. The pilot retains their elimination rank. The lobby host chooses whether to enable the rule.

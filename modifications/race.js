@@ -119,7 +119,17 @@
       Flags:[],Pods:[],Beacons:corners,Spawns:course.Spawns||courses[0].Spawns};
     return {course,corners,gates,size,risers,deck,scenery,pacing:HoverRacePacing(course.corners)};
   }
-  const tracks=new Map(courses.map(c=>[c.id,buildTrack(c)]));
+  const tracks=new Map(courses.map(c=>[c.id,buildTrack(c,!!c.source)]));
+  const access=Hover.Editor.dataAccess,loadMaze=access.getMazeById;
+  access.getMazeById=function(id,callback){
+    const c=tracks.get(Number(id))?.course;
+    if(!c?.source)return loadMaze.call(this,id,callback);
+    return loadMaze.call(this,c.source,original=>{
+      const maze={...original,MazeId:c.id,Name:c.name,Flags:[],Pods:[],Spawns:c.Spawns,Walls:[...original.Walls]};
+      for(const [[x,z],[u,v]] of c.barriers)maze.Walls.push({...Hover.json.mazes[44].Walls[0],DoubleSided:true,Texture:original.Walls[0].Texture,A:point(x,z),B:point(u,v,384)});
+      Hover.json.mazes[c.id]=maze;callback(maze);
+    });
+  };
   let {course,corners,gates,size,pacing}=tracks.get(49);
   function crosses(a,b,g) {
     const before=(a.x-g.x)*g.dx+(a.z-g.z)*g.dz;
@@ -149,6 +159,28 @@
     const c=controller.craft||controller.craftObj;
     tune(c);
     let target=1;
+    if(course.source){
+      // Stay on the racing line in the original arenas' short, blind bends.
+      // Alternate gate exits and corners so a bot cannot turn before a gate.
+      const start=gates[0];
+      const lane=Math.max(-225,Math.min(225,(c.position.x-start.x)*start.dz-(c.position.z-start.z)*start.dx));
+      const marks=gates.flatMap((g,i)=>[
+        point(g.x+g.dx*100+lane*g.dz,g.z+g.dz*100-lane*g.dx),point(corners[(i+1)%size].X+lane*g.dz,corners[(i+1)%size].Z-lane*g.dx)
+      ]);
+      let mark=0;
+      controller.update=dt=>{
+        const dest=marks[mark],dx=dest.X-c.position.x,dz=dest.Z-c.position.z,d=Math.hypot(dx,dz);
+        if(d<80){mark=(mark+1)%marks.length;}
+        const speed=Math.min(c.maxSpeed*20*({easy:.69,normal:.84,hard:.96}[difficulty]||.84),Math.sqrt(10000+1400*d));
+        const blend=1-Math.exp(-dt*7);
+        c.velocity.x+=(dx/Math.max(1,d)*speed-c.velocity.x)*blend;
+        c.velocity.z+=(dz/Math.max(1,d)*speed-c.velocity.z)*blend;
+        const yaw=Math.atan2(-dx,-dz);
+        c.angle+=Math.atan2(Math.sin(yaw-c.angle),Math.cos(yaw-c.angle))*blend;
+        c.update(dt,0,0);
+      };
+      return;
+    }
     // Carry the starting lane through bends, leaving room for side-by-side racing.
     const start=gates[0];
     const lane=(c.position.x-start.x)*start.dz-(c.position.z-start.z)*start.dx;
@@ -198,7 +230,12 @@
   const items=document.createElement('label');items.innerHTML='<input class="race-items" type="checkbox"> '+t('Mit Items und Waffen','With items and weapons');
   api.controls.get('solo-options').querySelector('div').append(panel,items);
   items.className='race-item-option';
-  api.registerHomeMode('enhanced-race',panel,items);
+  const cup=document.createElement('select');cup.id='race-cup';
+  cup.add(new Option('Horizon Cup','horizon'));cup.add(new Option('Original Cup','original'));
+  const cupLabel=document.createElement('label');cupLabel.textContent=t('Rennserie','Cup');cupLabel.append(cup);
+  // Keep the cup control outside the item checkbox label.
+  const group=document.createElement('div');items.before(group);group.append(cupLabel,items);
+  api.registerHomeMode('enhanced-race',panel,group);
   const homeCount=api.controls.get('modern-flags');
   api.startRace=async()=>{
     if(window.HoverMultiplayer?.room)return alert(t('Bitte zuerst die Lobby verlassen.','Leave the lobby first.'));
@@ -206,7 +243,7 @@
     const retro=api.controls.get('solo-retro').checked;
     Hover.retro=retro;await new Promise(resolve=>Hover.audio.loadSounds(resolve));
     Hover.settings.setIntroMessageShown(true);api.closeSection();Hover.router.navigate('time-trial',{trigger:false});
-    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:api.levelUnlocked?Number(track.value):courses[0].id,raceSeries:api.levelUnlocked?null:[],retro,raceItems:items.querySelector('input').checked,raceLaps:Number(homeCount.value),aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:api.controls.get('solo-bots').checked,
+    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:api.levelUnlocked?Number(track.value):cup.value==='original'?62:49,raceSeries:api.levelUnlocked?null:[],retro,raceItems:items.querySelector('input').checked,raceLaps:Number(homeCount.value),aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:api.controls.get('solo-bots').checked,
       craftProfile:Hover.Profiles[api.controls.get('modern-craft').value]}));
   };
   const hud=document.createElement('div');
@@ -289,7 +326,7 @@
     if(this.options.raceItems)this.el.classList.add('with-race-items');
     this.el.querySelector('#hud').append(hud);
     tune(g.craft);
-    const startAngle=this.options.customMap?Math.atan2(-gates[0].dx,-gates[0].dz):0;
+    const startAngle=(course.source||this.options.customMap)?Math.atan2(-gates[0].dx,-gates[0].dz):0;
     g.craft.angle=startAngle;
     g.craft.fire=()=>{};g.craft.placeWall=()=>{};
     const geometry=new THREE.CubeGeometry(1,1,1);
@@ -353,6 +390,8 @@
       driver(bot,this.options.aiDifficulty||'normal');
     }
     const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+(this.options.customMap||course.id)+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro)+(totalLaps===3?'':':laps-'+totalLaps)+(this.options.raceItems?':items':'');
+    const ghost=!mp&&!bots.length?HoverGhosts.session(g,key,this.options.customMapName||course.name):null;
+    this.closeGhost=()=>ghost?.close();
     const splits=[];let reference=[];
     try{reference=JSON.parse(localStorage.getItem(key+'-splits'))||[];}catch(_){}
     let elapsed=0,lapStart=0,lastLap=0,completedLaps=0,highlight=-1,best=Number(localStorage.getItem(key))||0,splitDelta=null;
@@ -397,6 +436,7 @@
         run.count++;
         if(run.count>size*totalLaps){run.finish=elapsed;if(!best||elapsed<best){best=elapsed;localStorage.setItem(key,String(best));localStorage.setItem(key+'-splits',JSON.stringify(splits));}}
       }
+      if(ghost&&run.count&&!run.ghostDone){ghost.sample(run.finish??elapsed,run.finish!==null);if(run.finish!==null){run.ghostDone=true;ghost.finish(run.finish);}}
       const laps=Math.max(0,Math.floor((run.count-1)/size));
       if(laps>completedLaps){lastLap=(run.finish??elapsed)-lapStart;lapStart=run.finish??elapsed;completedLaps=laps;}
       const gate=run.count%size;
@@ -439,7 +479,8 @@
           run.recorded=true;
           const levels=[...(thisView.options.raceSeries||[]),{name:thisView.options.customMapName||course.name,
             pilots:ordered.map((p,i)=>({id:p.id,name:p.name,points:ordered.length-i,ship:HoverResults.profileKey(p.craft.profile||g.craftProfile)}))}];
-          const nextCourse=thisView.options.raceSeries && courses[courses.findIndex(c=>c.id===course.id)+1];
+          const seriesCourses=courses.filter(c=>!!c.source===!!course.source);
+          const nextCourse=thisView.options.raceSeries && seriesCourses[seriesCourses.indexOf(course)+1];
           if(nextCourse){
             standing.textContent=t('Nächste Strecke','Next circuit')+' · '+nextCourse.name;
             thisView.nextRaceTimer=setTimeout(()=>{
@@ -457,5 +498,5 @@
     };
     return result;
   };
-  proto.remove=function(){clearTimeout(this.nextRaceTimer);this.releaseScenery?.();this.clearRaceResults?.();gridSignal=null;active=null;hud.hidden=true;return remove.call(this);};
+  proto.remove=function(){clearTimeout(this.nextRaceTimer);this.closeGhost?.();this.releaseScenery?.();this.clearRaceResults?.();gridSignal=null;active=null;hud.hidden=true;return remove.call(this);};
 })();

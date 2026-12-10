@@ -203,7 +203,7 @@ Zur Umsetzung freigegeben / Authorized:
 - [x] Einstellbare KI-Stärke unabhängig vom Schiff, Einzelspieler und Multiplayer / Adjustable AI difficulty independent of craft, single player and multiplayer.
 
 Weitere Vorschläge, noch nicht zur Umsetzung freigegeben / Further suggestions, not yet authorized:
-- [ ] Geisterschiff der eigenen Bestzeit tatsächlich aufzeichnen und abspielen / Record and replay a ghost of the player's best run.
+- [x] Geisterschiff der eigenen Bestzeit tatsächlich aufzeichnen und abspielen / Record and replay a ghost of the player's best run.
 - [x] Zuschauermodus mit Wechsel zwischen Spielern / Spectator mode with player switching.
 - [ ] Team-Symbole zusätzlich zu Farben an Flaggen, Radar und Schiffen / Team symbols alongside colours on flags, radar and crafts.
 - [ ] Optionale Herausforderungen, etwa ohne Sprung-Extras oder mit Zielzeit / Optional challenges such as no jump pickups or target times.

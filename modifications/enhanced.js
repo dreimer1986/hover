@@ -34,7 +34,7 @@
         group=document.createElement('div');group.className='solo-mode';
         button.before(group);group.append(button);
       }
-      if(items)group.append(items);
+      if(items){group.append(items);const cup=items.querySelector('#race-cup');if(cup)cup.parentElement.hidden=api.levelUnlocked;}
       if(api.levelUnlocked)group.append(map);
       else if(id!=='modern-play')options.querySelector('div').append(map);
       map.hidden=!api.levelUnlocked;

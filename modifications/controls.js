@@ -18,6 +18,7 @@
  section.querySelector(':scope > button').onclick=()=>{bindings=validate({});save();};
  window.HoverBindings={get values(){return bindings;},validate,replace(raw){bindings=validate(raw);save();},button(action){return bindings.buttons[action];}};
  window.addEventListener('keydown',e=>{
+  if(window.HoverSeat&&HoverSeat.input!=='keyboard'&&Hover.router.currentView?.playing)return;
   if(capture?.kind==='keys'){e.preventDefault();e.stopImmediatePropagation();try{validate({keys:{...keys,[capture.action]:e.code}});}catch(_){if(!/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|Escape|Tab|Enter|ShiftLeft|ControlLeft)$/.test(e.code))return;}assign('keys',capture.action,e.code);return;}
   const view=Hover.router.currentView;if(e.altKey||e.ctrlKey||e.metaKey||!view?.playing||api.menuOpen||e.target.matches('input,select,textarea,button'))return;
   const action=Object.keys(bindings.keys).find(k=>bindings.keys[k]===e.code);if(!action||(action==='recover'&&!view.el.classList.contains('race-view')))return;

@@ -1,3 +1,9 @@
+// Split panes are same-origin children of the local device lobby.
+if(parent!==window&&new URLSearchParams(location.search).has('seat')){
+  try{const index=Number(new URLSearchParams(location.search).get('seat'));
+    if(parent.splitAssignments?.[index])window.HoverSeat={...parent.splitAssignments[index],index};
+  }catch(_){}
+}
 /* Optional edition only: one gesture-unlocked Web Audio context for every sound.
    The archived scripts and audio files remain unchanged. */
 (function () {
@@ -9,7 +15,7 @@
   const errors = [];
   let context, master, analyser;
   const buses = {}; let levels = {music:1,engine:1,effects:1}, paused=false;
-  function applyVolumes(){for(const [name,bus] of Object.entries(buses))bus.gain.value=paused && name!=='music'?0:levels[name];}
+  function applyVolumes(){for(const [name,bus] of Object.entries(buses))bus.gain.value=(name==='music'&&window.HoverSeat?.index===1)||(paused && name!=='music')?0:levels[name];}
   const api = window.HoverAudio = {errors, unlock, get context() { return context; }, get analyser() { return analyser; }};
   api.setVolumes = values => { for(const name of Object.keys(levels))levels[name]=values[name]; applyVolumes(); };
   api.setPaused = value => {paused=value;applyVolumes();};

@@ -89,3 +89,11 @@ Im Kartenimporter CTF, Rennen oder Battle für Einzelspieler oder Lobby wählen.
 Auf Switchback und Skyline wechseln überdachte Streckenabschnitte mit offenen Zaunfeldern. In Retro führen sie an Wiesen, Hügeln und Bäumen vorbei, in Modern an beleuchteten Gebäuden vor dem Stadtpanorama. Die Streckenbegrenzung gilt auch beim Sprung.
 
 Die Siegerehrung zeigt die Schiffe und die Punkte jeder gespielten Karte. Retro verwendet pixelige Schiffsansichten und einen Fensterrahmen im Stil von 1995. Nach jeder Multiplayer-Karte erscheint die Rundenauswertung, beim Schließen der Lobby die Gesamtwertung.
+
+**Renn-Cups.** Der Horizon Cup führt über Switchback, Skyline und das Gezeitenkraftwerk. Im Original Cup fährst du City Run, Sewer Sprint, Castle Circuit und Neon District auf abgesperrten Rundkursen der vier Flaggenkarten. Im Einzelspieler folgt das nächste Rennen automatisch. In der Lobby stellt der Gastgeber den Cup unter Kartenrotation ein.
+
+**Geisterfahrten.** Fahre ein Zeitfahren ohne KI zu Ende. Im Menü unter Geisterfahrten kannst du die Fahrt exportieren, wieder importieren und den Verlauf in der Streckenübersicht abspielen. Beim nächsten passenden Zeitfahren erscheint ein durchsichtiges Vergleichsschiff. Strecke, Schiff, Rundenzahl, Items und Grafik müssen zusammenpassen.
+
+**Splitscreen.** Im Multiplayer-Menü zwei lokale Piloten öffnen, Namen und Eingabegeräte wählen. Der erste Platz erstellt die Lobby oder tritt per Code bei, der zweite folgt. Beide bestätigen ihre Bereitschaft. Eine private Lobby kann nur diese beiden Plätze und Bots enthalten. Für weitere Geräte die Spielergrenze entsprechend setzen. Beide Piloten teilen sich ein Siegertreppchen. Das Offline-Paket startet mit Python 3.11 oder neuer auch den lokalen Lobbyserver auf demselben Gerät.
+
+**Letzter Puls.** In einem Battle ab drei Teilnehmern kannst du nach dem Ausscheiden noch einmal einen Gegner rammen, solange mindestens zwei reguläre Schiffe übrig sind. Die Drohne lädt 1,5 Sekunden, trifft einmal für 34 Lebenspunkte und geht in die Zuschaueransicht. Ein Schild fängt den Treffer ab. Die Platzierung des ausgeschiedenen Piloten steht bereits fest. In der Lobby entscheidet der Gastgeber über die Regel.

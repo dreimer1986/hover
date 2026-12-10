@@ -27,7 +27,26 @@ for name in ['RESTORATION.md','RESTORATION.en.md','CRAFTS.md','CRAFTS.en.md','SE
     (staging/(name+'.html')).write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>'+html.escape(name)+'</title><style>body{background:#15121f;color:#eee;font:16px/1.6 sans-serif;margin:24px}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><pre>'+html.escape((ROOT/name).read_text())+'</pre>')
 index=staging/'index.html'
 index.write_text(index.read_text().replace('https://github.com/dreimer1986/hover/blob/master/RESTORATION.md','RESTORATION.md.html').replace('https://github.com/dreimer1986/hover/blob/master/RESTORATION.en.md','RESTORATION.en.md.html'))
-(staging/'START-HERE.txt').write_text('HOVER OFFLINE / HOVER OFFLINE\n\nDE: ZIP komplett entpacken. Python 3 installieren. Windows: start.cmd. Linux/macOS: sh start.sh. Alternativ: python3 start.py. Das Fenster zum Spielen offen lassen. Internet ist nur fuer Multiplayer erforderlich. Die Store-Pakete sind Archivdownloads, keine automatische Installation.\n\nEN: Extract the entire ZIP. Install Python 3. Windows: start.cmd. Linux/macOS: sh start.sh. Alternatively: python3 start.py. Keep the terminal open while playing. Only multiplayer requires internet access. The Store packages are preservation downloads, not automatic installations.\n\nBrowser storage belongs to a local URL. Export your library and settings before changing host or port. / Browserdaten gehoeren zur lokalen URL. Vor Host- oder Portwechsel Bibliothek und Einstellungen exportieren.\n')
+(staging/'START-HERE.txt').write_text('HOVER OFFLINE / HOVER OFFLINE\n\nDE: ZIP komplett entpacken. Python 3 installieren. Windows: start.cmd. Linux/macOS: sh start.sh. Alternativ: python3 start.py. Das Fenster zum Spielen offen lassen. Private Splitscreen-Lobbys laufen mit Python 3.11+ lokal. Die Store-Pakete sind Archivdownloads, keine automatische Installation.\n\nEN: Extract the entire ZIP. Install Python 3. Windows: start.cmd. Linux/macOS: sh start.sh. Alternatively: python3 start.py. Keep the terminal open while playing. Private split-screen rooms run locally with Python 3.11+. The Store packages are preservation downloads, not automatic installations.\n\nBrowser storage belongs to a local URL. Export your library and settings before changing host or port. / Browserdaten gehoeren zur lokalen URL. Vor Host- oder Portwechsel Bibliothek und Einstellungen exportieren.\n')
+# Include the pure Python implementations so the loopback lobby works offline
+# across Windows, Linux and macOS without a pip install on the player's device.
+wheels = a.output / 'lobby-wheels'
+wheels.mkdir(exist_ok=True)
+subprocess.run([sys.executable, '-m', 'pip', 'download', '--only-binary=:all:', '--no-deps',
+                '-r', str(ROOT/'server/offline-requirements.txt'), '-d', str(wheels)], check=True)
+lobby = staging / 'local-lobby'
+lobby.mkdir()
+for wheel in sorted(wheels.glob('*.whl')):
+    with zipfile.ZipFile(wheel) as package:
+        for name in package.namelist():
+            if name.endswith(('.py', '.pem')) or '.dist-info/' in name:
+                package.extract(name, lobby)
+for file in ('app.py', 'crafts.py', 'maps.json'):
+    shutil.copy(ROOT/'server'/file, lobby/file)
+for file in [ROOT/'modifications/craft-policy.json', *(ROOT/'modifications').glob('race-*.json')]:
+    shutil.copy(file, lobby/file.name)
+with (staging/'START-HERE.txt').open('a') as notes:
+    notes.write('\nPython 3.11+: lokale Splitscreen-Lobby ohne Internet unter 127.0.0.1:8088. / Local split-screen lobby works offline with Python 3.11+.\n')
 archive = a.output/'Hover-offline.zip'
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
     for path in sorted(staging.rglob('*')):

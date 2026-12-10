@@ -11,7 +11,11 @@
   const heading=document.createElement('h2'),cards=document.createElement('div'),back=document.createElement('button');
   heading.textContent=t('Battle-Arena wählen','Choose a battle arena');
   back.textContent=t('Zurück','Back');back.onclick=()=>picker.close();
-  picker.append(heading,cards,back);document.body.append(picker);
+  const pulse=document.createElement('label');
+  pulse.innerHTML='<input id="battle-last-pulse" type="checkbox" checked> '+t('Letzter Puls ab drei Piloten','Last pulse with three or more pilots');
+  const opponents=document.createElement('label'),count=document.createElement('select');count.id='battle-bots';
+  opponents.textContent=t('KI-Gegner','AI opponents');for(let i=1;i<=6;i++)count.add(new Option(i,i));opponents.append(count);
+  picker.append(heading,opponents,pulse,cards,back);document.body.append(picker);
   const select=panel.querySelector('select');
   for(const option of select.options){
     const button=document.createElement('button'),image=document.createElement('img');
@@ -25,7 +29,24 @@
     };
     cards.append(button);
   }
-  HoverEnhanced.startBattle=()=>{picker.showModal();cards.children[select.selectedIndex]?.focus();};
+  HoverEnhanced.startBattle=()=>{opponents.hidden=!HoverEnhanced.controls.get('solo-bots').checked;picker.showModal();cards.children[select.selectedIndex]?.focus();};
+  const proto=Hover.views.GameView.prototype,init=proto.initialize;
+  proto.initialize=function(){
+    const result=init.call(this);
+    if(!this.options.gameId&&this.options.soloBots!==false&&HoverMaps.isBattle(this.options.mazeId)&&+count.value>1){
+      const game=this.game,spawn=game.spawnDrones;
+      game.spawnDrones=function(){
+        const previous=this.level,spots=this.world.droneLocations;
+        try{
+          this.level=0;
+          for(let i=0;i<Math.min(+count.value,spots.length);i++){
+            this.world.droneLocations=spots.slice(i).concat(spots.slice(0,i));spawn.call(this);
+          }
+        }finally{this.level=previous;this.world.droneLocations=spots;}
+      };
+    }
+    return result;
+  };
   const weapons={
     pulse:{name:t('Impuls','Pulse'),color:0x45caff,damage:25,speed:3700,delay:.32,ammo:14},
     plasma:{name:'Plasma',color:0xff693f,damage:40,speed:2350,delay:.8,ammo:8}
@@ -54,11 +75,11 @@
       replan-=dt;
       const bag=state.pilots[id],p=rival.position;
       const enemy=members().filter(m=>m.id!==id&&state.pilots[m.id]?.health>0).sort((a,b)=>a.craft.position.distanceToSquared(p)-b.craft.position.distanceToSquared(p))[0];
-      if(!bag?.health||!enemy){rival.update(dt,0,0);return;}
+      if((!bag?.health&&!bag?.drone)||!enemy){rival.update(dt,0,0);return;}
       const q=enemy.craft.position;
       const visible=bag.ammo&&Math.abs(q.y-p.y)<125&&!world.getCollision(p,q);
       if(replan<=0){
-        const goals=bag.ammo?[q]:slots.filter((_,i)=>weapons[state.kinds[i]]).map(s=>s.location).sort((a,b)=>p.distanceToSquared(a)-p.distanceToSquared(b));
+        const goals=bag.drone||bag.ammo?[q]:slots.filter((_,i)=>weapons[state.kinds[i]]).map(s=>s.location).sort((a,b)=>p.distanceToSquared(a)-p.distanceToSquared(b));
         if(!path.length||!destination||!goals.some(goal=>goal.distanceTo(destination)<250)){
           path=[];destination=null;
           for(const goal of goals){

@@ -56,11 +56,14 @@
   function arenaName(id){
     return ({44:t('Stadt','City'),46:t('Kanalisation','Sewer'),47:t('Burg','Castle'),48:'Neon Causeway',
       49:'Switchback Circuit',50:'Skyline Viaduct',51:'Neon Battle Arena',52:t('Stadt','City'),
-      53:t('Kanalisation','Sewer'),54:t('Burg','Castle'),55:'Neon Causeway',59:'Skyline Gardens',60:t('Gezeitenkraftwerk','Tidal Power Station'),61:t('Rangierbahnhof','Freight Yard')})[id]||t('Eigene Karte','Custom map');
+      53:t('Kanalisation','Sewer'),54:t('Burg','Castle'),55:'Neon Causeway',62:'City Run',63:'Sewer Sprint',64:'Castle Circuit',65:'Neon District',59:'Skyline Gardens',60:t('Gezeitenkraftwerk','Tidal Power Station'),61:t('Rangierbahnhof','Freight Yard')})[id]||t('Eigene Karte','Custom map');
   }
   function ceremony(container,levels){
     if(!levels?.length)return;
     const signature=JSON.stringify(levels);
+    const room=window.HoverMultiplayer?.room;
+    const deviceKey=room?[room.code,room.round,container.id].join('|'):container.id+'|'+signature;
+    if(window.HoverSeat&&parent.hasPodium?.(deviceKey))return;
     if(container.querySelector('.hover-ceremony')?.dataset.levels===signature)return;
     container.querySelector('.hover-ceremony')?.remove();
     const card=document.createElement('section'),title=document.createElement('h3'),stage=document.createElement('div');
@@ -99,7 +102,10 @@
         tr.insertCell().textContent=p.name;tr.insertCell().textContent=String(p.points);
       });
     }
-    card.append(table);container.append(card);
+    card.append(table);
+    if(window.HoverSeat&&parent.devicePodium){
+      parent.devicePodium(card,deviceKey);
+    }else container.append(card);
   }
   function profileKey(profile){
     if(!profile?.modelName)return 'Easy';

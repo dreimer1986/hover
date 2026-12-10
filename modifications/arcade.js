@@ -16,6 +16,7 @@
     if(!battle&&!opts.raceItems)return result;
     const g=this.game,w=g.world,mp=opts.gameId?HoverMultiplayer:null,own=mp?.playerId||'player';
     const host=!mp||mp.room.host===own;
+    const lastPulse=document.getElementById(mp?'mp-last-pulse':'battle-last-pulse')?.checked!==false;
     const releaseScenery=[59,61].includes(opts.mazeId)?HoverBattle.arenaScenery(g):null;
     if(releaseScenery){const center=opts.mazeId===61?8400:7200;g.craft.angle=Math.atan2(g.craft.position.x-center,g.craft.position.z-center);}
     const slots=(battle?w.map.ArcadePods:HoverRace.pickupPositions()).map(p=>({location:new THREE.Vector3(p.X,p.Y,p.Z),wait:0}));
@@ -128,6 +129,16 @@
       cue(bag,instant?effectSounds[kind]:pickupSounds[kind]||'HIT_POD');
       bag.pickups++;state.kinds[index]=null;slots[index].wait=10;nextSync=0;
     }
+    function damage(victim,owner,amount){
+      const bag=state.pilots[victim],attacker=state.pilots[owner];
+      attacker.landed++;attacker.damage+=Math.min(bag.health,amount);
+      bag.health=Math.max(0,bag.health-amount);bag.hitGrace=1;
+      if(!bag.health){
+        bag.by=owner;attacker.kills++;bag.rank=1+ids.filter(id=>state.pilots[id].health>0).length;
+        bag.drone=ids.length>=3&&bag.rank>2&&lastPulse;bag.armTime=1.5;
+        bag.kind=bag.utility=null;bag.shield=bag.ammo=0;
+      }
+    }
     function advance(dt,field){
       for(const [i,slot] of slots.entries()){
         if(!state.kinds[i]&&(slot.wait-=dt)<=0)state.kinds[i]=choose(kinds);
@@ -135,6 +146,20 @@
       }
       for(const m of field){
         const bag=state.pilots[m.id];
+        if(bag.drone){
+          bag.armTime-=dt;
+          if(bag.armTime<=0&&field.filter(other=>eligible(other.id)).length>1){
+            const target=field.filter(other=>eligible(other.id)&&!state.pilots[other.id].hitGrace&&
+              other.craft.position.distanceTo(m.craft.position)<340&&!w.getCollision(m.craft.position,other.craft.position))
+              .sort((a,b)=>a.craft.position.distanceToSquared(m.craft.position)-b.craft.position.distanceToSquared(m.craft.position))[0];
+            if(target){
+              bag.drone=false;bag.blast=(bag.blast||0)+1;cue(bag,'ARC_PLASMA');
+              const hit=state.pilots[target.id];if(hit.shield>0){hit.shield=0;hit.blocks++;cue(hit,'SHIELD');}
+              else{hit.hits++;cue(hit,'HIT_ROBT');damage(target.id,m.id,34);}
+              nextSync=0;
+            }
+          }
+        }
         if(!bag.health)continue;
         bag.hitGrace=Math.max(0,bag.hitGrace-dt);bag.shield=Math.max(0,bag.shield-dt);
         bag.slowTime=Math.max(0,bag.slowTime-dt);bag.slowNotice=Math.max(0,bag.slowNotice-dt);
@@ -158,10 +183,7 @@
           if(bag.shield<=0){
             bag.hits++;cue(bag,'HIT_ROBT');
             if(battle){
-              const attacker=state.pilots[s.owner];
-              attacker.landed++;attacker.damage+=Math.min(bag.health,weapon.damage);
-              bag.health=Math.max(0,bag.health-weapon.damage);bag.hitGrace=1;
-              if(!bag.health){bag.by=s.owner;attacker.kills++;bag.rank=1+ids.filter(id=>state.pilots[id].health>0).length;}
+              damage(hit.id,s.owner,weapon.damage);
             }
             else{bag.slowTime=0;bag.speed=s.kind==='plasma'?.48:.65;bag.speedTime=2;bag.shield=2;}
             nextSync=0;
@@ -194,6 +216,9 @@
           }
           pods.get(i).update(dt);
         }else if(k)draw('pod'+i,k,p.x,p.y+12,p.z,elapsed*1.6+i,90);});
+      for(const m of members())if(state.pilots[m.id]?.drone){
+        const p=m.craft.position;draw('drone'+m.id,'plasma',p.x,p.y+95,p.z,elapsed*3,90);
+      }
       for(const s of shots)draw('shot'+s.id,s.kind,s.x,s.y,s.z,elapsed*4,40);
       for(const v of walls)draw('wall'+v.id,'wall',v.x,v.y,v.z,v.angle,1);
       for(const [key,mesh] of rendered)if(!seen.has(key)){g.scene.remove(mesh);rendered.delete(key);}
@@ -217,13 +242,13 @@
         c.maxSpeedModifier=bag.speed;c.maxSpeedModifierTime=bag.speedTime+dt;
         c.protectionTime=Math.max(bag.hitGrace||0,bag.shield);
         if(bag.jumps>(jumps.get(m.id)||0)){c.velocity.y=800;jumps.set(m.id,bag.jumps);}
-        if(!bag.health){c.disabledTime=1;c.velocity.set(0,0,0);}
+        if(!bag.health&&!bag.drone){c.disabledTime=1;c.velocity.set(0,0,0);}
       }
       update.call(this,dt);
       if(mp&&!g.connected||!battle&&!HoverRace.driving)return;
       for(const [i,m] of local.entries()){
         const c=m.craft,p=positions[i];
-        if(!state.pilots[m.id].health){c.position.copy(p);continue;}
+        if(!state.pilots[m.id].health&&!state.pilots[m.id].drone){c.position.copy(p);continue;}
         for(const v of walls){
           const along=q=>(q.x-v.x)*Math.sin(v.angle)+(q.z-v.z)*Math.cos(v.angle);
           const a=along(p),b=along(c.position);
@@ -246,7 +271,7 @@
       feedback.textContent=[bag.slowTime>0?t('Bremspuls ','Slow pulse ')+Math.ceil(bag.slowTime)+' s':'',
         bag.slowNotice>0?name(bag.slowTarget)+t(' gebremst',' slowed'):''].filter(Boolean).join(' · ');
       for(const m of field){
-        const blocked=state.pilots[m.id].blocks;
+        const blocked=state.pilots[m.id].blocks+(state.pilots[m.id].blast||0);
         if(blocked>(seenBlocks.get(m.id)||0)){
           const mesh=flashes.get(m.id)?.mesh||new THREE.Mesh(flashGeo,flashMat);
           if(!mesh.parent)g.scene.add(mesh);
@@ -256,7 +281,8 @@
         const flash=flashes.get(m.id);
         if(flash){flash.mesh.position.copy(m.craft.position);if(elapsed>=flash.end){g.scene.remove(flash.mesh);flashes.delete(m.id);}}
       }
-      if(battle&&bag.health===0)watch(field.filter(m=>eligible(m.id)).map(m=>({...m,name:name(m.id)})));
+      if(bag.drone)info.textContent=t("Letzter Puls · Gegner berühren","Last pulse · ram a rival");
+      if(battle&&bag.health===0&&!bag.drone)watch(field.filter(m=>eligible(m.id)).map(m=>({...m,name:name(m.id)})));
       const alive=ids.filter(id=>state.pilots[id].health>0);
       if(host&&mp&&!inFlight&&elapsed>=nextSync){
         nextSync=elapsed+.13;inFlight=true;
