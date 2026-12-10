@@ -14,6 +14,14 @@ Bis zu acht Karten bleiben lokal gespeichert. **Exportieren** sichert ein komple
 4. Für eigene PNG-/JPEG-Bilder lege in den **Karteneigenschaften** Eigenschaften vom Typ **Datei** an. `modern.wall`, `modern.floor` und `modern.sky` sind die Grundausstattung. Mit `modern.mat_backstein` und der Objekteigenschaft `material = mat_backstein` bekommt eine einzelne Wand oder Bodenfläche ein eigenes Material. Für ein alternatives Pixelmotiv setze `retro.mat_backstein`. Das funktioniert ebenso mit `retro.wall`, `retro.floor` und `retro.sky`. Fehlende Retro-Varianten verwenden das entsprechende Modern-Bild. Bis zu 16 zusätzliche Materialien sind möglich.
 5. Wähle **Datei → Exportieren als → Hover! Map**. Importierte Bilder bleiben beim Export eingebettet, ausgewählte Bilddateien werden mit eingepackt. Importiere die neue Datei im Spiel und teste beide Darstellungen.
 
+### Texturierte Draufsicht
+
+Beim Öffnen einer Hover-Karte zeigt Tiled die Modern-Bodentexturen. Orange Linien markieren Wände, die grüne Linie verbindet die Rennpunkte in Fahrtrichtung. Flaggen sind rosa, Startplätze hellblau, Items violett und KI-Wegpunkte gelb. Bei überlappenden Böden liegt die höhere Fläche oben. Blende einzelne Objektebenen über das Auge in der Ebenenliste aus, um darunterliegende Markierungen auszuwählen.
+
+Wähle **Bearbeiten → Hover · Modern preview** oder **Hover · Retro preview**, um die Ansicht nach Änderungen an Flächen, Materialien oder Rennpunkten neu zu zeichnen. Das funktioniert auch mit einer älteren Arbeitskopie im TMJ-Format. Die gesperrte Bildebene verwendet eine automatisch erzeugte PNG neben der Karte. Verschiebst du die Arbeitskopie, nimm die PNG mit oder erzeuge die Vorschau am neuen Ort erneut. Für die Fahrtansicht mit Wandtexturen, Himmel und Beleuchtung öffne die exportierte Karte im Spiel.
+
+![Depot Loop in Tiled mit Bodenmaterial, Wänden, Rennlinie und Spielobjekten](docs/tiled-depot-loop.png)
+
 ## Neon Causeway
 
 **Neon Causeway ist fest als Karte 4 integriert.** Im Einzelspieler startet sie nach Abschluss von Karte 3 automatisch; Modern und Retro verhalten sich gleich. Mit freigeschalteter Levelauswahl ist sie direkt wählbar. Im Multiplayer steht sie ohne Import in Kartenauswahl, Abstimmung und Rotation bereit (Server ab 0.5.1). Nach Karte 4 endet der Einzelspieler-Durchlauf.

@@ -14,6 +14,14 @@ The library stores up to eight maps locally. **Export** backs up the complete pa
 4. To use your own PNG/JPEG artwork, add **File** properties under **Map Properties**. Use `modern.wall`, `modern.floor` and `modern.sky` for defaults. Define `modern.mat_brick` and give individual wall or floor objects the property `material = mat_brick`. Supply `retro.mat_brick` for separate pixel artwork. The same applies to `retro.wall`, `retro.floor` and `retro.sky`. Omitted Retro variants use the matching Modern image. Up to 16 additional materials are supported.
 5. Choose **File → Export As → Hover! Map**. Existing embedded images survive export and new image files are packed into the map. Import the file in Hover and test both styles.
 
+### Textured top-down view
+
+Opening a Hover map shows the Modern floor textures. Orange lines mark walls and the green line connects the race points in driving order. Flags are pink, spawns light blue, pickups purple and AI beacons yellow. Where floors overlap, the higher surface appears on top. Toggle object layers with the eye in the Layers panel to select markers underneath.
+
+Choose **Edit → Hover · Modern preview** or **Hover · Retro preview** to redraw after changing surfaces, materials or race points. This also works with an older TMJ working copy. The locked image layer uses a generated PNG beside the map. When moving a working copy, take the PNG along or regenerate the preview in its new location. Open the exported map in the game for the driving view with wall textures, sky and lighting.
+
+![Depot Loop in Tiled showing floor material, walls, racing line and gameplay markers](docs/tiled-depot-loop.png)
+
 ## Neon Causeway
 
 **Neon Causeway is integrated as map 4.** Single player advances to it automatically after completing map 3, in both Modern and Retro. Unlocking level selection allows direct access. Multiplayer includes it in map selection, voting and rotation without importing (server 0.5.1 or later). Map 4 ends the single-player campaign.
