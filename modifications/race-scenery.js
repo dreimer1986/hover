@@ -22,6 +22,21 @@ function HoverRaceScenery(game,layout,corners,retro){
   for(const ceiling of layout.tunnels){
     const points=ceiling.map(p=>v(p.X,p.Y,p.Z));
     face(points,retro?0xb5af98:0x9ca9af,roof,points.map(p=>new THREE.Vector2(p.x/512,p.z/512)));
+    if(layout.tidal){
+      // Turbine housings and vanes hang above the driving clearance.
+      const [a,b,c,d]=points,across=b.clone().sub(a).normalize(),along=d.clone().sub(a).normalize();
+      for(const f of [.22,.5,.78]){
+        const left=a.clone().lerp(d,f),right=b.clone().lerp(c,f),hub=left.lerp(right,.5);
+        hub.y-=44;
+        const tip=(angle,r)=>v(hub.x+r*(across.x*Math.cos(angle)+along.x*Math.sin(angle)),hub.y,
+          hub.z+r*(across.z*Math.cos(angle)+along.z*Math.sin(angle)));
+        for(let j=0;j<12;j++){
+          const a=j*Math.PI/6,b=(j+1)*Math.PI/6;
+          face([tip(a,450),tip(b,450),tip(b,512),tip(a,512)],0x515e69);
+          if(j%2===0)face([hub,tip(a,422),tip(b,370)],retro?0xe1b566:0xec9956);
+        }
+      }
+    }
   }
   function clearOfTrack(p,radius){
     return corners.every((a,i)=>{
@@ -57,6 +72,23 @@ function HoverRaceScenery(game,layout,corners,retro){
       face([at(l,f,base+h),at(u,f,base+h),at(u,r,base+h),at(l,r,base+h)],color);
     }
     let seed=3391+bay*71;
+    if(layout.tidal){
+      // Reservoir ripples and spillway machinery seen from the elevated crest.
+      face([at(0,0,4),at(length,0,4),at(length,6200,4),at(0,6200,4)],retro?0x327b91:0x256579);
+      for(let s=240;s<length-220;s+=920){
+        for(let z=340;z<5200;z+=740)
+          face([at(s,z,9),at(s+340,z,9),at(s+275,z+26,9),at(s+52,z+24,9)],0x76adad);
+        if(!clearOfTrack(at(s,2100,0),530))continue;
+        box(s,2100,620,740,0,880,0x737e83);
+        const hub=at(s,1715,960);
+        for(let blade=0;blade<5;blade++){
+          const angle=blade*Math.PI*2/5;
+          face([hub,at(s+390*Math.cos(angle),1714,960+390*Math.sin(angle)),
+            at(s+320*Math.cos(angle+.48),1714,960+320*Math.sin(angle+.48))],retro?0xe4c579:0xd9a359);
+        }
+      }
+      return;
+    }
     function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
     for(const row of [0,1]){
       const spacing=retro?780:1150;

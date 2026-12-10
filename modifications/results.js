@@ -56,7 +56,7 @@
   function arenaName(id){
     return ({44:t('Stadt','City'),46:t('Kanalisation','Sewer'),47:t('Burg','Castle'),48:'Neon Causeway',
       49:'Switchback Circuit',50:'Skyline Viaduct',51:'Neon Battle Arena',52:t('Stadt','City'),
-      53:t('Kanalisation','Sewer'),54:t('Burg','Castle'),55:'Neon Causeway',59:'Skyline Gardens'})[id]||t('Eigene Karte','Custom map');
+      53:t('Kanalisation','Sewer'),54:t('Burg','Castle'),55:'Neon Causeway',59:'Skyline Gardens',60:t('Gezeitenkraftwerk','Tidal Power Station'),61:t('Rangierbahnhof','Freight Yard')})[id]||t('Eigene Karte','Custom map');
   }
   function ceremony(container,levels){
     if(!levels?.length)return;

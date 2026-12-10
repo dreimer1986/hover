@@ -48,13 +48,13 @@
       const scale = side*(course.widths?.[i]??course.halfWidth)/(1+a.dx*b.dx+a.dz*b.dz);
       return point(Math.round(p.X+scale*(a.dz+b.dz)),Math.round(p.Z-scale*(a.dx+b.dx)));
     }));
-    const scenery={windows:[],tunnels:[]};
+    const scenery={windows:[],tunnels:[],tidal:course.divider!==undefined};
     const winding=Math.sign(corners.reduce((sum,p,i)=>{const q=corners[(i+1)%size];return sum+p.X*q.Z-q.X*p.Z;},0));
     const between=(a,b,f)=>point(Math.round(a.X+(b.X-a.X)*f),Math.round(a.Z+(b.Z-a.Z)*f));
     for (let i=0;i<size;i++) {
       const j=(i+1)%size;
       const low=course.heights?.[i]||0,high=course.heights?.[j]||0;
-      const tunnel=i%4===1;
+      const tunnel=i%4===1||course.divider!==undefined&&i===3;
       const ceiling=Math.max(low,high)+1536;
       if(tunnel)scenery.tunnels.push([edges[0][i],edges[1][i],edges[1][j],edges[0][j]].map(p=>({...p,Y:ceiling})));
       for(const [side,edge] of edges.entries()){
@@ -65,6 +65,27 @@
         const start=between(a,b,.12),end=between(a,b,.88);
         wall(a,start,low+640);wall(start,end,low+54);wall(end,b,low+640);
         scenery.windows.push({start,end,height:low,side:winding});
+      }
+      // A tapered splitter leaves a narrow inside ramp and a broad racing line.
+      // Both lanes cross the same gate before rejoining on the crest.
+      if(i===course.divider){
+        const across=(f,offset,y)=>{
+          const center=between(corners[i],corners[j],f),g=gates[i];
+          return point(Math.round(center.X+offset*g.dz),Math.round(center.Z-offset*g.dx),y);
+        };
+        const rim=[[.16,900],[.25,730],[.70,730],[.80,900],[.70,1070],[.25,1070]];
+        const top=Math.max(low,high)+160;
+        for(let k=0;k<rim.length;k++){
+          const a=across(...rim[k],0),b=across(...rim[(k+1)%rim.length],top);
+          walls.push({...Hover.json.mazes[44].Walls[0],Texture:'WBASE_03',DoubleSided:true,A:a,B:b});
+        }
+        const cap=rim.map(pair=>across(...pair,top));
+        const offset=deck.vertices.length;
+        deck.vertices.push(...cap.map(p=>new THREE.Vector3(p.X,p.Y,p.Z)));
+        for(let k=1;k+1<cap.length;k++){
+          deck.faces.push(new THREE.Face3(offset,offset+k,offset+k+1,undefined,new THREE.Color(0xe7ac4b)));
+          deck.faceVertexUvs[0].push([0,k,k+1].map(j=>new THREE.Vector2(cap[j].X/256,cap[j].Z/256)));
+        }
       }
       const steps=Math.max(1,Math.ceil(Math.abs(high-low)/32));
       let previous=low;
@@ -167,7 +188,7 @@
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(gates[0].width*2,retro?180:490),material);
     const gate=gates[0];
     mesh.rotation.y=Math.atan2(gate.dx,gate.dz);
-    mesh.position.set(gate.x,retro?540:365,gate.z);
+    mesh.position.set(gate.x,gate.height+(retro?540:365),gate.z);
     return mesh;
   }
   const panel=document.createElement('label');

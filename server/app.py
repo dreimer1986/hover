@@ -23,12 +23,12 @@ if not course_path.exists():
 COURSE = json.loads(course_path.read_text())
 RACE = COURSE['id']
 viaduct = json.loads(course_path.with_name('race-viaduct.json').read_text())
-COURSES = {course['id']: course for course in (COURSE, viaduct)}
+COURSES = {course['id']: course for course in (COURSE, viaduct, json.loads(course_path.with_name('race-tidal.json').read_text()))}
 for course in COURSES.values():
     MAPS[str(course['id'])] = dict(Spawns=course.get('Spawns', COURSE['Spawns']), Flags=[], Pods=[])
 
 
-BATTLE_MAPS = {51: 51, 52: 44, 53: 46, 54: 47, 55: 48, 59: 59}
+BATTLE_MAPS = {51: 51, 52: 44, 53: 46, 54: 47, 55: 48, 59: 59, 61: 61}
 for arena, source in BATTLE_MAPS.items():
     MAPS[str(arena)] = MAPS[str(source)]
 
@@ -136,7 +136,7 @@ def crosses_gate(previous, current, index, course=COURSE):
     return abs(lateral) <= width and height-40 <= previous['Y'] + t*(current['Y']-previous['Y']) <= height+640
 
 
-VERSION = '0.12.0'
+VERSION = '0.13.0'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:
@@ -249,7 +249,7 @@ class Service:
                 'name': room['name'], 'public': room['public'], 'rotation': room.get('rotation', []), 'votes': room.get('votes', {}),
                 'customMapVersion': 1, 'sharedMap': ({k:room['shared'][k] for k in ('hash','id','name')} if room.get('shared') else None),
                 'crafts': [{k: m[k] for k in ('hash', 'id', 'name')} for m in room['crafts'].values()],
-                'flagCount': room['flagCount'], 'arcadeVersion':3, 'report':room.get('report'), 'raceItems':room.get('raceItems',False), 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
+                'flagCount': room['flagCount'], 'arcadeVersion':4, 'report':room.get('report'), 'raceItems':room.get('raceItems',False), 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
                 'aiDifficulty': room.get('aiDifficulty', 'normal'),
                 'players': [{'bot': c.bot, 'id': c.id, 'name': c.name, 'team': c.team, 'ready': c.ready, 'lobbyReady': c.lobby_ready, 'connected': c.disconnected_at is None, 'profile': c.profile} for c in room['players']]}
 

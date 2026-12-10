@@ -86,7 +86,7 @@ shutil.copytree(output / 'play/latest', modified)
 shutil.copytree(ROOT / 'modifications', modified, dirs_exist_ok=True)
 battle_map = 'Neon-Causeway-open-battle-layout.hovermap.json'
 shutil.copyfile(ROOT / 'models/maps' / battle_map, modified / 'maps' / battle_map)
-courses = [json.loads((modified / name).read_text()) for name in ('race-course.json', 'race-viaduct.json')]
+courses = [json.loads((modified / name).read_text()) for name in ('race-course.json', 'race-viaduct.json', 'race-tidal.json')]
 race = modified / 'race.js'
 race.write_text(race.read_text().replace('/* COURSE */ null', json.dumps(courses)))
 # Version the lazily loaded converter as well as the initial UI scripts.

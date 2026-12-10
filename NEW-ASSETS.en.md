@@ -33,3 +33,5 @@ The GLB stores metallic/roughness properties. Hover's old renderer uses a diffus
 The example embeds its textures. Original archived maps, textures and ship files are not modified.
 
 Lighting changes in 0.5.2 do not edit the source artwork. At load time, `neon-lighting.js` derives a separate grayscale emissive mask for neon strips from colour saturation and adjusts the map shaders only for Neon Causeway.
+
+Tidal Power Station uses procedural turbines and water alongside the existing Hover track materials. Freight Yard adds original track-bed and wagon textures, rolling-stock geometry and an overhead preview. Its skies come from Skyline Gardens.

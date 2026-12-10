@@ -31,3 +31,5 @@ Das GLB enthält Metall-/Rauheitswerte. Hover verwendet einen Farbatlas und sein
 Das Beispielpaket enthält seine Texturen. Ursprünglich archivierte Karten, Texturen und Schiffdateien werden nicht verändert.
 
 Die Quelldateien werden für die Beleuchtungsanpassung in 0.5.2 nicht bearbeitet. `neon-lighting.js` berechnet beim Laden aus der Farbsättigung eine separate Graustufen-Leuchtmaske für Neonstreifen und passt die Karten-Shader nur für Neon Causeway an.
+
+Das Gezeitenkraftwerk nutzt prozedurale Turbinen, Wasserflächen und die vorhandenen Hover-Streckenmaterialien. Im Rangierbahnhof sind die Gleis- und Wagentexturen, Wagenaufbauten und der Grundriss neu gezeichnet. Die Himmel stammen aus Skyline Gardens.

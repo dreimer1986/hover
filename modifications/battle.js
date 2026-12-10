@@ -3,7 +3,7 @@
   'use strict';
   const de=hoverLocale.lang==='de',t=(a,b)=>de?a:b;
   const panel=document.createElement('label');
-  panel.innerHTML=`${t('Battle-Arena','Battle arena')} <select><option value="51">Neon Battle Arena</option><option value="52">${t('Stadt','City')}</option><option value="53">${t('Kanalisation','Sewer')}</option><option value="54">${t('Burg','Castle')}</option><option value="55">Neon Causeway</option><option value="59">Skyline Gardens</option></select>`;
+  panel.innerHTML=`${t('Battle-Arena','Battle arena')} <select><option value="51">Neon Battle Arena</option><option value="52">${t('Stadt','City')}</option><option value="53">${t('Kanalisation','Sewer')}</option><option value="54">${t('Burg','Castle')}</option><option value="55">Neon Causeway</option><option value="59">Skyline Gardens</option><option value="61">${t('Rangierbahnhof','Freight Yard')}</option></select>`;
   HoverEnhanced.controls.get('solo-options').querySelector('div').append(panel);
   HoverEnhanced.registerHomeMode('enhanced-battle',panel);
   const picker=document.createElement('dialog');
@@ -92,7 +92,7 @@
   }
   // Keep decoration inside the solid building or hedge footprint. Pilots
   // and bots can use the same alleys in both visual styles.
-  function gardens(game){
+  function arenaScenery(game){
     const geometry=new THREE.Geometry(),retro=Hover.retro;
     function solid(shape,x,y,z,color){
       const offset=geometry.vertices.length;
@@ -107,6 +107,30 @@
       const corners=roof.Points.slice(0,-1),h=corners[0].Y;
       if(h<100)continue;
       const x=corners.reduce((n,p)=>n+p.X,0)/corners.length,z=corners.reduce((n,p)=>n+p.Z,0)/corners.length;
+      if(game.world.map.MazeId===61){
+        // Keep the walkable loading decks clear. The enclosed freight cars
+        // have corrugated sides, bogies and either a tank or a ventilated roof.
+        if(h!==940)continue;
+        const width=Math.max(...corners.map(p=>p.X))-Math.min(...corners.map(p=>p.X));
+        const length=Math.max(...corners.map(p=>p.Z))-Math.min(...corners.map(p=>p.Z));
+        const tank=x>7500&&z<10000;
+        if(tank){
+          const body=new THREE.CylinderGeometry(width*.43,width*.43,length-180,retro?8:16);
+          for(const v of body.vertices)[v.y,v.z]=[-v.z,v.y];
+          body.computeFaceNormals();
+          solid(body,x,h+100,z,retro?0x9ca395:0xbac7c8);
+        }else{
+          solid(new THREE.CubeGeometry(width-50,95,length-40),x,h+42,z,0x697272);
+          for(const dz of [-650,650])solid(new THREE.CubeGeometry(340,54,300),x,h+106,z+dz,0x49575c);
+        }
+        for(const side of [-1,1])for(const dz of [-length*.36,-length*.24,length*.24,length*.36]){
+          const wheel=new THREE.CylinderGeometry(146,146,52,retro?8:14);
+          for(const v of wheel.vertices)[v.x,v.y]=[v.y,-v.x];
+          wheel.computeFaceNormals();
+          solid(wheel,x+side*width/2,150,z+dz,0x303239);
+        }
+        continue;
+      }
       for(const dx of [-360,360]){
         if(retro){
           solid(new THREE.CylinderGeometry(56,76,290,5),x+dx,h+145,z,0x765034);
@@ -120,8 +144,8 @@
       }
     }
     const material=new THREE.MeshBasicMaterial({vertexColors:THREE.FaceColors,side:THREE.DoubleSide});
-    const mesh=new THREE.Mesh(geometry,material);mesh.name='Skyline Gardens rooftops';game.scene.add(mesh);
+    const mesh=new THREE.Mesh(geometry,material);mesh.name=game.world.map.MazeId===61?'Freight Yard rolling stock':'Skyline Gardens rooftops';game.scene.add(mesh);
     return ()=>{game.scene.remove(mesh);geometry.dispose();material.dispose();};
   }
-  window.HoverBattle={drive,weapons,gardens};
+  window.HoverBattle={drive,weapons,arenaScenery};
 })();

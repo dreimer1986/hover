@@ -16,8 +16,8 @@
     if(!battle&&!opts.raceItems)return result;
     const g=this.game,w=g.world,mp=opts.gameId?HoverMultiplayer:null,own=mp?.playerId||'player';
     const host=!mp||mp.room.host===own;
-    const releaseGardens=opts.mazeId===59?HoverBattle.gardens(g):null;
-    if(releaseGardens)g.craft.angle=Math.atan2(g.craft.position.x-7200,g.craft.position.z-7200);
+    const releaseScenery=[59,61].includes(opts.mazeId)?HoverBattle.arenaScenery(g):null;
+    if(releaseScenery){const center=opts.mazeId===61?8400:7200;g.craft.angle=Math.atan2(g.craft.position.x-center,g.craft.position.z-center);}
     const slots=(battle?w.map.ArcadePods:HoverRace.pickupPositions()).map(p=>({location:new THREE.Vector3(p.X,p.Y,p.Z),wait:0}));
     if(battle&&opts.mazeId===51){
       for(const x of [14168,19624])slots.unshift({location:new THREE.Vector3(x,96,16384),wait:0});
@@ -273,7 +273,7 @@
         })).sort((a,b)=>b.points-a.points)}]);info.textContent=alive[0]===own?t('Duell gewonnen','Duel won'):t('Duell verloren','Duel lost');home.hidden=false;
       }
     };
-    this.releaseArcade=()=>{releaseGardens?.();active=null;for(const index of pods.keys())clearPod(index);g.spectatorCraft=null;for(const f of flashes.values())g.scene.remove(f.mesh);flashGeo.dispose();flashMat.dispose();for(const mesh of rendered.values())g.scene.remove(mesh);models.dispose();wallGeo.dispose();wallMat.dispose();hud.remove();};
+    this.releaseArcade=()=>{releaseScenery?.();active=null;for(const index of pods.keys())clearPod(index);g.spectatorCraft=null;for(const f of flashes.values())g.scene.remove(f.mesh);flashGeo.dispose();flashMat.dispose();for(const mesh of rendered.values())g.scene.remove(mesh);models.dispose();wallGeo.dispose();wallMat.dispose();hud.remove();};
     return result;
   };
   proto.remove=function(){this.releaseArcade?.();return remove.call(this);};

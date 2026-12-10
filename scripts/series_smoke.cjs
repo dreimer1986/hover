@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
-const circuits=[require('../modifications/race-course.json'),require('../modifications/race-viaduct.json')];
+const circuits=[require('../modifications/race-course.json'),require('../modifications/race-viaduct.json'),require('../modifications/race-tidal.json')];
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']});
   const pages=[],errors=[];
@@ -19,7 +19,7 @@ const circuits=[require('../modifications/race-course.json'),require('../modific
     await host.waitForFunction(()=>HoverMultiplayer.room.players.length===2);
     await host.click('#mp-discipline [value=race]');
     await host.waitForFunction(()=>HoverMultiplayer.room.maze===50&&!document.getElementById('mp-discipline').querySelector('[value=race]').disabled);
-    await host.selectOption('#mp-rotation','49,50');
+    await host.selectOption('#mp-rotation','49,50,60');
     for(const [leg,course] of circuits.entries()){
       await guest.waitForFunction(id=>HoverMultiplayer.room?.maze===id,course.id);
       for(const p of pages)await p.click('#mp-ready');
@@ -65,9 +65,9 @@ const circuits=[require('../modifications/race-course.json'),require('../modific
       await p.waitForSelector('#mp-scores .hover-ceremony');
       const final=p.locator('#mp-scores .hover-ceremony');
       assert.match(await final.innerText(),/Switchback Circuit/);
-      assert.match(await final.innerText(),/Skyline Viaduct/);
-      assert.equal(await final.locator('.place-1 strong').innerText(),'First · 4');
+      assert.match(await final.innerText(),/Tidal Power Station/);
+      assert.equal(await final.locator('.place-1 strong').innerText(),'First · 6');
     }
-    assert.deepEqual(errors,[]);console.log('PASS two races in one lobby, live results, spectator camera, locked controls and series standings');
+    assert.deepEqual(errors,[]);console.log('PASS three races in one lobby, live results, spectator camera, locked controls and series standings');
   }catch(error){for(const p of pages)console.error(await p.evaluate(()=>[document.getElementById('mp-status')?.textContent,HoverMultiplayer.room?.maze,HoverMultiplayer.room?.rotation,document.getElementById('race-hud')?.innerText]));throw error;}finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

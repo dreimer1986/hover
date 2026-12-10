@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']});
   try{
-    for(const course of [49,50])for(const retro of [false,true]){
+    for(const course of [49,50,60])for(const retro of [false,true]){
       const page=await browser.newPage();
       await page.addInitScript(()=>sessionStorage.setItem('hover-input-ready','1'));
       await page.goto(process.env.HOVER_URL||'http://127.0.0.1:8781/play/modified/');
@@ -46,7 +46,7 @@ const assert=require('node:assert/strict');
       assert(result.sawFinalLap);
       console.log(course,retro,result);
       assert.match(result.hud,/1\/|2\/|3\//);
-      if(course===50)assert(result.peak>=480);
+      if(course!==49)assert(result.peak>=480);
       await page.close();
     }
   }finally{await browser.close();}

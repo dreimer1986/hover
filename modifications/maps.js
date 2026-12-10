@@ -63,15 +63,15 @@
  const builtinId=48;let builtinPromise;
  function loadBuiltin(){if(!builtinPromise)builtinPromise=fetch('maps/Neon-Causeway.hovermap.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('Neon Causeway download failed');return response.text();}).then(checked).catch(error=>{builtinPromise=null;throw error;});return builtinPromise;}
  const access=Hover.Editor.dataAccess,getMaze=access.getMazeById;
- const battleSources={51:51,52:44,53:46,54:47,55:48,59:59};
+ const battleSources={51:51,52:44,53:46,54:47,55:48,59:59,61:61};
  const isBattle=id=>Number(id)===58||Object.hasOwn(battleSources,id);
- let gardens;
- function loadGardens(){
-  if(!gardens)gardens=fetch('maps/Skyline-Gardens.hovermap.json').then(response=>{
-   if(!response.ok)throw Error('Skyline Gardens download failed');
+ const packagedArenas={59:'Skyline-Gardens',61:'Freight-Yard'},arenaCache=new Map();
+ function loadPackaged(id){
+  if(!arenaCache.has(id))arenaCache.set(id,fetch('maps/'+packagedArenas[id]+'.hovermap.json').then(response=>{
+   if(!response.ok)throw Error(packagedArenas[id]+' download failed');
    return response.text();
-  }).then(checked).catch(error=>{gardens=null;throw error;});
-  return gardens;
+  }).then(checked).catch(error=>{arenaCache.delete(id);throw error;}));
+  return arenaCache.get(id);
  }
  let current=null;
  let openArena;
@@ -91,8 +91,8 @@
    activeSkin=current;
    try{return deliver(structuredClone(Hover.json.mazes[id]));}finally{activeSkin=null;}
   }
-  if(source!==59&&source!==51&&source!==builtinId)return getMaze.call(this,source,deliver);
-  return (source===59?loadGardens():source===51?loadOpen():loadBuiltin()).then(entry=>{activeSkin=entry;try{deliver(JSON.parse(JSON.stringify({...entry.data.maze,MazeId:source})));}finally{activeSkin=null;}}).catch(error=>{const el=document.getElementById('gameLoadingText');if(el)el.textContent=error.message;});
+  if(!packagedArenas[source]&&source!==51&&source!==builtinId)return getMaze.call(this,source,deliver);
+  return (packagedArenas[source]?loadPackaged(source):source===51?loadOpen():loadBuiltin()).then(entry=>{activeSkin=entry;try{deliver(JSON.parse(JSON.stringify({...entry.data.maze,MazeId:source})));}finally{activeSkin=null;}}).catch(error=>{const el=document.getElementById('gameLoadingText');if(el)el.textContent=error.message;});
  };
  const loader=Hover.Editor.schemeLoader,load=loader.loadSchemeByName;
  loader.loadSchemeByName=function(name,callback){
@@ -117,9 +117,9 @@
  function collisionIndex(world){const steps=new Set(world.map.Walls.filter(w=>w.Step).map(w=>[w.A.X,w.A.Z,w.B.X,w.B.Z,w.A.Y,w.B.Y].join(',')));world.collisionWalls=world.collisionWalls.filter(w=>!steps.has([w[0].x,w[0].z,w[1].x,w[1].z,w[0].y,w[1].y].join(','))&&!steps.has([w[1].x,w[1].z,w[0].x,w[0].z,w[0].y,w[1].y].join(',')));const size=1024,cells=new Map();for(const wall of world.collisionWalls){const a=wall[0],b=wall[1];for(let x=Math.floor(Math.min(a.x,b.x)/size);x<=Math.floor(Math.max(a.x,b.x)/size);x++)for(let z=Math.floor(Math.min(a.z,b.z)/size);z<=Math.floor(Math.max(a.z,b.z)/size);z++){const key=x+','+z;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(wall);}}const root=world.wallQuad.root;world.wallQuad={root,getCollisionChildren(query,result){const left=query.topLeft?.x??Math.min(query.x1,query.x2),right=query.bottomRight?.x??Math.max(query.x1,query.x2),top=query.topLeft?.y??Math.min(query.y1,query.y2),bottom=query.bottomRight?.y??Math.max(query.y1,query.y2),seen=new Set(result);for(let x=Math.floor(left/size);x<=Math.floor(right/size);x++)for(let z=Math.floor(top/size);z<=Math.floor(bottom/size);z++)for(const wall of cells.get(x+','+z)||[])if(!seen.has(wall)){seen.add(wall);result.push(wall);}}};}
  const proto=Hover.views.GameView.prototype,initialize=proto.initialize,onReady=proto.onSoundAndGameReady,render=proto.render;
  proto.mazeIds=[44,46,47,builtinId];
- proto.initialize=function(){if(this.options.singleArena||this.options.customMap||isBattle(this.options.mazeId))this.mazeIds=[this.options.mazeId];const result=initialize.call(this);if(this.options.customMap||[48,51,55,59].includes(Number(this.options.mazeId))){const game=this.game,loaded=game.mapLoaded;game.mapLoaded=function(){const result=loaded.apply(this,arguments);collisionIndex(this.world);HoverNeonLighting.install(this.world);if(!this.gameId)HoverMapAI.install(this.world);return result;};}return result;};
- proto.render=function(){const result=render.call(this);if(this.options.customMap||[48,51,55,59].includes(Number(this.options.mazeId))){const text=this.el.querySelector('#gameLoadingText');if(text)text.textContent=isBattle(this.options.mazeId)?'Battle':this.options.customMap?t('Karte wird geladen: ','Loading map: ')+this.options.customMapName:t('Karte 4 wird geladen: Neon Causeway','Loading map 4: Neon Causeway');}return result;};
- proto.onSoundAndGameReady=function(){if(!this.options.gameId&&!this.options.practice){if(!this.game.world.customNavigation){collisionIndex(this.game.world);HoverMapAI.install(this.game.world);}HoverMapAI.drive(this.game.world,this.game.world.drones,this.options.aiDifficulty);}if(this.options.customMap||[48,51,55,59].includes(Number(this.options.mazeId))){collisionIndex(this.game.world);for(const camera of [this.game.camera])if(camera){camera.far=100000;camera.updateProjectionMatrix();}const bg=this.game.bg;if(bg){bg.geometry.dispose();bg.geometry=new THREE.CylinderGeometry(1000,1000,1000,64,1,true);bg.rotation.z=0;}}return onReady.call(this);};
+ proto.initialize=function(){if(this.options.singleArena||this.options.customMap||isBattle(this.options.mazeId))this.mazeIds=[this.options.mazeId];const result=initialize.call(this);if(this.options.customMap||[48,51,55,59,61].includes(Number(this.options.mazeId))){const game=this.game,loaded=game.mapLoaded;game.mapLoaded=function(){const result=loaded.apply(this,arguments);collisionIndex(this.world);HoverNeonLighting.install(this.world);if(!this.gameId)HoverMapAI.install(this.world);return result;};}return result;};
+ proto.render=function(){const result=render.call(this);if(this.options.customMap||[48,51,55,59,61].includes(Number(this.options.mazeId))){const text=this.el.querySelector('#gameLoadingText');if(text)text.textContent=isBattle(this.options.mazeId)?'Battle':this.options.customMap?t('Karte wird geladen: ','Loading map: ')+this.options.customMapName:t('Karte 4 wird geladen: Neon Causeway','Loading map 4: Neon Causeway');}return result;};
+ proto.onSoundAndGameReady=function(){if(!this.options.gameId&&!this.options.practice){if(!this.game.world.customNavigation){collisionIndex(this.game.world);HoverMapAI.install(this.game.world);}HoverMapAI.drive(this.game.world,this.game.world.drones,this.options.aiDifficulty);}if(this.options.customMap||[48,51,55,59,61].includes(Number(this.options.mazeId))){collisionIndex(this.game.world);for(const camera of [this.game.camera])if(camera){camera.far=100000;camera.updateProjectionMatrix();}const bg=this.game.bg;if(bg){bg.geometry.dispose();bg.geometry=new THREE.CylinderGeometry(1000,1000,1000,64,1,true);bg.rotation.z=0;}}return onReady.call(this);};
  function prepare(entry,id){
   const {maze,route}=entry.data;
   if(id===57)HoverRace.registerMap(entry,id);
@@ -147,7 +147,7 @@
  const ready=(async()=>{db=await new Promise((resolve,reject)=>{const request=indexedDB.open('hover-maps',1);request.onupgradeneeded=()=>request.result.createObjectStore('maps',{keyPath:'hash'});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});for(const saved of (await tx('readonly',s=>s.getAll())).slice(0,HoverMapFormat.limits.stored)){try{const entry=await checked(saved.json);if(saved.hash!==entry.hash)throw Error('Checksum mismatch');entries.set(entry.hash,entry);}catch(e){message(e.message);}}refresh();})();ready.catch(e=>message(e.message));
  async function startBattle(retro,mazeId=51){
   if(window.HoverMultiplayer?.room)throw Error(t('Zuerst die Lobby verlassen.','Leave the lobby first.'));
-  if(mazeId===59)await loadGardens();if(mazeId===51)await loadOpen();if(mazeId===55)await loadBuiltin();
+  if(packagedArenas[mazeId])await loadPackaged(mazeId);if(mazeId===51)await loadOpen();if(mazeId===55)await loadBuiltin();
   await HoverCrafts.ready;HoverAudio.unlock();Hover.retro=retro;await new Promise(resolve=>Hover.audio.loadSounds(resolve));
   api.closeSection();Hover.settings.setIntroMessageShown(true);Hover.router.navigate('battle',{trigger:false});
   Hover.router.setCurrentView(new Hover.views.GameView({mazeId,retro,soloBots:api.controls.get('solo-bots').checked,battle:true,craftProfile:Hover.Profiles[api.controls.get('modern-craft').value]}));
