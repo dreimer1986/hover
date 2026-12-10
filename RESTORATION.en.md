@@ -133,7 +133,7 @@ Source/output SHA-256 hashes and sample counts are recorded in [engine-loop-prov
 
 `modifications/enhanced.js` integrates the added controls into the original `HomeView`, retaining its logo, background and orange buttons. The build does not rewrite archived scripts. The extended edition is now the default on all devices; `?view=archive` and direct original links remain available. Touch and expanded view remain optional on desktop.
 
-Single-player map selection stays hidden until the centre of the O is clicked/tapped. The unlock lasts for the browser session (`sessionStorage`), displays a German/English message and plays the existing `WINLEVEL` sample. Modern and Retro share all three arenas. Without unlocking, games start on map 1. Three to six flags per team are selected from existing map positions without changing drone counts through the difficulty parameter.
+Modern and Retro share all three arenas. Three to six flags per team are selected from existing map positions without changing drone counts through the difficulty parameter.
 
 A single-player win advances to the next map after four seconds (or using the dialog button), including Retro. Only the final map returns to the menu; a Retro loss offers a retry of the same map. Returning to the menu cancels the progression timer. The Retro flag frame and drawing buffer match the actual count: 25 pixels per flag, two rows of 25 pixels each, retaining the original sprites.
 
@@ -141,13 +141,13 @@ The replacement multiplayer uses protocol 2. Lobby connections survive game-scen
 
 Public multiplayer addresses require HTTPS/WSS. Caddy handles TLS in front of the private container port; only local loopback development permits HTTP. README and server guides are updated in German and English, including the Synology v0.2.0 update procedure.
 
-Checks: `extended_smoke.cjs` exercises the original home screen, secret unlock with sound, flag counts and map progression in both languages. `multiplayer_smoke.cjs` uses two browsers for Modern and Retro, team changes, three/six flags, lobby reuse and final scores. `modified_smoke.cjs`, `locale_smoke.cjs` and `display_smoke.cjs` continue to check touch, fullscreen, languages and different pixel densities. Server tests cover eight clients and multiple rounds. Automated teleports/win events are not full manual playthroughs; NAS operation and iPhone listening still need confirmation on actual devices.
+Checks: `extended_smoke.cjs` exercises the original home screen, flag counts and map progression in both languages. `multiplayer_smoke.cjs` uses two browsers for Modern and Retro, team changes, three/six flags, lobby reuse and final scores. `modified_smoke.cjs`, `locale_smoke.cjs` and `display_smoke.cjs` continue to check touch, fullscreen, languages and different pixel densities. Server tests cover eight clients and multiple rounds. Automated teleports/win events are not full manual playthroughs; NAS operation and iPhone listening still need confirmation on actual devices.
 
 The full Retro castle check found preserved textures under `Maze3/retro`, while the loader requests `Maze3/Retro`. The website build normalizes this directory name and retains all Retro textures. Files are byte-identical, with no substitute textures. Source, destination and SHA-256: [retro-path-aliases.json](verification/retro-path-aliases.json). This also fixes the texture-selection filter overlooking the lowercase directory.
 
 ## Craft preview, map view and controllers (November 16, 2026)
 
-`extras.js` displays the three original craft models and textures with the original speed, power, stability and agility values. An additional WebGL renderer draws only when selection changes; no continuous preview animation runs alongside the game. The O unlock now toggles off as well, resetting map selection to map 1 and playing the existing defeat sample `GAMEOVR`.
+`extras.js` displays the three original craft models and textures with the original speed, power, stability and agility values. An additional WebGL renderer draws only when selection changes; no continuous preview animation runs alongside the game.
 
 The large map uses the existing radar drawing functions and does not reveal additional walls. It shows the arena with explored walls, flags, items and crafts. M, Esc, touch and controller menu buttons close it. Keyboard, touch and gamepad actions are blocked while open; physics and multiplayer continue. Held inputs are cleared when switching.
 

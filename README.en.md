@@ -14,7 +14,6 @@ The extended edition is the default on desktop and mobile. It includes:
 - Solo and multiplayer free-for-all battles and races, with five battle arenas, two circuits and optional racing items.
 - Wide view on desktop and mobile, plus touch controls and action buttons on mobile. Both startup defaults can be changed in Settings. Fullscreen is optional.
 - Four arenas in Modern and Retro, including Neon Causeway as map 4, three to six flags per team and automatic single-player map progression.
-- A hidden single-player level selector: press the centre of the **O** in the Hover logo to unlock it. Without unlocking, games start on map 1.
 - Multiplayer lobbies for up to eight players with team selection, changing arenas, Modern/Retro and cumulative final scores across rounds.
 - AI difficulty independent of craft; multiplayer bots to fill slots or cooperate against AI.
 - German or English controls based on browser language, and shared audio output for music, engine and effects.
@@ -28,7 +27,7 @@ Pause, training, personal records, controller menus, workshop test drives, backu
 
 Open [hover.dreimer.de](https://hover.dreimer.de/), choose **Multiplayer**, enter a name and create a lobby or join using a room code. Choose your team; the host selects the arena, graphics and flag count. The lobby stays open after each round. **End lobby · Scores** displays the final totals.
 
-The Python/WebSocket server runs without Microsoft services in a Docker container on **8080/TCP**, exposed through an HTTPS reverse proxy. [Synology installation and updates](SERVER.en.md) · [Download container v0.11.0](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.11.0).
+The Python/WebSocket server runs without Microsoft services in a Docker container on **8080/TCP**, exposed through an HTTPS reverse proxy. [Synology installation and updates](SERVER.en.md) · [Download container v0.11.1](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.11.1).
 
 
 ## Run locally
@@ -57,7 +56,7 @@ The Store packages are different distributions of the same game version. Origina
 
 GitHub Actions builds and publishes the website on pushes to `master`. `python3 scripts/verify_archive.py` checks preserved originals. Browser and server tests are in `scripts/` and `server/`.
 
-The craft selector shows original models and statistics. **M** or the map button opens the large radar; **M/Esc** closes it. Driving and actions are disabled while it is open; the match continues. Pressing the centre of the O again locks level selection.
+The craft selector shows original models and statistics. **M** or the map button opens the large radar; **M/Esc** closes it. Driving and actions are disabled while it is open; the match continues.
 
 Standard controllers: left stick/D-pad to drive, A/Cross to jump, X/Square for walls, B/Circle for cloak, right trigger to fire, Start/Back for the map. Once detected, **Off / Touch / Controller** replaces the Touch button. Press a button or tap the start screen to begin. Menus remain accessible with mouse/touch. The user confirmed working iPhone audio and NAS operation.
 

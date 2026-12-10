@@ -6,7 +6,7 @@
   const lang = language.startsWith('de') ? 'de' : 'en';
   const english = {
     'Alle Erweiterungen ansehen': 'View all enhancements',
-    'Eigene Schiffe mit Import/Export und Vorschau, Außenansicht, öffentliche Lobbys, Schiffswerte, Touch und Controller, große Karte, Vollbild, Modern/Retro mit 3–6 Flaggen, freischaltbare Levelauswahl, Kartenfortschritt, dauerhafte Multiplayer-Lobbys, überarbeitete Darstellung und Audio. Die vollständige Übersicht findest du im Startbildschirm der erweiterten Fassung.': 'Custom crafts with import/export and preview, chase view, public lobbies, craft statistics, touch and controllers, large map, fullscreen, Modern/Retro with 3–6 flags, unlockable level selection, map progression, persistent multiplayer lobbies, improved rendering and audio. The full overview is available on the extended edition home screen.',
+    'Eigene Schiffe mit Import/Export und Vorschau, Außenansicht, öffentliche Lobbys, Schiffswerte, Touch und Controller, große Karte, Vollbild, Modern/Retro mit 3–6 Flaggen, Kartenfortschritt, dauerhafte Multiplayer-Lobbys, überarbeitete Darstellung und Audio. Die vollständige Übersicht findest du im Startbildschirm der erweiterten Fassung.': 'Custom crafts with import/export and preview, chase view, public lobbies, craft statistics, touch and controllers, large map, fullscreen, Modern/Retro with 3–6 flags, map progression, persistent multiplayer lobbies, improved rendering and audio. The full overview is available on the extended edition home screen.',
     'Hover! — Erweiterte Fassung': 'Hover! — Extended edition',
     'Erweiterte Fassung': 'Extended edition',
     'Einzelspieler': 'Single player',
@@ -118,6 +118,8 @@
     'Wand': 'Wall',
     'Tarnung': 'Cloak',
     'Feuern': 'Fire',
+    'Item nutzen': 'Use item',
+    'Eingesammeltes Item verwenden': 'Use the collected item',
     'Schild': 'Shield',
     'Leertastenfunktion: wirkt nur mit ausgerüsteter Waffe': 'Space bar action: only works with an equipped weapon',
     'Browser-Vollbild ist hier nicht verfügbar. Die Großansicht nutzt den verfügbaren Bildschirm.': 'Browser fullscreen is not available here. Full-window mode uses the available screen.',

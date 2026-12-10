@@ -14,7 +14,6 @@ Die erweiterte Fassung startet standardmäßig auf PC und Mobilgeräten. Sie bie
 - Battle und Rennen im Einzelspieler und als Jeder-gegen-jeden in der Lobby. Fünf Battle-Arenen, zwei Rennstrecken und optionale Renn-Items.
 - Großansicht auf PC und Mobilgeräten, mobil zusätzlich Touch-Steuerkreuz und Aktionstasten. Beide Startvorgaben sind in den Einstellungen anpassbar. Vollbild ist optional.
 - Vier Arenen in Modern und Retro, einschließlich Neon Causeway als Karte 4, drei bis sechs Flaggen pro Team und automatischen Kartenfortschritt im Einzelspieler.
-- Freischaltbare Einzelspieler-Kartenauswahl: in die Mitte des **O** im Hover-Logo drücken. Ohne Freischaltung beginnt eine Partie mit Karte 1.
 - Multiplayer-Lobbys für bis zu acht Spieler mit Teamwahl, wechselnden Arenen, Modern/Retro und abschließenden Punkten über mehrere Runden.
 - KI-Stärke unabhängig vom Schiff; Multiplayer-Bots zum Auffüllen oder für gemeinsame Partien gegen KI.
 - Deutsche oder englische Bedienoberfläche entsprechend der Browsersprache und gemeinsame Audioausgabe für Musik, Motor und Effekte.
@@ -28,7 +27,7 @@ Pause, Training, Bestzeiten, Controller-Menüs, Werkstatt-Testfahrt, Sicherung u
 
 Auf [hover.dreimer.de](https://hover.dreimer.de/) **Multiplayer** wählen, Namen eingeben, Lobby erstellen oder per Raumcode beitreten. Teams selbst wählen; der Gastgeber legt Arena, Grafik und Flaggenzahl fest. Nach jeder Runde bleibt die Lobby geöffnet. **Lobby beenden · Punkte** zeigt die Endabrechnung.
 
-Der Python-/WebSocket-Server läuft ohne Microsoft-Dienste im Docker-Container auf **8080/TCP**, öffentlich hinter einem HTTPS-Reverse-Proxy. [Installation und Aktualisierung auf Synology](SERVER.md) · [Container v0.11.0 herunterladen](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.11.0).
+Der Python-/WebSocket-Server läuft ohne Microsoft-Dienste im Docker-Container auf **8080/TCP**, öffentlich hinter einem HTTPS-Reverse-Proxy. [Installation und Aktualisierung auf Synology](SERVER.md) · [Container v0.11.1 herunterladen](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.11.1).
 
 
 ## Lokal starten
@@ -57,7 +56,7 @@ Die Store-Pakete sind unterschiedliche Verpackungen derselben Spielversion. Orig
 
 GitHub Actions baut und veröffentlicht die Website bei Pushes auf `master`. `python3 scripts/verify_archive.py` prüft die erhaltenen Originaldateien. Browser- und Servertests liegen unter `scripts/` und `server/`.
 
-Die Schiffsauswahl zeigt Originalmodelle und Werte. **M** oder der Kartenknopf öffnet die große Radarübersicht; **M/Esc** schließt sie. Währenddessen sind Fahr- und Aktionseingaben gesperrt, die Partie läuft weiter. Erneutes Drücken in die Mitte des O sperrt die Levelauswahl wieder.
+Die Schiffsauswahl zeigt Originalmodelle und Werte. **M** oder der Kartenknopf öffnet die große Radarübersicht; **M/Esc** schließt sie. Währenddessen sind Fahr- und Aktionseingaben gesperrt, die Partie läuft weiter.
 
 Standard-Controller: linken Stick/Steuerkreuz zum Fahren, A/Cross für Sprung, X/Square für Wand, B/Circle für Tarnung, rechter Trigger zum Feuern, Start/Back für die Karte. Nach der Erkennung ersetzt **Aus / Touch / Controller** den Touch-Schalter. Zum Start eine Taste drücken oder die Startfläche antippen. Das Menü kann mit Maus/Touch bedient werden. iPhone-Audio und NAS-Betrieb wurden vom Nutzer erfolgreich getestet.
 

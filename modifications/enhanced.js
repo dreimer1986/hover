@@ -59,7 +59,7 @@
     render.call(this);
     const content=this.el.querySelector('#homeContent'), title=this.el.querySelector('#homeTitle');
     const hole=document.createElement('button');hole.id='enhanced-unlock';hole.type='button';
-    hole.setAttribute('aria-label',t('Geheime Stelle im Hover-Logo','Secret spot in the Hover logo'));
+    hole.setAttribute('aria-label','Hover!');
     hole.addEventListener('click',unlock);title.appendChild(hole);
     const buttons=this.el.querySelector('#homeButtons');buttons.replaceChildren();
     for(const id of ['modern-play','enhanced-race','enhanced-battle','enhanced-multiplayer','modern-retro'])buttons.appendChild($(id));

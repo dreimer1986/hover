@@ -168,7 +168,27 @@
     pad.classList.add('pressed'); padMove(e);
   });
   pad.addEventListener('pointermove', padMove);
-  ui.querySelectorAll('[data-action]').forEach(button => {
+  const actionPanel = $('modern-actions');
+  const actionButtons = [...actionPanel.querySelectorAll('[data-action]')];
+  let actionLayout;
+  function updateTouchActions(next) {
+    const race = next.el.classList.contains('race-view');
+    const battle = next.el.classList.contains('battle-view');
+    const layout = race ? (next.options.raceItems ? 'race-items' : 'race') : battle ? 'battle' : 'ctf';
+    if (layout === actionLayout) return;
+    actionLayout = layout;
+    actionPanel.hidden = layout === 'race';
+    actionPanel.classList.toggle('single-action', layout === 'race-items');
+    for (const button of actionButtons) {
+      const action = button.dataset.action;
+      button.hidden = race ? layout !== 'race-items' || action !== 'fire' : battle && action === 'cloak';
+      if (action === 'fire') {
+        button.firstChild.nodeValue = t(race ? 'Item nutzen' : 'Feuern') + ' ';
+        button.title = t(race ? 'Eingesammeltes Item verwenden' : 'Leertastenfunktion: wirkt nur mit ausgerüsteter Waffe');
+      }
+    }
+  }
+  actionButtons.forEach(button => {
     button.addEventListener('pointerdown', e => {
       if (!active()) return;
       e.preventDefault(); button.setPointerCapture(e.pointerId);
@@ -314,6 +334,7 @@
     HoverEnhanced.updateMap?.(game,next);
     const controls = !HoverEnhanced.menuOpen && !HoverEnhanced.mapOpen && inGame && !!(next && next.playing) && touch;
     if (!controls && !$('modern-controls').hidden) release();
+    if (controls) updateTouchActions(next);
     $('modern-controls').hidden = !controls;
     requestAnimationFrame(tick);
   }

@@ -150,7 +150,6 @@ Quellen im Repository / Repository references: [Spielcode / Game code](web/2019-
 Umgesetzt / Implemented:
 
 - [x] Ursprünglicher Startbildschirm und Stil / Original home screen and styling.
-- [x] Versteckte O-Freischaltung mit Originalklang und Text / Hidden O unlock with original sound and message.
 - [x] Drei Arenen in Modern/Retro, 3–6 Flaggen je Team, passender Retro-Rahmen / Three arenas in Modern/Retro, 3–6 flags per team, fitted Retro frame.
 - [x] Einzelspieler-Kartenfortschritt in beiden Grafikmodi / Single-player progression in both graphics modes.
 - [x] Dauerhafte Lobby zwischen Runden, Teamwahl, Gastgeber-Einstellungen und Endabrechnung / Persistent lobby between rounds, team choice, host settings and final scores.

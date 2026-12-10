@@ -28,6 +28,7 @@ html, body { width:100%; height:100%; margin:0; overscroll-behavior:none; }
 #modern-pad.pressed { background:#49315bc9; border-color:#fcb649; }
 .pad-up { grid-area:1/2; } .pad-left { grid-area:2/1; } .pad-center { grid-area:2/2; font-size:14px; } .pad-right { grid-area:2/3; } .pad-down { grid-area:3/2; }
 #modern-actions { right:calc(16px + env(safe-area-inset-right,0px)); display:grid; grid-template-columns:repeat(2,74px); gap:8px; }
+#modern-actions.single-action { grid-template-columns: minmax(74px,auto); }
 #modern-actions button { height:62px; padding:6px 3px; background:#211839bd; font-size:14px; touch-action:none; }
 #modern-actions small { display:block; opacity:.7; font-size:11px; }
 /* The camera fills the viewport; original HUD elements retain their own scale. */

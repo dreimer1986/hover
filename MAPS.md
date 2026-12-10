@@ -24,7 +24,7 @@ Wähle **Bearbeiten → Hover · Modern preview** oder **Hover · Retro preview*
 
 ## Neon Causeway
 
-**Neon Causeway ist fest als Karte 4 integriert.** Im Einzelspieler startet sie nach Abschluss von Karte 3 automatisch; Modern und Retro verhalten sich gleich. Mit freigeschalteter Levelauswahl ist sie direkt wählbar. Im Multiplayer steht sie ohne Import in Kartenauswahl, Abstimmung und Rotation bereit (Server ab 0.5.1). Nach Karte 4 endet der Einzelspieler-Durchlauf.
+**Neon Causeway ist fest als Karte 4 integriert.** Im Einzelspieler startet sie nach Abschluss von Karte 3 automatisch; Modern und Retro verhalten sich gleich. Im Multiplayer steht sie ohne Import in Kartenauswahl, Abstimmung und Rotation bereit (Server ab 0.5.1). Nach Karte 4 endet der Einzelspieler-Durchlauf.
 
 33.792 × 33.792 Einheiten: **50 % längere Seiten** als eine 22.528-Einheiten-Originalarena, entsprechend 125 % mehr Fläche. Vier breite Treppen mit jeweils 24 Stufen führen 1.536 Einheiten nach oben. Ein umlaufender Ring und Querbrücken verbinden die obere Ebene. Unter den Brücken bleibt die untere Ebene befahrbar. Beide Teams haben sechs mögliche Flaggenplätze, darunter obere und untere Plätze.
 
