@@ -185,7 +185,7 @@
     const retro=api.controls.get('solo-retro').checked;
     Hover.retro=retro;await new Promise(resolve=>Hover.audio.loadSounds(resolve));
     Hover.settings.setIntroMessageShown(true);api.closeSection();Hover.router.navigate('time-trial',{trigger:false});
-    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:Number(track.value),retro,raceItems:items.querySelector('input').checked,raceLaps:Number(homeCount.value),aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:api.controls.get('solo-bots').checked,
+    Hover.router.setCurrentView(new Hover.views.GameView({mazeId:api.levelUnlocked?Number(track.value):courses[0].id,raceSeries:api.levelUnlocked?null:[],retro,raceItems:items.querySelector('input').checked,raceLaps:Number(homeCount.value),aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:api.controls.get('solo-bots').checked,
       craftProfile:Hover.Profiles[api.controls.get('modern-craft').value]}));
   };
   const hud=document.createElement('div');
@@ -262,9 +262,11 @@
   proto.onSoundAndGameReady=function(){
     const result=ready.call(this);
     if(this.options.mazeId!==course.id)return result;
-    const g=this.game, mp=!!this.options.gameId;
+    const thisView=this,g=this.game, mp=!!this.options.gameId;
     const totalLaps=this.options.raceLaps??course.laps;
     this.el.classList.add('race-view');
+    if(this.options.raceItems)this.el.classList.add('with-race-items');
+    this.el.querySelector('#hud').append(hud);
     tune(g.craft);
     const startAngle=this.options.customMap?Math.atan2(-gates[0].dx,-gates[0].dz):0;
     g.craft.angle=startAngle;
@@ -327,11 +329,6 @@
       for(const b of bots)b.previous.copy(b.craft.position);
     }
     for(const bot of g.world.drones){
-      // Solo spawns the flag-chasing drone, whose low thrust is unsuitable for a race.
-      // Give it the pilot's untuned handling before applying the common race profile.
-      if(!mp)for(const stat of ['acceleration','maxSpeed','turnSpeed','turnDrag','drag']){
-        bot.craft[stat]=g.craftProfile[stat];
-      }
       driver(bot,this.options.aiDifficulty||'normal');
     }
     const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+(this.options.customMap||course.id)+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro)+(totalLaps===3?'':':laps-'+totalLaps)+(this.options.raceItems?':items':'');
@@ -417,6 +414,18 @@
         const ordered=entries.sort((a,b)=>(a.time??Infinity)-(b.time??Infinity));
         HoverResults.show(report,'race',ordered.map((p,i)=>({name:p.name,rank:Number.isFinite(p.time)?i+1:null,time:p.time})));
         watch(ordered.filter(p=>p.id!==localId&&!Number.isFinite(p.time)&&p.craft));
+        if(!mp&&!run.recorded&&ordered.every(p=>Number.isFinite(p.time))){
+          run.recorded=true;
+          const levels=[...(thisView.options.raceSeries||[]),{name:thisView.options.customMapName||course.name,
+            pilots:ordered.map((p,i)=>({id:p.id,name:p.name,points:ordered.length-i,ship:HoverResults.profileKey(p.craft.profile||g.craftProfile)}))}];
+          const nextCourse=thisView.options.raceSeries && courses[courses.findIndex(c=>c.id===course.id)+1];
+          if(nextCourse){
+            standing.textContent=t('Nächste Strecke','Next circuit')+' · '+nextCourse.name;
+            thisView.nextRaceTimer=setTimeout(()=>{
+              if(Hover.router.currentView===thisView)Hover.router.setCurrentView(new Hover.views.GameView({...thisView.options,mazeId:nextCourse.id,raceSeries:levels}));
+            },4000);
+          }else HoverResults.ceremony(report,levels);
+        }
       }
       const next=gates[gate],c=g.craft;
       const bearing=Math.atan2(-(next.x-c.position.x),-(next.z-c.position.z));
@@ -427,5 +436,5 @@
     };
     return result;
   };
-  proto.remove=function(){this.releaseScenery?.();this.clearRaceResults?.();gridSignal=null;active=null;hud.hidden=true;return remove.call(this);};
+  proto.remove=function(){clearTimeout(this.nextRaceTimer);this.releaseScenery?.();this.clearRaceResults?.();gridSignal=null;active=null;hud.hidden=true;return remove.call(this);};
 })();

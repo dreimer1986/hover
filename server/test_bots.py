@@ -48,6 +48,9 @@ class BotTests(MultiplayerTests):
         await self.rpc(host, 'beginRoom')
         await self.rpc(host, 'spawnMe')
         await self.rpc(guest, 'spawnMe')
+        profiles = [p.profile for p in room['players'] if p.bot]
+        self.assertEqual(len(set(profiles)), 2)
+        self.assertTrue(set(profiles) <= {0, 1, 2})
         bot = next(p for p in room['players'] if p.bot)
         self.assertIn('error', await self.rpc(guest, 'setBotStates', [{'id': bot.id, 'state': bot.state}]))
         self.assertIn('error', await self.rpc(host, 'setBotStates', [{'id': joined['id'], 'state': bot.state}]))

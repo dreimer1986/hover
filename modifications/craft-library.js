@@ -127,14 +127,35 @@ const used=Object.values(points()).reduce((a,b)=>a+b,0);$('craft-budget').textCo
  Hover.views.GameView.prototype.onGameReady=function(){
   for(const e of entries.values()){const model=prepared.get(e.hash);if(model){const texture=model.texture.clone();texture.needsUpdate=true;Hover.Editor.schemeLoader.models['Custom_'+e.hash]={geometry:model.geometry.clone(),redDiffuseTexture:texture,blueDiffuseTexture:texture};}}
   const result=onReady.call(this),game=this.game,draw=game.draw;
+  const installMesh=craft=>{
+    if(craft.customMeshInstalled)return;
+    const model=Hover.Editor.schemeLoader.models[craft.profile.modelName];
+    if(!model)return;
+    const texture=craft.team==='red'?model.redDiffuseTexture:model.blueDiffuseTexture;
+    craft.scene.onBeforeRender.remove(craft.onBeforeRenderHandler);craft.scene.remove(craft.mesh);
+    craft.mesh=new THREE.Mesh(model.geometry,new THREE.MeshLambertMaterial({map:texture,transparent:true,alphaTest:.05}));
+    craft.scene.add(craft.mesh);craft.customMeshInstalled=true;
+    craft.onBeforeRenderHandler=craft.scene.onBeforeRender.register(()=>{craft.mesh.position.copy(craft.position);craft.mesh.position.y-=60;craft.mesh.rotation.y=craft.angle;craft.mesh.visible=craft.isVisible();});
+  };
+  if(!this.options.gameId){
+    const choices=this.options.botShips??=[];
+    const pool=['Easy','Normal','Hard',...Array.from(entries.values(),key)];
+    let available=pool.filter(k=>!choices.includes(k));
+    for(const [i,d] of game.world.drones.entries()){
+      if(!choices[i]){
+        if(!available.length)available=pool.slice();
+        choices[i]=available.splice(Math.floor(Math.random()*available.length),1)[0];
+      }
+      const craft=d.craft,profile=Hover.Profiles[choices[i]];
+      craft.profile=profile;
+      for(const field of Object.keys(policy.parameters))craft[field]=profile[field];
+      installMesh(craft);
+    }
+  }
   game.draw=function(){
    for(const player of Object.values(this.players?.players||{})){
-    const craft=player.craftObj;if(!craft?.profile?.modelName?.startsWith('Custom_')||craft.customMeshInstalled)continue;
-    const model=Hover.Editor.schemeLoader.models[craft.profile.modelName];if(!model)continue;
-    craft.scene.onBeforeRender.remove(craft.onBeforeRenderHandler);craft.scene.remove(craft.mesh);
-    const material=new THREE.MeshLambertMaterial({map:craft.team==='red'?model.redDiffuseTexture:model.blueDiffuseTexture,transparent:true,alphaTest:.05});
-    craft.mesh=new THREE.Mesh(model.geometry,material);craft.scene.add(craft.mesh);craft.customMeshInstalled=true;
-    craft.onBeforeRenderHandler=craft.scene.onBeforeRender.register(()=>{craft.mesh.position.copy(craft.position);craft.mesh.position.y-=60;craft.mesh.rotation.y=craft.angle;craft.mesh.visible=craft.isVisible();});
+    const craft=player.craftObj;
+    if(craft && (craft.profile?.modelName?.startsWith('Custom_') || Hover.retro && window.HoverMultiplayer?.room?.players.some(p=>p.bot&&p.id===player.ConnectionId)))installMesh(craft);
    }
    return draw.apply(this,arguments);
   };

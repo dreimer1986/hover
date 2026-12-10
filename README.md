@@ -11,7 +11,7 @@ Das Browser-Remake von Hover! mit einer erweiterten Fassung und erhaltenen Origi
 Die erweiterte Fassung startet standardmäßig auf PC und Mobilgeräten. Sie bietet:
 
 - Den ursprünglichen Startbildschirm mit Einzelspieler, Multiplayer und Retro-Modus.
-- Battle und Rennen im Einzelspieler und als Jeder-gegen-jeden in der Lobby. Fünf Battle-Arenen, zwei Rennstrecken und optionale Renn-Items.
+- Battle und Rennen im Einzelspieler und als Jeder-gegen-jeden in der Lobby. Sechs Battle-Arenen, zwei Rennstrecken und optionale Renn-Items.
 - Großansicht auf PC und Mobilgeräten, mobil zusätzlich Touch-Steuerkreuz und Aktionstasten. Beide Startvorgaben sind in den Einstellungen anpassbar. Vollbild ist optional.
 - Vier Arenen in Modern und Retro, einschließlich Neon Causeway als Karte 4, drei bis sechs Flaggen pro Team und automatischen Kartenfortschritt im Einzelspieler.
 - Multiplayer-Lobbys für bis zu acht Spieler mit Teamwahl, wechselnden Arenen, Modern/Retro und abschließenden Punkten über mehrere Runden.
@@ -27,7 +27,7 @@ Pause, Training, Bestzeiten, Controller-Menüs, Werkstatt-Testfahrt, Sicherung u
 
 Auf [hover.dreimer.de](https://hover.dreimer.de/) **Multiplayer** wählen, Namen eingeben, Lobby erstellen oder per Raumcode beitreten. Teams selbst wählen; der Gastgeber legt Arena, Grafik und Flaggenzahl fest. Nach jeder Runde bleibt die Lobby geöffnet. **Lobby beenden · Punkte** zeigt die Endabrechnung.
 
-Der Python-/WebSocket-Server läuft ohne Microsoft-Dienste im Docker-Container auf **8080/TCP**, öffentlich hinter einem HTTPS-Reverse-Proxy. [Installation und Aktualisierung auf Synology](SERVER.md) · [Container v0.11.1 herunterladen](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.11.1).
+Der Python-/WebSocket-Server läuft ohne Microsoft-Dienste im Docker-Container auf **8080/TCP**, öffentlich hinter einem HTTPS-Reverse-Proxy. [Installation und Aktualisierung auf Synology](SERVER.md) · [Container v0.12.0 herunterladen](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.12.0).
 
 
 ## Lokal starten

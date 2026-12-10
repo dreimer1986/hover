@@ -28,7 +28,7 @@ for course in COURSES.values():
     MAPS[str(course['id'])] = dict(Spawns=course.get('Spawns', COURSE['Spawns']), Flags=[], Pods=[])
 
 
-BATTLE_MAPS = {51: 51, 52: 44, 53: 46, 54: 47, 55: 48}
+BATTLE_MAPS = {51: 51, 52: 44, 53: 46, 54: 47, 55: 48, 59: 59}
 for arena, source in BATTLE_MAPS.items():
     MAPS[str(arena)] = MAPS[str(source)]
 
@@ -56,6 +56,17 @@ def course_for(room):
     if room['maze'] == 57:
         return room['shared']['course']
     return COURSES[room['maze']]
+
+
+def record_level(room, ordered):
+    """Snapshot identities and points before rotation or changes to the roster."""
+    level = dict(maze=room['maze'], retro=room['retro'], pilots=[
+        dict(id=p.id, name=p.name, profile=p.profile, team=p.team, points=points)
+        for p, points in ordered])
+    if room['maze'] in CUSTOM_MODES:
+        level['name'] = room['shared']['name']
+    room.setdefault('levels', []).append(level)
+    room['report']['level'] = level
 
 
 def shared_map(raw, ident):
@@ -125,7 +136,7 @@ def crosses_gate(previous, current, index, course=COURSE):
     return abs(lateral) <= width and height-40 <= previous['Y'] + t*(current['Y']-previous['Y']) <= height+640
 
 
-VERSION = '0.11.1'
+VERSION = '0.12.0'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:
@@ -238,7 +249,7 @@ class Service:
                 'name': room['name'], 'public': room['public'], 'rotation': room.get('rotation', []), 'votes': room.get('votes', {}),
                 'customMapVersion': 1, 'sharedMap': ({k:room['shared'][k] for k in ('hash','id','name')} if room.get('shared') else None),
                 'crafts': [{k: m[k] for k in ('hash', 'id', 'name')} for m in room['crafts'].values()],
-                'flagCount': room['flagCount'], 'arcadeVersion':2, 'report':room.get('report'), 'raceItems':room.get('raceItems',False), 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
+                'flagCount': room['flagCount'], 'arcadeVersion':3, 'report':room.get('report'), 'raceItems':room.get('raceItems',False), 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
                 'aiDifficulty': room.get('aiDifficulty', 'normal'),
                 'players': [{'bot': c.bot, 'id': c.id, 'name': c.name, 'team': c.team, 'ready': c.ready, 'lobbyReady': c.lobby_ready, 'connected': c.disconnected_at is None, 'profile': c.profile} for c in room['players']]}
 
@@ -474,7 +485,7 @@ class Service:
                     room['aiDifficulty'] = difficulty
                     for player in room['players']: player.lobby_ready = player.bot
                 else:
-                    result = {'rounds': room['round'], 'teamWins': room['teamWins'], 'players': list(room['scores'].values())}
+                    result = {'rounds': room['round'], 'levels':room.get('levels', []), 'teamWins': room['teamWins'], 'players': list(room['scores'].values())}
                     room['phase'] = 'closed'
                     members = list(room['players'])
                     for member in members:
@@ -596,6 +607,8 @@ class Service:
                                  damage=stats.get('damage', 0), hits=stats.get('landed', 0),
                                  kills=stats.get('kills', 0), by=names.get(stats.get('by'))))
             room['report'] = dict(mode='battle', rows=sorted(rows, key=lambda row:row['rank']))
+            ordered = sorted(room['players'], key=lambda p: frame['pilots'][p.id].get('rank') or 1)
+            record_level(room, [(p, len(ordered) - (frame['pilots'][p.id].get('rank') or 1) + 1) for p in ordered])
             room['scores'][winner.id]['wins'] += 1
             for p in room['players']:
                 p.lobby_ready = p.bot
@@ -667,11 +680,12 @@ class Service:
                         room['scores'][winner.id]['wins'] += 1
                         rows = [dict(rank=i, name=name, time=seconds) for i,(name,seconds) in enumerate(standings,1)]
                         room['report'] = dict(mode='race', rows=rows)
+                        ordered = sorted(room['players'], key=lambda p:room['raceProgress'][p.id]['time'])
+                        record_level(room, [(p,len(ordered)-i) for i,p in enumerate(ordered)])
                         rotation = room['rotation']
                         if rotation:
                             series = room.setdefault('series', {'leg':0, 'scores':{}})
                             series['leg'] += 1
-                            ordered = sorted(room['players'], key=lambda p:room['raceProgress'][p.id]['time'])
                             for i,pilot in enumerate(ordered):
                                 entry = series['scores'].setdefault(pilot.id, dict(name=pilot.name, points=0))
                                 entry['points'] += len(ordered)-i
@@ -719,6 +733,7 @@ class Service:
                 room['phase'] = 'waiting'
                 room['lastResult'] = c.team
                 room['report'] = dict(mode='flags',rows=[dict(name=p.name,team=p.team,flags=p.state['CapturedFlags']) for p in room['players']])
+                record_level(room, [(p,p.state['CapturedFlags']) for p in room['players']])
                 room['teamWins'][c.team] += 1
                 for flag_state in room['flags']:
                     if flag_state['captured'] and flag_state['captor'] in room['scores']:
@@ -802,10 +817,17 @@ class Service:
         room['created'] = time.monotonic()
         room['lastResult'] = None
         room['bullets'] = {}
+        pool = [0, 1, 2, *(craft['id'] for craft in room['crafts'].values())]
+        available_profiles = []
         for player in room['players']:
             player.ready = False
             player.state = None
             if player.bot:
+                if not room.get('series') or player.profile not in pool:
+                    if not available_profiles:
+                        available_profiles = pool.copy()
+                    player.profile = secrets.choice(available_profiles)
+                    available_profiles.remove(player.profile)
                 self.spawn_state(room, player)
                 player.ready = True
         data = arena(room)

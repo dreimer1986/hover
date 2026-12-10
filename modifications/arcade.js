@@ -16,6 +16,8 @@
     if(!battle&&!opts.raceItems)return result;
     const g=this.game,w=g.world,mp=opts.gameId?HoverMultiplayer:null,own=mp?.playerId||'player';
     const host=!mp||mp.room.host===own;
+    const releaseGardens=opts.mazeId===59?HoverBattle.gardens(g):null;
+    if(releaseGardens)g.craft.angle=Math.atan2(g.craft.position.x-7200,g.craft.position.z-7200);
     const slots=(battle?w.map.ArcadePods:HoverRace.pickupPositions()).map(p=>({location:new THREE.Vector3(p.X,p.Y,p.Z),wait:0}));
     if(battle&&opts.mazeId===51){
       for(const x of [14168,19624])slots.unshift({location:new THREE.Vector3(x,96,16384),wait:0});
@@ -38,8 +40,12 @@
       pod.remove();pod.mesh?.material.dispose();pods.delete(index);
     }
     const wallGeo=new THREE.PlaneGeometry(760,215),wallMat=new THREE.MeshBasicMaterial({map:Hover.Editor.schemeLoader.getTexture('FORCE_FIELD'),side:THREE.DoubleSide,transparent:true});
-    const hud=document.createElement('section');hud.id=battle?'battle-hud':'race-item-hud';(battle?this.el:document.getElementById('race-hud')).append(hud);
-    if(battle)this.el.classList.add('battle-view');
+    const hud=document.createElement('section');hud.id=battle?'battle-hud':'race-item-hud';(battle?this.el.querySelector('#hud'):document.getElementById('race-hud')).append(hud);
+    if(battle){
+      this.el.classList.add('battle-view');
+      g.craft.getSpringCount=()=>Number(state.pilots[own].utility==='spring');
+      g.craft.getWallCount=()=>Number(state.pilots[own].utility==='wall');
+    }
     const bars=new Map();
     if(battle)for(const id of ids){
       const label=document.createElement('div'),bar=document.createElement('progress');bar.max=100;
@@ -261,10 +267,13 @@
       if(!mp&&battle&&alive.length===1&&ids.length>1){
         ended=true;watch([]);HoverResults.show(report,'battle',ids.map(id=>{
           const p=state.pilots[id];return {rank:p.rank||1,name:name(id),damage:p.damage,hits:p.landed,kills:p.kills,by:p.by?name(p.by):null};
-        }).sort((a,b)=>a.rank-b.rank));info.textContent=alive[0]===own?t('Duell gewonnen','Duel won'):t('Duell verloren','Duel lost');home.hidden=false;
+        }).sort((a,b)=>a.rank-b.rank));
+        HoverResults.ceremony(report,[{maze:opts.mazeId,name:opts.customMapName,pilots:ids.map(id=>({
+          id,name:name(id),points:ids.length-(state.pilots[id].rank||1)+1,ship:HoverResults.profileKey(field.find(m=>m.id===id)?.craft.profile)
+        })).sort((a,b)=>b.points-a.points)}]);info.textContent=alive[0]===own?t('Duell gewonnen','Duel won'):t('Duell verloren','Duel lost');home.hidden=false;
       }
     };
-    this.releaseArcade=()=>{active=null;for(const index of pods.keys())clearPod(index);g.spectatorCraft=null;for(const f of flashes.values())g.scene.remove(f.mesh);flashGeo.dispose();flashMat.dispose();for(const mesh of rendered.values())g.scene.remove(mesh);models.dispose();wallGeo.dispose();wallMat.dispose();hud.remove();};
+    this.releaseArcade=()=>{releaseGardens?.();active=null;for(const index of pods.keys())clearPod(index);g.spectatorCraft=null;for(const f of flashes.values())g.scene.remove(f.mesh);flashGeo.dispose();flashMat.dispose();for(const mesh of rendered.values())g.scene.remove(mesh);models.dispose();wallGeo.dispose();wallMat.dispose();hud.remove();};
     return result;
   };
   proto.remove=function(){this.releaseArcade?.();return remove.call(this);};

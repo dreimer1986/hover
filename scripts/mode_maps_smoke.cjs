@@ -18,6 +18,7 @@ const {chromium}=require('playwright-core');
       await battle.locator('select').selectOption('54');
       async function launch(button,maze){
         await p.click(button);
+        if(button==='#enhanced-battle')await p.locator('#battle-picker button:focus').click();
         await p.waitForFunction(()=>Hover.router.currentView.playing);
         const opts=await p.evaluate(()=>{const v=Hover.router.currentView;return [v.game.world.map.MazeId,v.options.raceItems];});
         assert.equal(opts[0],maze);

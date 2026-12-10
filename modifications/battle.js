@@ -3,10 +3,29 @@
   'use strict';
   const de=hoverLocale.lang==='de',t=(a,b)=>de?a:b;
   const panel=document.createElement('label');
-  panel.innerHTML=`${t('Battle-Arena','Battle arena')} <select><option value="51">Neon Battle Arena</option><option value="52">${t('Stadt','City')}</option><option value="53">${t('Kanalisation','Sewer')}</option><option value="54">${t('Burg','Castle')}</option><option value="55">Neon Causeway</option></select>`;
+  panel.innerHTML=`${t('Battle-Arena','Battle arena')} <select><option value="51">Neon Battle Arena</option><option value="52">${t('Stadt','City')}</option><option value="53">${t('Kanalisation','Sewer')}</option><option value="54">${t('Burg','Castle')}</option><option value="55">Neon Causeway</option><option value="59">Skyline Gardens</option></select>`;
   HoverEnhanced.controls.get('solo-options').querySelector('div').append(panel);
   HoverEnhanced.registerHomeMode('enhanced-battle',panel);
-  HoverEnhanced.startBattle=()=>HoverMaps.startBattle(HoverEnhanced.controls.get('solo-retro').checked,Number(panel.querySelector('select').value));
+  const picker=document.createElement('dialog');
+  picker.id='battle-picker';
+  const heading=document.createElement('h2'),cards=document.createElement('div'),back=document.createElement('button');
+  heading.textContent=t('Battle-Arena wählen','Choose a battle arena');
+  back.textContent=t('Zurück','Back');back.onclick=()=>picker.close();
+  picker.append(heading,cards,back);document.body.append(picker);
+  const select=panel.querySelector('select');
+  for(const option of select.options){
+    const button=document.createElement('button'),image=document.createElement('img');
+    image.src='maps/previews/'+option.value+'.png';image.alt='';
+    button.append(image,document.createTextNode(option.textContent));
+    button.onclick=async()=>{
+      select.value=option.value;select.dispatchEvent(new Event('change'));
+      picker.close();
+      try{await HoverMaps.startBattle(HoverEnhanced.controls.get('solo-retro').checked,Number(option.value));}
+      catch(error){HoverEnhanced.controls.get('enhanced-unlock-message').textContent=error.message;}
+    };
+    cards.append(button);
+  }
+  HoverEnhanced.startBattle=()=>{picker.showModal();cards.children[select.selectedIndex]?.focus();};
   const weapons={
     pulse:{name:t('Impuls','Pulse'),color:0x45caff,damage:25,speed:3700,delay:.32,ammo:14},
     plasma:{name:'Plasma',color:0xff693f,damage:40,speed:2350,delay:.8,ammo:8}
@@ -71,5 +90,38 @@
       if(bag.utility==='spring'&&stalled>1)use(id,'jump');
     };
   }
-  window.HoverBattle={drive,weapons};
+  // Keep decoration inside the solid building or hedge footprint. Pilots
+  // and bots can use the same alleys in both visual styles.
+  function gardens(game){
+    const geometry=new THREE.Geometry(),retro=Hover.retro;
+    function solid(shape,x,y,z,color){
+      const offset=geometry.vertices.length;
+      for(const v of shape.vertices)geometry.vertices.push(new THREE.Vector3(v.x+x,v.y+y,v.z+z));
+      for(const f of shape.faces){
+        const shade=new THREE.Color(color).multiplyScalar(.78+.18*f.normal.y+.12*f.normal.x);
+        geometry.faces.push(new THREE.Face3(offset+f.a,offset+f.b,offset+f.c,undefined,shade));
+      }
+      shape.dispose();
+    }
+    for(const roof of game.world.map.Floors){
+      const corners=roof.Points.slice(0,-1),h=corners[0].Y;
+      if(h<100)continue;
+      const x=corners.reduce((n,p)=>n+p.X,0)/corners.length,z=corners.reduce((n,p)=>n+p.Z,0)/corners.length;
+      for(const dx of [-360,360]){
+        if(retro){
+          solid(new THREE.CylinderGeometry(56,76,290,5),x+dx,h+145,z,0x765034);
+          solid(new THREE.CylinderGeometry(0,395,940,7),x+dx,h+650,z,0x4c883d);
+          solid(new THREE.CylinderGeometry(0,260,650,7),x+dx,h+965,z,0x59a04c);
+        }else{
+          solid(new THREE.CubeGeometry(540,420,760),x+dx,h+210,z,0x43526d);
+          solid(new THREE.CubeGeometry(554,32,772),x+dx,h+405,z,dx>0?0x64eee2:0xea71a9);
+          solid(new THREE.CylinderGeometry(9,20,390,5),x+dx,h+615,z,0xb7bbbb);
+        }
+      }
+    }
+    const material=new THREE.MeshBasicMaterial({vertexColors:THREE.FaceColors,side:THREE.DoubleSide});
+    const mesh=new THREE.Mesh(geometry,material);mesh.name='Skyline Gardens rooftops';game.scene.add(mesh);
+    return ()=>{game.scene.remove(mesh);geometry.dispose();material.dispose();};
+  }
+  window.HoverBattle={drive,weapons,gardens};
 })();

@@ -44,17 +44,20 @@
   const comfort=document.createElement('div');comfort.id='mp-comfort';comfort.innerHTML=`<button id="mp-ready">${t('Bereit','Ready')}</button><label>${t('Kartenabstimmung','Map vote')}<select id="mp-vote"><option value="44">1 · City</option><option value="46">2 · Sewer</option><option value="47">3 · Castle</option><option value="48">4 · Neon Causeway</option><option value="49">⏱ Switchback Circuit · ${t('Flach','Flat')}</option><option value="50">⏱ Skyline Viaduct · ${t('Treppe','Stairs')}</option></select></label><button id="mp-vote-send">${t('Abstimmen','Vote')}</button><label>${t('Kartenrotation (Gastgeber)','Map rotation (host)')}<select id="mp-rotation"><option value="">${t('Aus','Off')}</option><option value="44,46,47,48">1 → 2 → 3 → 4</option><option value="48,47,46,44">4 → 3 → 2 → 1</option></select></label><p id="mp-vote-status"></p>`;
   $('mp-discipline').after(comfort);
   const battleArenas=['Neon Battle Arena',t('Stadt','City'),t('Kanalisation','Sewer'),t('Burg','Castle'),'Neon Causeway'];
-  for(const id of ['mp-arena','mp-vote'])battleArenas.forEach((name,i)=>$(id).add(new Option('Battle · '+name,51+i)));
+  for(const id of ['mp-arena','mp-vote']){battleArenas.forEach((name,i)=>$(id).add(new Option('Battle · '+name,51+i)));$(id).add(new Option('Battle · Skyline Gardens',59));};
   const items=document.createElement('label');items.className='mp-checkbox';
   items.innerHTML='<input id="mp-items" type="checkbox">'+t('Items und Waffen','Items and weapons');$('mp-mode').parentNode.after(items);
   const botCount=document.createElement('label');botCount.textContent=t('KI-Gegner','AI opponents');
   const total=document.createElement('select');total.id='mp-opponents';for(let i=0;i<8;i++)total.add(new Option(i,i));botCount.append(total);$('mp-bots').prepend(botCount);
+  const arenaPreview=document.createElement('img');arenaPreview.className='mp-arena-preview';
+  arenaPreview.alt=t('Grundriss der Battle-Arena','Battle arena layout');arenaPreview.hidden=true;
+  $('mp-arena').parentElement.after(arenaPreview);
   const roundReport=document.createElement('section');roundReport.className='round-report';roundReport.id='mp-round-report';
   $('mp-room').after(roundReport);
   $('mp-rotation').add(new Option(t('Rennserie · Switchback → Skyline','Race series · Switchback → Skyline'),'49,50'));
   let pendingMap=null,sessionMap=null;
   let flagArena=44,raceArena=50,battleArena=51;
-  const isBattle=id=>(id>=51&&id<=55)||id===58;
+  const isBattle=id=>(id>=51&&id<=55)||id===58||id===59;
   const discipline=id=>isRace(id)?'race':isBattle(id)?'battle':'flags';
   function isRace(id){return id===49||id===50||id===57;}
   const chat=document.createElement('div');chat.id='mp-quick';chat.hidden=true;chat.innerHTML=`<span id="mp-ping"></span><select id="mp-message" aria-label="${t('Schnellnachricht','Quick message')}"></select><button id="mp-send">${t('Senden','Send')}</button><span id="mp-chat-log" role="status"></span>`;document.getElementById('modern-toolbar').append(chat);
@@ -162,7 +165,7 @@
     for(const id of ['mp-create','mp-join'])$(id).disabled=busy;
     $('enhanced-battle').disabled=$('enhanced-race').disabled=$('modern-play').disabled=$('modern-retro').disabled=!!room||busy;
     $('enhanced-single-options').hidden=!!room;
-    if(!room)return;
+    if(!room){roundReport.hidden=true;return;}
     for(const id of ['mp-arena','mp-vote']){
       const select=$(id);select.querySelector('[data-shared]')?.remove();
       if(room.sharedMap){const option=new Option(room.sharedMap.name,room.sharedMap.id);option.dataset.shared='1';select.add(option);}
@@ -172,12 +175,17 @@
     if(battleArena===58&&room.sharedMap?.id!==58)battleArena=51;
     panel.hidden=false;
     roundReport.hidden=!room.report||room.phase!=='waiting';
-    if(!roundReport.hidden)HoverResults.show(roundReport,room.report.mode,room.report.rows,room.report.series);
+    if(!roundReport.hidden){
+      HoverResults.show(roundReport,room.report.mode,room.report.rows,room.report.series);
+      if(room.report.level)HoverResults.ceremony(roundReport,[scoreLevel(room.report.level,room.report.mode==='flags')]);
+    }
     $('mp-room').textContent=`${room.name||t('Lobby','Lobby')} · ${room.code} · ${room.players.length}/${room.capacity} · ${t('Runde','Round')} ${room.round+1}`;
     $('mp-players').replaceChildren(...room.players.map(p=>{const li=document.createElement('li');li.textContent=`${p.name}${discipline(room.maze)==='flags'?' · '+(p.team==='RED'?t('Rot','Red'):t('Blau','Blue')):''}${p.bot?t(' · KI',' · AI'):''}${p.id===room.host?' ★':''} · ${p.lobbyReady?'✓':t('nicht bereit','not ready')}${p.connected===false?' · offline':''}`;if(room.host===playerId&&p.id!==playerId){const kick=document.createElement('button');kick.textContent=t('Entfernen','Remove');kick.onclick=()=>guarded(()=>rpc('kick',p.id));li.append(kick);}return li;}));
     const waiting=room.phase==='waiting',host=room.host===playerId;
     const racing=isRace(room.maze);
     const battle=isBattle(room.maze),ffa=racing||battle;
+    arenaPreview.hidden=!battle||room.maze===58;
+    if(!arenaPreview.hidden)arenaPreview.src='maps/previews/'+room.maze+'.png';
     if(racing)raceArena=room.maze;else if(battle)battleArena=room.maze;else flagArena=room.maze;
     items.hidden=!racing||!room.arcadeVersion;if(!busy)$('mp-items').checked=!!room.raceItems;$('mp-items').disabled=!host||!waiting||busy;
     $('mp-team').parentNode.hidden=ffa;$('mp-flags').parentNode.hidden=battle;
@@ -192,11 +200,12 @@
       button.setAttribute('aria-pressed',String(button.value===discipline(room.maze)));
     }
     for(const option of $('mp-arena').options)option.hidden=discipline(+option.value)!==discipline(room.maze);
+    if(room.arcadeVersion<3)for(const id of ['mp-arena','mp-vote'])$(id).querySelector('option[value="59"]').hidden=true;
     $('mp-ready').disabled=!waiting||busy;$('mp-ready').setAttribute('aria-pressed',String(!!room.players.find(p=>p.id===playerId)?.lobbyReady));$('mp-ready').textContent=room.players.find(p=>p.id===playerId)?.lobbyReady?t('Nicht mehr bereit','Not ready'):t('Bereit','Ready');
     for(const o of $('mp-rotation').options)o.hidden=!!o.value&&(discipline(Number(o.value.split(',')[0]))!==discipline(room.maze)||racing&&room.arcadeVersion<2);
     $('mp-rotation').parentNode.hidden=battle;
     $('mp-rotation').disabled=!host||!waiting||busy;$('mp-rotation').value=(room.rotation||[]).join(',');$('mp-vote-send').disabled=$('mp-vote').disabled=!waiting||(racing&&!!room.rotation?.length);
-    $('mp-vote-status').textContent=Object.entries(room.votes||{}).map(([id,map])=>(room.players.find(p=>p.id===id)?.name||'?')+': '+({44:1,46:2,47:3,48:4,49:'Switchback Circuit',50:'Skyline Viaduct'}[map]||battleArenas[map-51])).join(' · ');
+    $('mp-vote-status').textContent=Object.entries(room.votes||{}).map(([id,map])=>(room.players.find(p=>p.id===id)?.name||'?')+': '+({44:1,46:2,47:3,48:4,49:'Switchback Circuit',50:'Skyline Viaduct',59:'Skyline Gardens'}[map]||battleArenas[map-51])).join(' · ');
     $('mp-host-settings').hidden=!host;$('mp-bots-apply').hidden=!host;
     for(const id of ['mp-bots-red','mp-bots-blue','mp-ai','mp-bots-apply'])$(id).disabled=!host||!waiting||busy;
     $('mp-bots-red').value=room.players.filter(p=>p.bot&&p.team==='RED').length;
@@ -280,6 +289,17 @@
   $('mp-leave').onclick=()=>guarded(async()=>{await rpc('leave');disconnect();status(t('Lobby verlassen.','Left lobby.'));});
   window.addEventListener('pagehide',disconnect);
   function abort(message){disconnect();HoverEnhanced.showHome();panel.hidden=false;HoverEnhanced.revealSection?.('multiplayer');status(message);}
+  function scoreLevel(level,teams=false){
+    let pilots=level.pilots.map(p=>({...p,ship:HoverResults.profileKey(Hover.Profiles.fromId(p.profile))}));
+    if(teams){
+      pilots=['RED','BLUE'].map(team=>{
+        const members=pilots.filter(p=>p.team===team);
+        return {id:team,name:(team==='RED'?t('Rot','Red'):t('Blau','Blue'))+' · '+members.map(p=>p.name).join(', '),
+          points:members.reduce((n,p)=>n+p.points,0),ship:(members.find(p=>p.id===playerId)||members[0])?.ship};
+      });
+    }
+    return {...level,pilots};
+  }
   function showLobby(message){stopScene();HoverEnhanced.showHome();panel.hidden=false;HoverEnhanced.revealSection?.('multiplayer');renderLobby();status(message);}
   async function dispatch(event,args){
     if(event==='kicked'){abort(t('Der Gastgeber hat dich aus der Lobby entfernt.','The host removed you from the lobby.'));return;}
@@ -320,10 +340,11 @@
       showLobby(t('Runde beendet. Team ','Round finished. Team ')+winner+t(' gewinnt. Nächste Runde wählen oder Lobby beenden.',' wins. Choose the next round or end the lobby.'));return;
     }
     if(event==='lobbyClosed'){
-      const result=args[0];disconnect();HoverEnhanced.showHome();panel.hidden=false;HoverEnhanced.revealSection?.('multiplayer');$('mp-scores').hidden=false;
+      const result=args[0],levels=(result.levels||[]).map(level=>scoreLevel(level));disconnect();HoverEnhanced.showHome();panel.hidden=false;HoverEnhanced.revealSection?.('multiplayer');$('mp-scores').hidden=false;
       $('mp-team-scores').hidden=!Object.values(result.teamWins).some(Boolean);
       $('mp-team-scores').textContent=`${t('Rundensiege','Round wins')}: ${t('Rot','Red')} ${result.teamWins.RED} · ${t('Blau','Blue')} ${result.teamWins.BLUE}`;
       $('mp-scores').querySelector('tbody').replaceChildren(...result.players.sort((a,b)=>b.flags-a.flags).map(p=>{const tr=document.createElement('tr');for(const value of [p.name,p.flags,p.wins]){const td=document.createElement('td');td.textContent=value;tr.appendChild(td);}return tr;}));
+      $('mp-scores').querySelector('.hover-ceremony')?.remove();HoverResults.ceremony($('mp-scores'),levels);
       status(t('Lobby beendet. Danke fürs Spielen!','Lobby ended. Thanks for playing!'));return;
     }
     if(event==='botEvent'&&game&&room?.host===playerId){

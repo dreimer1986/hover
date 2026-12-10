@@ -37,7 +37,7 @@
       if(items)group.append(items);
       if(api.levelUnlocked)group.append(map);
       else if(id!=='modern-play')options.querySelector('div').append(map);
-      map.hidden=id==='modern-play'&&!api.levelUnlocked;
+      map.hidden=!api.levelUnlocked;
     }
   }
   async function unlock() {
@@ -129,25 +129,25 @@
     this.stopGame();
     flagResult(this);
     const next=this.mazeIndex+1, last=next>=this.mazeIds.length;
+    const flagSeries=[...(this.options.flagSeries||[]),HoverResults.flagsLevel(this)];
+    if(last){this.gameMessageView.showMessage(this.gameMessageView.messageTypes.GAME_WON,()=>{});
+      HoverResults.flagFinal(this,flagSeries);return;}
     let advanced=false;
     const advance=()=>{
       if(advanced||Hover.router.currentView!==this)return;advanced=true;clearTimeout(this.enhancedAdvance);
-      if(last)api.showHome();
-      else Hover.router.setCurrentView(new Hover.views.GameView(Object.assign({},this.options,{mazeId:this.mazeIds[next]})));
+      Hover.router.setCurrentView(new Hover.views.GameView({...this.options,mazeId:this.mazeIds[next],flagSeries}));
     };
-    this.gameMessageView.showMessage(last?this.gameMessageView.messageTypes.GAME_WON:this.gameMessageView.messageTypes.LEVEL_WON,advance);
-    if(!last){
-      const hint=document.createElement('p');hint.className='enhanced-next';hint.textContent=t('Nächste Karte startet in 4 Sekunden …','Next map starts in 4 seconds …');this.el.appendChild(hint);
-      this.enhancedAdvance=setTimeout(advance,4000);
-    }
+    this.gameMessageView.showMessage(this.gameMessageView.messageTypes.LEVEL_WON,advance);
+    const hint=document.createElement('p');hint.className='enhanced-next';hint.textContent=t('Nächste Karte startet in 4 Sekunden …','Next map starts in 4 seconds …');this.el.appendChild(hint);
+    this.enhancedAdvance=setTimeout(advance,4000);
   };
-  const lost=view.onGameLost;
   view.onGameLost=function(){
     if(this.options.gameId)return;
     flagResult(this);
-    if(!this.options.retro)return lost.call(this);
     this.stopGame();
-    this.gameMessageView.showMessage(this.gameMessageView.messageTypes.LEVEL_LOST,()=>Hover.router.setCurrentView(new Hover.views.GameView(Object.assign({},this.options))));
+    this.gameMessageView.showMessage(this.gameMessageView.messageTypes.LEVEL_LOST,()=>{});
+    HoverResults.flagFinal(this,[...(this.options.flagSeries||[]),HoverResults.flagsLevel(this)],
+      ()=>Hover.router.setCurrentView(new Hover.views.GameView(Object.assign({},this.options))));
   };
   view.remove=function(){clearTimeout(this.enhancedAdvance);return dispose.call(this);};
   api.fitRetroFlags=function(game,wide){

@@ -124,6 +124,7 @@
   async function start(retro) {
     if (starting) return;
     starting = true;
+    await HoverCrafts.ready;
     release();
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     if (window.HoverAudio) HoverAudio.unlock();
@@ -134,7 +135,7 @@
     starting = false;
     Hover.router.navigate(retro ? 'retro' : 'single-player/play', {trigger: false});
     Hover.router.setCurrentView(new Hover.views.GameView({
-      soloBots:$('solo-bots').checked, retro, mazeId: window.HoverEnhanced.levelUnlocked ? Number($('modern-arena').value) : 44,
+      singleArena:HoverEnhanced.levelUnlocked, soloBots:$('solo-bots').checked, retro, mazeId: window.HoverEnhanced.levelUnlocked ? Number($('modern-arena').value) : 44,
       flagCount: Number($('modern-flags').value), craftProfile: Hover.Profiles[$('modern-craft').value]
     }));
   }
@@ -181,7 +182,7 @@
     actionPanel.classList.toggle('single-action', layout === 'race-items');
     for (const button of actionButtons) {
       const action = button.dataset.action;
-      button.hidden = race ? layout !== 'race-items' || action !== 'fire' : battle && action === 'cloak';
+      button.hidden = race ? layout !== 'race-items' || action !== 'fire' : battle ? action === 'cloak' : action === 'fire';
       if (action === 'fire') {
         button.firstChild.nodeValue = t(race ? 'Item nutzen' : 'Feuern') + ' ';
         button.title = t(race ? 'Eingesammeltes Item verwenden' : 'Leertastenfunktion: wirkt nur mit ausgerüsteter Waffe');
@@ -290,7 +291,10 @@
     for (const [name, [fraction, count]] of Object.entries(values)) {
       const meter = panel.querySelector('[data-meter=' + name + ']');
       meter.querySelector('i').style.setProperty('--fill', Math.max(0, Math.min(1, fraction)) * 100 + '%');
-      if (count !== undefined) meter.querySelector('b').textContent = count;
+      if (count !== undefined) {
+        const mode=view?.el.classList;
+        meter.querySelector('b').textContent=mode?.contains('race-view')||mode?.contains('battle-view')&&name==='cloak'?'':count;
+      }
     }
     panel.querySelector('[data-meter=boost] i').style.background = craft.maxSpeedModifier < 1 ? '#ff5555' : '#5cff73';
   }
@@ -322,7 +326,7 @@
     }
     updateRetroHud(game, inGame && wide && !!Hover.retro && !!game);
     const readout = $('modern-readout');
-    readout.hidden = !inGame || !wide || Hover.retro;
+    readout.hidden = !inGame || !wide || Hover.retro || next?.el.classList.contains('race-view') || next?.el.classList.contains('battle-view');
     if (!readout.hidden) {
       const value = id => { const el = $(id); return el ? el.textContent : '0'; };
       const text = t('Sprung') + ' ' + value('dash-bounce-number') + ' · ' + t('Wand') + ' ' + value('dash-wall-number') +

@@ -8,6 +8,7 @@ const {chromium}=require('playwright-core');
       const errors=[];page.on('pageerror',e=>errors.push(e.message));
       await page.addInitScript(()=>sessionStorage.setItem('hover-input-ready','1'));
       await page.goto(process.env.HOVER_URL||'http://127.0.0.1:8797/play/modified/');
+      await page.click('#enhanced-unlock');
       await page.click('#solo-options summary');await page.locator('#solo-retro').setChecked(retro);await page.uncheck('#solo-bots');
       await page.selectOption('.race-track',String(id));await page.click('#enhanced-race');
       await page.waitForFunction(()=>Hover.router.currentView.playing);

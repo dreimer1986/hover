@@ -13,6 +13,7 @@ const assert=require('node:assert/strict');
         await page.selectOption('#modern-craft',await page.evaluate(()=>'custom_'+HoverCrafts.list().find(e=>e.builtin).hash));
       }
       await page.selectOption('#modern-flags','4');
+      await page.click('#enhanced-unlock');
       await page.click('#solo-options summary');
       assert.equal(await page.locator('.race-track').inputValue(),'50');
       assert.equal(await page.locator('.race-laps').count(),0);
@@ -26,7 +27,7 @@ const assert=require('node:assert/strict');
       const result=await page.evaluate(laps=>{
         const game=Hover.router.currentView.game,hud=document.querySelector('#race-hud');
         const drone=game.world.drones[0].craft;
-        if(drone.turnDrag!==game.craft.turnDrag||drone.drag!==game.craft.drag)throw Error('Solo rival handling mismatch');
+        if(drone.turnDrag!==drone.profile.turnDrag||drone.drag!==drone.profile.drag)throw Error('Solo rival handling mismatch');
         if(Hover.router.currentView.options.mazeId===50&&!game.scene.children.some(m=>m.geometry?.faces?.length===136&&m.material?.side===THREE.DoubleSide)){
           throw Error('Missing viaduct riser faces');
         }

@@ -31,7 +31,7 @@ const circuits=[require('../modifications/race-course.json'),require('../modific
           // Send the test crossings in order without an extrapolated position
           // from the normal network timer landing between the two samples.
           const send=g.sendUpdate;g.sendUpdate=()=>{};
-          await new Promise(resolve=>setTimeout(resolve,450));
+          await new Promise(resolve=>setTimeout(resolve,3400));
           for(let n=0;n<=3*course.corners.length;n++){
             const i=n%course.corners.length,j=(i+1)%course.corners.length;
             const [x,z]=course.corners[i],[u,v]=course.corners[j],len=Math.hypot(u-x,v-z);
@@ -59,6 +59,14 @@ const circuits=[require('../modifications/race-course.json'),require('../modific
         assert.deepEqual(result.report.rows.map(row=>row.name),['First','Second']);
         assert.deepEqual(result.report.series.rows.map(row=>row.points),[2*(leg+1),leg+1]);
       }
+    }
+    await host.click('#mp-finish');
+    for(const p of pages){
+      await p.waitForSelector('#mp-scores .hover-ceremony');
+      const final=p.locator('#mp-scores .hover-ceremony');
+      assert.match(await final.innerText(),/Switchback Circuit/);
+      assert.match(await final.innerText(),/Skyline Viaduct/);
+      assert.equal(await final.locator('.place-1 strong').innerText(),'First · 4');
     }
     assert.deepEqual(errors,[]);console.log('PASS two races in one lobby, live results, spectator camera, locked controls and series standings');
   }catch(error){for(const p of pages)console.error(await p.evaluate(()=>[document.getElementById('mp-status')?.textContent,HoverMultiplayer.room?.maze,HoverMultiplayer.room?.rotation,document.getElementById('race-hud')?.innerText]));throw error;}finally{await browser.close();}

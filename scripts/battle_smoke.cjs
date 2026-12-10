@@ -21,6 +21,7 @@ const {chromium}=require('playwright-core');
         };
       });
       await page.click('#enhanced-battle');
+      await page.getByRole('button',{name:'Neon Battle Arena',exact:true}).click();
       await page.waitForSelector('#battle-hud');
       const result=await page.evaluate(retro=>{
         const g=Hover.router.currentView.game,w=g.world,drone=w.drones[0],player=g.craft,rival=drone.craft;

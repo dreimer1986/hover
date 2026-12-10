@@ -22,6 +22,34 @@
     }));
     return cache.get(key);
   }
+  const portraits=new Map();
+  api.shipPortrait=function(key,retro){
+    const cacheKey=key+(retro?'-retro':'-modern');
+    if(portraits.has(cacheKey))return portraits.get(cacheKey);
+    const pending=loadCraft(key).then(({group,radius})=>{
+      const shot=new THREE.Scene(),model=group.clone(),cam=new THREE.PerspectiveCamera(35,480/270,.1,10000);
+      shot.add(model);shot.add(new THREE.AmbientLight(0xbababa));
+      const lamp=new THREE.PointLight(0xffffff,.9);lamp.position.set(200,400,600);shot.add(lamp);
+      const dist=radius/Math.sin(THREE.Math.degToRad(17.5))*.66;
+      cam.position.set(0,dist*.4,dist);cam.lookAt(new THREE.Vector3());
+      renderer.render(shot,cam);
+      let surface=renderer.domElement;
+      if(retro){
+        const icon=document.createElement('canvas');icon.width=64;icon.height=36;
+        const ctx=icon.getContext('2d');ctx.drawImage(surface,0,0,64,36);
+        const bitmap=ctx.getImageData(0,0,64,36);
+        for(let i=0;i<bitmap.data.length;i+=4){
+          for(let c=0;c<3;c++)bitmap.data[i+c]=Math.round(bitmap.data[i+c]/51)*51;
+          bitmap.data[i+3]=bitmap.data[i+3]>96?255:0;
+        }
+        ctx.putImageData(bitmap,0,0);surface=icon;
+      }
+      const image=surface.toDataURL();renderer.render(scene,camera);
+      if(group.userData.customPreview)HoverCrafts.disposePreview(group);
+      return image;
+    });
+    portraits.set(cacheKey,pending);return pending;
+  };
   async function showCraft(){
     const generation=++previewGeneration,key=select.value;
     preview.querySelector('figcaption').textContent=window.HoverCrafts?.entry(key)?.name||crafts[key][0];
