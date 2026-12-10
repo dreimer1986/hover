@@ -80,6 +80,8 @@ Umsetzung und Bedienung / Implementation and controls: [Deutsch](FEATURES.md) ·
 
 ## 9. Rennmodus und größere Strecken / Racing and larger tracks
 
+- [x] Sichtfenster, Zäune und Tunnelvarianten mit Retro-Landschaft und moderner Stadtkulisse auf beiden Rennstrecken / Scenic fenced openings and covered sections on both circuits, with Retro countryside and Modern city views.
+
 **Spielbare Basis 0.7.0 / Playable foundation:** Switchback Circuit, Einzelspieler und Multiplayer, drei fliegende Runden, zwölf gerichtete Tore, Rundenanzeige, persönliche Solo-Bestzeit und eigene Renn-KI in Modern/Retro. Ab 0.7.3 auch Skyline Viaduct, gemeinsame Startampel, Platzierung, Zwischenzeiten und Checkpoint-Rücksetzung. / Single and multiplayer, three flying laps, twelve directional gates, lap HUD, personal solo best and racing AI in Modern/Retro. Version 0.7.3 adds Skyline Viaduct, grid starts, positions, splits and checkpoint recovery.
 
 ### Technische Prüfung vor Umsetzung / Technical validation before implementation

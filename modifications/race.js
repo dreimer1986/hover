@@ -48,10 +48,24 @@
       const scale = side*(course.widths?.[i]??course.halfWidth)/(1+a.dx*b.dx+a.dz*b.dz);
       return point(Math.round(p.X+scale*(a.dz+b.dz)),Math.round(p.Z-scale*(a.dx+b.dx)));
     }));
+    const scenery={windows:[],tunnels:[]};
+    const winding=Math.sign(corners.reduce((sum,p,i)=>{const q=corners[(i+1)%size];return sum+p.X*q.Z-q.X*p.Z;},0));
+    const between=(a,b,f)=>point(Math.round(a.X+(b.X-a.X)*f),Math.round(a.Z+(b.Z-a.Z)*f));
     for (let i=0;i<size;i++) {
       const j=(i+1)%size;
       const low=course.heights?.[i]||0,high=course.heights?.[j]||0;
-      for(const edge of edges)walls.push({...Hover.json.mazes[44].Walls[0],DoubleSided:true,A:edge[i],B:{...edge[j],Y:Math.max(low,high)+640}});
+      const tunnel=i%4===1;
+      const ceiling=Math.max(low,high)+1536;
+      if(tunnel)scenery.tunnels.push([edges[0][i],edges[1][i],edges[1][j],edges[0][j]].map(p=>({...p,Y:ceiling})));
+      for(const [side,edge] of edges.entries()){
+        const a=edge[i],b=edge[j],skin=['WBASE_02','WBASE_05','WBASE_03'][i%3];
+        const wall=(from,to,top)=>walls.push({...Hover.json.mazes[44].Walls[0],Texture:skin,DoubleSided:true,A:from,B:{...to,Y:top}});
+        const open=(side===1?1:-1)===winding&&!tunnel&&low===high&&Math.hypot(b.X-a.X,b.Z-a.Z)>2200;
+        if(!open){wall(a,b,tunnel?ceiling:Math.max(low,high)+640);continue;}
+        const start=between(a,b,.12),end=between(a,b,.88);
+        wall(a,start,low+640);wall(start,end,low+54);wall(end,b,low+640);
+        scenery.windows.push({start,end,height:low,side:winding});
+      }
       const steps=Math.max(1,Math.ceil(Math.abs(high-low)/32));
       let previous=low;
       for(let k=0;k<steps;k++){
@@ -82,7 +96,7 @@
     }
     Hover.json.mazes[course.id]={MazeId:course.id,Name:course.name,Scheme:'Maze1',Order:0,Walls:walls,Floors:floors,
       Flags:[],Pods:[],Beacons:corners,Spawns:course.Spawns||courses[0].Spawns};
-    return {course,corners,gates,size,risers,deck,pacing:HoverRacePacing(course.corners)};
+    return {course,corners,gates,size,risers,deck,scenery,pacing:HoverRacePacing(course.corners)};
   }
   const tracks=new Map(courses.map(c=>[c.id,buildTrack(c)]));
   let {course,corners,gates,size,pacing}=tracks.get(49);
@@ -267,6 +281,8 @@
       deck.name='Viaduct deck';deck.frustumCulled=false;g.scene.add(deck);
       g.raisedRaceDeck=true;
     }
+    const scenery=tracks.get(course.id).scenery;
+    if(scenery)this.releaseScenery=HoverRaceScenery(g,scenery,corners,Hover.retro);
     g.scene.add(finishBanner(Hover.retro));
     const arches=gates.map(gate=>{
       const mat=new THREE.MeshBasicMaterial({color:0x42658a});
@@ -411,5 +427,5 @@
     };
     return result;
   };
-  proto.remove=function(){this.clearRaceResults?.();gridSignal=null;active=null;hud.hidden=true;return remove.call(this);};
+  proto.remove=function(){this.releaseScenery?.();this.clearRaceResults?.();gridSignal=null;active=null;hud.hidden=true;return remove.call(this);};
 })();
