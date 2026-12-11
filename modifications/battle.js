@@ -14,21 +14,28 @@
   pulse.innerHTML='<input id="battle-last-pulse" type="checkbox" checked> '+t('Letzter Puls ab drei Piloten','Last pulse with three or more pilots');
   const opponents=document.createElement('label'),count=document.createElement('select');count.id='battle-bots';
   opponents.textContent=t('KI-Gegner','AI opponents');for(let i=1;i<=6;i++)count.add(new Option(i,i));opponents.append(count);
-  picker.append(heading,opponents,pulse,cards,back);document.body.append(picker);
+  const graphics=document.createElement('label'),retro=document.createElement('input');
+  retro.id='battle-retro';retro.type='checkbox';graphics.append(retro,' Retro');
+  function previewUrl(maze,retro){return 'maps/previews/'+maze+'-'+(retro?'retro':'modern')+'.webp';}
+  function updatePreviews(){
+    for(const image of cards.querySelectorAll('img'))image.src=previewUrl(image.dataset.maze,retro.checked);
+  }
+  retro.onchange=updatePreviews;
+  picker.append(heading,graphics,opponents,pulse,cards,back);document.body.append(picker);
   const select=panel.querySelector('select');
   for(const option of select.options){
     const button=document.createElement('button'),image=document.createElement('img');
-    image.src='maps/previews/'+option.value+'.png';image.alt='';
+    image.dataset.maze=option.value;image.alt='';
     button.append(image,document.createTextNode(option.textContent));
     button.onclick=async()=>{
       select.value=option.value;select.dispatchEvent(new Event('change'));
       picker.close();
-      try{await HoverMaps.startBattle(HoverEnhanced.controls.get('solo-retro').checked,Number(option.value));}
+      try{await HoverMaps.startBattle(retro.checked,Number(option.value));}
       catch(error){HoverEnhanced.controls.get('enhanced-unlock-message').textContent=error.message;}
     };
     cards.append(button);
   }
-  HoverEnhanced.startBattle=()=>{opponents.hidden=!HoverEnhanced.controls.get('solo-bots').checked;picker.showModal();cards.children[select.selectedIndex]?.focus();};
+  HoverEnhanced.startBattle=()=>{retro.checked=HoverEnhanced.controls.get('solo-retro').checked;updatePreviews();opponents.hidden=!HoverEnhanced.controls.get('solo-bots').checked;picker.showModal();cards.children[select.selectedIndex]?.focus();};
   const proto=Hover.views.GameView.prototype,init=proto.initialize;
   proto.initialize=function(){
     const result=init.call(this);
@@ -167,5 +174,5 @@
     const mesh=new THREE.Mesh(geometry,material);mesh.name=game.world.map.MazeId===61?'Freight Yard rolling stock':'Skyline Gardens rooftops';game.scene.add(mesh);
     return ()=>{game.scene.remove(mesh);geometry.dispose();material.dispose();};
   }
-  window.HoverBattle={drive,weapons,arenaScenery};
+  window.HoverBattle={previewUrl,drive,weapons,arenaScenery};
 })();

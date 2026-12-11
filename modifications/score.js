@@ -18,7 +18,7 @@ function hoverScore(player, connect) {
   function update(view) {
     if (!connected) return;
     const game = view?.game, maze = game?.world?.map?.MazeId ?? view?.options?.mazeId;
-    const track = game ? (songs[maze] || 'original') : view ? 'menu' : '';
+    const track = game ? (songs[maze] || 'original') : view ? (window.HoverEnhanced?.menuIsRetro?.() ? 'menu-retro' : 'menu') : '';
     const finale = !!game?.finalLapMusic;
     const next = track && track + (finale ? '-final' : '');
     const allowed = !!player.enabled && Hover.settings.getSoundEnabled();

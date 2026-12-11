@@ -144,8 +144,16 @@
   window.HoverEnhanced.ui = ui;
   $('modern-play').onclick = () => start($('solo-retro').checked);
   const menuTheme=$('modern-retro');
+  const themeListeners = [];
+  HoverEnhanced.menuIsRetro = () => root.classList.contains('retro-menu');
+  HoverEnhanced.onMenuTheme = listener => {
+    themeListeners.push(listener);
+    listener(HoverEnhanced.menuIsRetro());
+  };
   function setMenuTheme(retro){
     root.classList.toggle('retro-menu',retro);
+    $('solo-retro').checked=retro;
+    for(const listener of themeListeners)listener(retro);
     menuTheme.textContent=retro?(hoverLocale.lang==='de'?'Modernes Menü':'Modern menu'):(hoverLocale.lang==='de'?'Retro-Menü':'Retro menu');
     menuTheme.setAttribute('aria-pressed',String(retro));
     localStorage.setItem('hover-menu-theme',retro?'retro':'modern');

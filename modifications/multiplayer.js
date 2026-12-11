@@ -54,7 +54,7 @@
   const botCount=document.createElement('label');botCount.textContent=t('KI-Gegner','AI opponents');
   const total=document.createElement('select');total.id='mp-opponents';for(let i=0;i<8;i++)total.add(new Option(i,i));botCount.append(total);$('mp-bots').prepend(botCount);
   const arenaPreview=document.createElement('img');arenaPreview.className='mp-arena-preview';
-  arenaPreview.alt=t('Grundriss der Battle-Arena','Battle arena layout');arenaPreview.hidden=true;
+  arenaPreview.alt=t('Vorschau der Battle-Arena','Battle arena preview');arenaPreview.hidden=true;
   $('mp-arena').parentElement.after(arenaPreview);
   const roundReport=document.createElement('section');roundReport.className='round-report';roundReport.id='mp-round-report';
   $('mp-room').after(roundReport);
@@ -201,7 +201,7 @@
     const racing=isRace(room.maze);
     const battle=isBattle(room.maze),ffa=racing||battle;
     arenaPreview.hidden=!battle||room.maze===58;
-    if(!arenaPreview.hidden)arenaPreview.src='maps/previews/'+room.maze+'.png';
+    if(!arenaPreview.hidden)arenaPreview.src=HoverBattle.previewUrl(room.maze,room.retro);
     if(racing)raceArena=room.maze;else if(battle)battleArena=room.maze;else flagArena=room.maze;
     lastPulse.hidden=!battle||!host;lastPulse.firstElementChild.disabled=!waiting||busy;
     $('mp-damage').parentElement.hidden=!racing||!(room.arcadeVersion>=6)||!room.raceItems;
@@ -261,7 +261,7 @@
     if((room.crafts||[]).some(c=>c.id===chosen))await rpc('selectCraft',chosen);
     $('mp-scores').hidden=true;localStorage.setItem('hover-mp-name',name);status(t('Bereitschaft bestätigen. Der Gastgeber startet die Runde.','Mark yourself ready. The host starts the round.'));
   }
-  $('mp-create').onclick=()=>guarded(async()=>{window.HoverAudio?.unlock();await connect();const code=await rpc('createGame',44,4,Number($('mp-size').value)/2,{name:$('mp-lobby-name').value.trim(),public:$('mp-public').checked,...($('mp-mode-voting').checked?{modeVoting:true}:{})});await join(code);if(pendingMap){const choice=pendingMap;pendingMap=null;await sendMap(...choice);}});
+  $('mp-create').onclick=()=>guarded(async()=>{window.HoverAudio?.unlock();await connect();const code=await rpc('createGame',44,4,Number($('mp-size').value)/2,{name:$('mp-lobby-name').value.trim(),public:$('mp-public').checked,...($('mp-mode-voting').checked?{modeVoting:true}:{})});await join(code);if(pendingMap){const choice=pendingMap;pendingMap=null;await sendMap(...choice);}else if(HoverEnhanced.menuIsRetro()){await rpc('configureRoom',room.maze,room.flagCount,true);}});
   $('mp-join').onclick=()=>guarded(async()=>{pendingMap=null;window.HoverAudio?.unlock();await connect();await join($('mp-code').value.trim().toUpperCase());});
   async function syncCrafts(snapshot){
     await HoverCrafts.ready;
