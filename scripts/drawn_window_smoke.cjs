@@ -6,7 +6,7 @@ const {chromium} = require('playwright-core');
     args:['--no-sandbox','--enable-unsafe-swiftshader']});
   try {
     for(const mode of ['flags','race','battle']){
-      const page = await browser.newPage({viewport:{width:1366,height:850}});
+      const page = await browser.newPage({locale:'en-US',viewport:{width:1366,height:850}});
       await page.addInitScript(()=>{
         sessionStorage.setItem('hover-input-ready','1');
         if(!localStorage.getItem('hover-preferences'))localStorage.setItem('hover-preferences','{"retroWindows":false}');
@@ -42,7 +42,16 @@ const {chromium} = require('playwright-core');
       assert.ok(smaller.width<initial.width-100);
       assert.ok(Math.abs(smaller.width/smaller.height-4/3)<.001);
       assert.deepEqual(await box('#hud'),smaller);
-      await page.locator('.embedded-computer').click();
+      for(const id of ['twitter','facebook']){
+        await page.locator('#header #'+id).click();
+        const wizard=page.frameLocator('.embedded-social iframe');
+        await wizard.getByRole('button',{name:'Next'}).click();
+        await wizard.getByRole('textbox').fill('Testing');
+        await wizard.getByRole('button',{name:'Cancel'}).click();
+        await page.locator('.embedded-social').waitFor({state:'detached'});
+      }
+      await page.locator('.embedded-drive-icon').click();
+      await page.frameLocator('.embedded-drive iframe').getByRole('link',{name:'Music',exact:true}).click();
       await page.frameLocator('.embedded-drive iframe').getByText('Grid Select.m4a',{exact:true}).waitFor();
       await page.locator('.embedded-drive header button').click();
       await page.locator('.drawn-title').dblclick();
@@ -51,6 +60,8 @@ const {chromium} = require('playwright-core');
       await menu.locator('summary').click();await menu.locator('button').first().click();
       assert.ok(Math.abs((await box('.gameCanvas')).width-smaller.width)<1);
       assert.equal(await page.evaluate(()=>initialRenderer===Hover.router.currentView.game.renderer),true);
+      await page.locator('.embedded-computer').click();
+      await page.waitForFunction(()=>Hover.router.currentView.id==='homeView');
       await page.close();
       console.log('PASS drawn Retro window, '+mode);
     }

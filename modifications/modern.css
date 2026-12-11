@@ -599,10 +599,15 @@ dialog.embedded-drive { padding:3px; border:2px outset white; background:silver;
 #hover-settings .start-layout label:has(input:disabled) { color:GrayText; cursor:default; }
 #header a.embedded-computer { position:absolute; left:0; top:0; width:80px; height:80px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:white; text-decoration:none; font:12px Tahoma,Arial,sans-serif; }
 .embedded-computer::before { content:""; width:32px; height:32px; background:url('../../assets/images/ui/retro.5d65d76a.png') -1071px -1003px; }
-.retro-explorer main i.app { border:0; background:transparent url('../../assets/images/ui/favicon.ceb3714b.ico') center/contain no-repeat; image-rendering:pixelated; }
+.retro-explorer main i.app { border:0; background:transparent url('hover-app.png') center/contain no-repeat; image-rendering:pixelated; }
 .retro-explorer main i.credits { width:24px; background:repeating-linear-gradient(#777 0 1px,transparent 1px 5px) center/14px 18px no-repeat,linear-gradient(45deg,#fff 85%,#999 86%); border:1px solid #444; box-shadow:1px 1px #999; }
 .drawn-title,.drawn-grip { position:absolute; z-index:10001; touch-action:none; user-select:none; }
 .drawn-title { inset:2px 6px auto; height:20px; cursor:move; }
 .drawn-grip { right:0; bottom:0; width:15px; height:15px; cursor:nwse-resize; background:repeating-linear-gradient(135deg,transparent 0 2px,#666 2px 3px,#eee 3px 4px); clip-path:polygon(100% 0,100% 100%,0 100%); }
 .modern-wide :is(.drawn-title,.drawn-grip) { display:none; }
 html:not(.modern-wide) .view-retro #gameContainer.drawn-position { position:fixed; left:var(--drawn-x); top:var(--drawn-y); margin:0; transform-origin:top left; transform:scale(var(--drawn-scale)); }
+
+body.desktop-social { margin:0; min-height:0; }
+.desktop-social.retro #socialWizard { margin-top:-20px; }
+dialog.embedded-social { box-sizing:content-box; width:min(441px,90vw); height:min(326px,85vh); }
+.retro-explorer main i.folder { width:32px; height:26px; align-self:center; background:#ffdf75; border:1px solid #87691b; border-radius:3px; box-shadow:inset 1px 2px #fff0a5; }

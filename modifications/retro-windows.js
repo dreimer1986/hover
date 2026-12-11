@@ -62,7 +62,11 @@
     button.textContent=title;button.onclick=action;desktop.append(button);return button;
   }
   const computer=t('Arbeitsplatz','My Computer');
-  const task=shortcut('hover',computer,openDrive);
+  function mainMenu(){
+    if(gameWindow&&!gameWindow.closed){gameWindow.close();restore();return;}
+    get('hover-menu-items').querySelector('[data-game-home]').click();
+  }
+  const task=shortcut('hover',computer,mainMenu);
   function restart(){
     if(gameWindow&&!gameWindow.closed){
       const url=new URL(location.href);url.search='?retro-window=1';url.hash='';
@@ -78,7 +82,7 @@
     const prior=accessories.get(kind);
     if(prior&&!prior.closed){prior.focus();return;}
     const social=kind!=='drive';
-    const win=openWindow('about:blank',social?'width=450,height=340':'width=760,height=510');
+    const win=openWindow('about:blank',social?'width=441,height=304':'width=760,height=510');
     if(!win){blocked();return;}
     accessories.set(kind,win);
     win.addEventListener('pagehide',()=>{if(accessories.get(kind)===win)accessories.delete(kind);});
@@ -98,32 +102,46 @@
   function openDrive(){
     if(popup){window.opener.HoverWindows.openDrive();return;}
     if(gameWindow&&!gameWindow.closed){accessory('drive','HOVER (D:)');return;}
+    embeddedAccessory('drive','HOVER (D:)');
+  }
+  function embeddedAccessory(kind,name){
     if(embedded)return;
     const box=document.createElement('dialog'),title=document.createElement('header');
     const close=document.createElement('button'),frame=document.createElement('iframe');
-    box.className='embedded-drive';box.setAttribute('aria-label','HOVER (D:)');
+    box.className='embedded-drive';box.setAttribute('aria-label',name);
+    if(kind!=='drive')box.classList.add('embedded-social');
     close.textContent='×';close.setAttribute('aria-label',t('Schließen','Close'));
-    close.onclick=()=>box.close();title.append('HOVER (D:)',close);
-    frame.title='HOVER (D:)';box.append(title,frame);document.body.append(box);embedded=box;
+    close.onclick=()=>box.close();title.append(name,close);
+    frame.title=name;box.append(title,frame);document.body.append(box);embedded=box;
     box.onclose=()=>{box.remove();embedded=null;};
     box.showModal();
-    const doc=frame.contentDocument,css=doc.createElement('link');
-    css.rel='stylesheet';css.href=document.querySelector('link[href*="modern.css"]').href;doc.head.append(css);
+    const doc=frame.contentDocument;
+    for(const source of document.querySelectorAll('link[rel=stylesheet]')){
+      if(kind==='drive'&&!source.href.includes('modern.css'))continue;
+      const css=doc.createElement('link');css.rel='stylesheet';css.href=source.href;doc.head.append(css);
+    }
     doc.documentElement.lang=hoverLocale.lang;
     doc.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();box.close();}});
-    HoverDesktopFiles.explore(doc,restart,!!gameWindow || !Hover.router.currentView?.options?.gameId).catch(error=>{if(box.open)doc.body.append(error.message);});
+    if(kind==='drive')HoverDesktopFiles.explore(doc,restart,!Hover.router.currentView?.options?.gameId).catch(error=>{if(box.open)doc.body.append(error.message);});
+    else HoverDesktopFiles.share(doc,kind,()=>box.close());
     close.focus();
   }
   // The archived HUD inserts desktop shortcuts after loading the game.
   const retroHud=Hover.templates.retroHud;
   Hover.templates.retroHud=function(...args){
     const html=retroHud.apply(this,args);
-    return html.replace(/<a\b[^>]*id="logo"[^>]*><\/a>/,'<a href="#hover-drive" class="embedded-computer">'+computer+'</a>').replace(/<a\b[^>]*id="funstuff"[^>]*><\/a>/,
+    return html.replace(/<a\b[^>]*id="logo"[^>]*><\/a>/,'<a href="#hover-home" class="embedded-computer">'+computer+'</a>').replace(/<a\b[^>]*id="funstuff"[^>]*><\/a>/,
       '<a id="funstuff" href="#hover-drive" class="embedded-drive-icon">HOVER (D:)</a>');
   };
   document.addEventListener('click',e=>{
-    if(e.target.closest('.embedded-drive-icon,.embedded-computer')){e.preventDefault();openDrive();}
-  });
+    const icon=e.target.closest('.embedded-drive-icon,.embedded-computer,.view-retro #header #twitter,.view-retro #header #facebook');
+    if(!icon)return;
+    e.preventDefault();e.stopPropagation();
+    if(icon.matches('.embedded-computer'))mainMenu();
+    else if(icon.matches('.embedded-drive-icon'))openDrive();
+    else if(icon.id==='twitter')embeddedAccessory('twitter','tweet.exe');
+    else embeddedAccessory('fb','share_fb.exe');
+  },true);
   function closeAccessories(){for(const win of accessories.values())win.close();accessories.clear();}
   function restore(){
     closeAccessories();pending=null;gameWindow=null;desktop.hidden=true;
