@@ -137,7 +137,7 @@ def crosses_gate(previous, current, index, course=COURSE):
     return abs(lateral) <= width and height-40 <= previous['Y'] + t*(current['Y']-previous['Y']) <= height+640
 
 
-VERSION = '0.17.2'
+VERSION = '0.17.3'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:

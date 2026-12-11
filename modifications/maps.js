@@ -88,6 +88,7 @@
   const source=battleSources[id]??Number(id);
   const deliver=maze=>{
    if(isBattle(id))maze={...maze,MazeId:Number(id),ArcadePods:maze.Pods,Flags:[],Pods:[]};
+   if(Number(id)===59&&Hover.retro)HoverBattle.plantGardens(maze);
    callback(maze);
   };
   if([56,57,58].includes(Number(id))&&current){

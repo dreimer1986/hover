@@ -116,6 +116,41 @@
   }
   // Keep decoration inside the solid building or hedge footprint. Pilots
   // and bots can use the same alleys in both visual styles.
+  // Replace the nine building footprints before the world builds its collision index.
+  function plantGardens(maze){
+    const gardens=[];
+    const wallMaterial=maze.Walls[0];
+    const roofs=maze.Floors.filter(f=>f.Points[0].Y>0);
+    const heights=new Set(roofs.map(f=>f.Points[0].Y));
+    maze.Walls=maze.Walls.filter(w=>!heights.has(w.B.Y));
+    function wall(x,z,endX,endZ,low,high){
+      maze.Walls.push({...wallMaterial,A:{X:x,Y:low,Z:z},B:{X:endX,Y:high,Z:endZ}});
+    }
+    function box(x,z,w,d,height){
+      const l=x-w/2,r=x+w/2,n=z-d/2,s=z+d/2;
+      wall(l,n,r,n,0,height);wall(r,n,r,s,0,height);wall(r,s,l,s,0,height);wall(l,s,l,n,0,height);
+    }
+    for(const roof of roofs){
+      const xs=roof.Points.map(p=>p.X),zs=roof.Points.map(p=>p.Z);
+      const l=Math.min(...xs),r=Math.max(...xs),n=Math.min(...zs),s=Math.max(...zs);
+      const x=(l+r)/2,z=(n+s)/2,w=r-l,d=s-n;
+      for(const p of roof.Points)p.Y=4;
+      const front=gardens.length%2 ? s : n,back=front===s?n:s;
+      const fences=[[l,n,l,s],[r,n,r,s],[l,back,r,back],[l,front,x-340,front],[x+340,front,r,front]];
+      for(const [a,b,c,e] of fences){
+        wall(a,b,c,e,0,110);wall(a,b,c,e,181,218);
+      }
+      const mirror=gardens.length%2?-1:1;
+      const trees=[[-.29,-.25],[.25,.25],[.19,-.27]].map(([u,v])=>[x+mirror*u*w,z+v*d]);
+      for(const [tx,tz] of trees)box(tx,tz,84,84,330);
+      const hedge={x:x-mirror*.23*w,z:z+.22*d,w:w*.32,d:210,h:355};
+      box(hedge.x,hedge.z,hedge.w,hedge.d,hedge.h);
+      const rocks=[[x+mirror*.12*w,z,255],[x+mirror*.26*w,z-.04*d,165]];
+      for(const [rx,rz,radius] of rocks)box(rx,rz,radius,radius,radius*.98);
+      gardens.push({x,z,w,d,fences,trees,hedge,rocks});
+    }
+    maze.Gardens=gardens;
+  }
   function arenaScenery(game){
     const geometry=new THREE.Geometry(),retro=Hover.retro;
     function solid(shape,x,y,z,color){
@@ -126,6 +161,37 @@
         geometry.faces.push(new THREE.Face3(offset+f.a,offset+f.b,offset+f.c,undefined,shade));
       }
       shape.dispose();
+    }
+    for(const plot of game.world.map.Gardens||[]){
+      const {x,z,w,d,fences,trees,hedge,rocks}=plot;
+      solid(new THREE.CubeGeometry(w-12,8,d-12),x,8,z,0x719853);
+      for(const [a,b,c,e] of fences){
+        const dx=c-a,dz=e-b,count=Math.ceil(Math.hypot(dx,dz)/270);
+        for(let i=0;i<=count;i++)solid(new THREE.CubeGeometry(40,258,40),a+dx*i/count,130,b+dz*i/count,0x885738);
+        for(const y of [83,200])solid(new THREE.CubeGeometry(Math.abs(dx)+22,y===83?68:42,Math.abs(dz)+22),(a+c)/2,y,(b+e)/2,0xb98953);
+      }
+      for(const [index,[tx,tz]] of trees.entries()){
+        solid(new THREE.CylinderGeometry(56,76,340,6),tx,176,tz,0x765034);
+        if(index===1){
+          solid(new THREE.IcosahedronGeometry(300,0),tx,520,tz,0x598749);
+          solid(new THREE.IcosahedronGeometry(210,0),tx+125,620,tz+50,0x72974a);
+          continue;
+        }
+        solid(new THREE.CylinderGeometry(0,320,690,7),tx,565,tz,0x417337);
+        solid(new THREE.CylinderGeometry(0,215,500,7),tx,780,tz,0x60954a);
+      }
+      solid(new THREE.CubeGeometry(hedge.w+16,hedge.h+8,hedge.d+16),hedge.x,hedge.h/2+4,hedge.z,0x49783b);
+      for(const [rx,rz,radius] of rocks){
+        const stone=new THREE.IcosahedronGeometry(radius,0);
+        for(const v of stone.vertices){v.x*=1.24;v.z*=1.07;v.y*=.9;}
+        stone.computeFaceNormals();solid(stone,rx,radius*.53,rz,0x98958b);
+      }
+      solid(new THREE.CubeGeometry(310,16,178),x-w*.1+104,20,z+d*.27+42,0x866447);
+      for(let i=0;i<8;i++){
+        const fx=x-w*.1+(i%4)*69,fz=z+d*.27+Math.floor(i/4)*83;
+        solid(new THREE.CubeGeometry(10,55,10),fx,40,fz,0x477441);
+        solid(new THREE.CylinderGeometry(31,13,22,5),fx,70,fz,[0xffd859,0xd97597,0xe9e2cd][i%3]);
+      }
     }
     for(const roof of game.world.map.Floors){
       const corners=roof.Points.slice(0,-1),h=corners[0].Y;
@@ -156,20 +222,14 @@
         continue;
       }
       for(const dx of [-360,360]){
-        if(retro){
-          solid(new THREE.CylinderGeometry(56,76,290,5),x+dx,h+145,z,0x765034);
-          solid(new THREE.CylinderGeometry(0,395,940,7),x+dx,h+650,z,0x4c883d);
-          solid(new THREE.CylinderGeometry(0,260,650,7),x+dx,h+965,z,0x59a04c);
-        }else{
-          solid(new THREE.CubeGeometry(540,420,760),x+dx,h+210,z,0x43526d);
-          solid(new THREE.CubeGeometry(554,32,772),x+dx,h+405,z,dx>0?0x64eee2:0xea71a9);
-          solid(new THREE.CylinderGeometry(9,20,390,5),x+dx,h+615,z,0xb7bbbb);
-        }
+        solid(new THREE.CubeGeometry(540,420,760),x+dx,h+210,z,0x43526d);
+        solid(new THREE.CubeGeometry(554,32,772),x+dx,h+405,z,dx>0?0x64eee2:0xea71a9);
+        solid(new THREE.CylinderGeometry(9,20,390,5),x+dx,h+615,z,0xb7bbbb);
       }
     }
     const material=new THREE.MeshBasicMaterial({vertexColors:THREE.FaceColors,side:THREE.DoubleSide});
-    const mesh=new THREE.Mesh(geometry,material);mesh.name=game.world.map.MazeId===61?'Freight Yard rolling stock':'Skyline Gardens rooftops';game.scene.add(mesh);
+    const mesh=new THREE.Mesh(geometry,material);mesh.name=game.world.map.MazeId===61?'Freight Yard rolling stock':(retro?'Skyline Gardens plots':'Skyline Gardens rooftops');game.scene.add(mesh);
     return ()=>{game.scene.remove(mesh);geometry.dispose();material.dispose();};
   }
-  window.HoverBattle={previewUrl,drive,weapons,arenaScenery};
+  window.HoverBattle={plantGardens,previewUrl,drive,weapons,arenaScenery};
 })();
