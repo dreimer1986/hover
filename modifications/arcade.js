@@ -333,7 +333,7 @@
         const bag=state.pilots[m.id],c=m.craft;
         c.maxSpeedModifier=bag.speed*(damageRace ? .90+.10*bag.health/100 : 1);c.maxSpeedModifierTime=bag.speedTime>0?bag.speedTime+dt:0;
         c.protectionTime=Math.max(bag.hitGrace||0,bag.shield);
-        if(bag.jumps>(jumps.get(m.id)||0)){c.velocity.y=800;jumps.set(m.id,bag.jumps);}
+        if(bag.jumps>(jumps.get(m.id)||0)){if(c.profile?.retailBlock)HoverRetailDriving.jump(c);else c.velocity.y=800;jumps.set(m.id,bag.jumps);}
         if(!bag.health&&!bag.drone){c.disabledTime=1;c.velocity.set(0,0,0);}
       }
       update.call(this,dt);

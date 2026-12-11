@@ -105,6 +105,25 @@ race.write_text(race.read_text().replace('/* COURSE */ null', json.dumps(courses
 game = modified / 'scripts/game.cbbb14d7.js'
 sprite_color = 'gl_FragColor = texture2D(textureUniform, vec2(vUV.s, vUV.t));'
 code = game.read_text()
+# Hook the retail integrator into the enhanced engine while sharing its sounds,
+# altitude, wall queries and post-collision movement with the archived engine.
+def handling_hook(original, enhanced):
+    global code
+    assert code.count(original) == 1, original
+    code = code.replace(original, enhanced)
+
+movement = 'this.applyTurn(a,b),this.isHeld||(this.maintainAltitude(a),this.applyAccel(a,c))'
+handling_hook(movement, 'this.profile.retailBlock?HoverRetailDriving.update(this,a,b,c):(' + movement + ')')
+start_velocity = code.index('this.velocity.x+=c*a,this.velocity.z+=d*a;')
+end_velocity = code.index('var i=this.velocity.clone()', start_velocity)
+velocity = code[start_velocity:end_velocity]
+handling_hook(velocity, 'if(this.profile.retailBlock){HoverRetailDriving.velocity(this,b)}else{' + velocity + '}')
+contact = 'this.velocity=m.multiplyScalar(-2*this.velocity.dot(m))'
+handling_hook(contact, 'this.profile.retailBlock&&HoverRetailDriving.wall(this,m),' + contact)
+jump = 'this.springCount--,this.velocity.y=800'
+handling_hook(jump, 'this.springCount--,this.profile.retailBlock?HoverRetailDriving.jump(this):this.velocity.y=800')
+pod = 'a.applySpeedModifier(this.multiplier,20)'
+handling_hook(pod, 'a.applySpeedModifier(a.profile.retailBlock?a.profile.retailBlock[this.multiplier<1?7:8]/65536:this.multiplier,20)')
 start = code.index('ja.prototype.FRAGMENT_SHADER=')
 end = code.index('ja.prototype.shaderName="SpriteBoard"', start)
 shader = code[start:end]

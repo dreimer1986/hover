@@ -88,7 +88,7 @@
     if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw Error(t('HTTPS-Serveradresse erforderlich.','An HTTPS server address is required.'));
     const loopback=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname);
     if(url.protocol!=='https:'&&!(local&&loopback&&location.protocol==='http:'))throw Error(t('Bitte den HTTPS-Endpunkt des Reverse Proxys verwenden.','Please use the HTTPS endpoint of the reverse proxy.'));
-    url.pathname='/ws';url.search='?handling=1995';url.hash='';url.protocol=url.protocol==='https:'?'wss:':'ws:';return url;
+    url.pathname='/ws';url.search='?handling=1995-v2';url.hash='';url.protocol=url.protocol==='https:'?'wss:':'ws:';return url;
   }
   async function connect(){
     if(socket?.readyState===WebSocket.OPEN&&socket.url===endpoint().href)return;

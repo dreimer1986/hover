@@ -1,6 +1,6 @@
 services:
   hover:
-    image: hover-multiplayer:0.18.6
+    image: hover-multiplayer:0.18.7
     container_name: hover-multiplayer
     restart: unless-stopped
     ports:

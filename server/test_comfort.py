@@ -41,7 +41,7 @@ class ComfortTests(MultiplayerTests):
 
     async def test_host_handling_and_older_clients(self):
         async def updated():
-            ws = await self.session.ws_connect(self.server.make_url('/ws?handling=1995'))
+            ws = await self.session.ws_connect(self.server.make_url('/ws?handling=1995-v2'))
             self.sockets.append(ws)
             return ws
 

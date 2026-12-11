@@ -30,6 +30,8 @@
  function render(){const bindings=profile(editing);grid.replaceChildren();for(const action of Object.keys(keys)){const label=document.createElement('span');label.textContent=labels[action];grid.append(label);for(const kind of ['keys','buttons']){if(kind==='buttons'&&!(action in buttons)){grid.append(document.createElement('span'));continue;}const b=document.createElement('button');b.textContent=(kind==='buttons'?'🎮 ':'')+bindings[kind][action];b.onclick=()=>{capture={kind,action};b.textContent=t('Taste drücken …','Press a button …');};grid.append(b);}}}
  section.querySelector(':scope > button:last-child').onclick=()=>{const fresh=validate({});if(editing)profiles.player2=fresh.player2;else Object.assign(profiles,{keys:fresh.keys,buttons:fresh.buttons});bindings=profile(activePilot);save();};
  window.HoverBindings={get values(){return bindings;},get all(){return profiles;},validate,replace(raw){profiles=validate(raw);bindings=profile(activePilot);save();},button(action){return bindings.buttons[action];}};
+ const diagonalKeys={Home:['forward','left'],PageUp:['forward','right'],End:['reverse','left'],PageDown:['reverse','right']};
+ const diagonals=new Set();
  function captureKey(e){
    if(capture?.kind!=='keys')return false;
    e.preventDefault();e.stopImmediatePropagation();
@@ -46,19 +48,26 @@
  window.addEventListener('keydown',e=>{
   if(captureKey(e))return;
   if(window.HoverSeat&&HoverSeat.input!=='keyboard'&&Hover.router.currentView?.playing)return;
-  const view=Hover.router.currentView;if(e.altKey||e.ctrlKey||e.metaKey||!view?.playing||api.menuOpen||e.target.matches('input,select,textarea,button'))return;
+  const view=Hover.router.currentView;
+  if(e.code==='F3'&&view?.playing&&view.options?.retailHandling&&!view.options.gameId&&!e.altKey&&!e.ctrlKey&&!e.metaKey){
+    e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)api.toggleSettings();return;
+  }
+  if(e.altKey||e.ctrlKey||e.metaKey||!view?.playing||api.menuOpen||e.target.matches('input,select,textarea,button'))return;
+  if(view.options?.retailHandling&&diagonalKeys[e.code]&&!window.HoverSeat){
+    e.preventDefault();e.stopImmediatePropagation();diagonals.add(e.code);return;
+  }
   const action=Object.keys(bindings.keys).find(k=>bindings.keys[k]===e.code);if(!action||(action==='recover'&&!view.el.classList.contains('race-view')))return;
   e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
   if(action==='recover'){window.HoverRace?.recover();return;}
   const viewButton={wide:'modern-wide',chase:'modern-camera',fullscreen:'modern-full'}[action];if(viewButton){document.getElementById(viewButton)?.click();return;}if(action==='map'){api.toggleMap();return;}if(action==='pause'){api.toggleSettings();return;}
   if(!api.mapOpen)held.add(action);
  },true);
- window.addEventListener('keyup',e=>{for(const k of Object.keys(bindings.keys))if(bindings.keys[k]===e.code)held.delete(k);},true);
- window.addEventListener('blur',()=>held.clear());
+ window.addEventListener('keyup',e=>{diagonals.delete(e.code);for(const k of Object.keys(bindings.keys))if(bindings.keys[k]===e.code)held.delete(k);},true);
+ window.addEventListener('blur',()=>{held.clear();diagonals.clear();});
  const update=api.updateInput;
  api.updateInput=function(game,view){
-  if(api.menuOpen||api.mapOpen||!view?.playing)held.clear();
-  for(const c of game?.craftControllers||[]){if(typeof c.onKey!=='function'||c.remapped)continue;c.remapped=true;c.onKey=function(){};const base=c.update;c.update=function(dt,passive){for(const k of Object.keys(keys))if(!['map','pause','wide','chase','fullscreen','recover'].includes(k))this[k]=held.has(k);const result=base.call(this,dt,passive);for(const k of ['jump','placeWall','cloak'])held.delete(k);return result;};}
+  if(api.menuOpen||api.mapOpen||!view?.playing){held.clear();diagonals.clear();}
+  for(const c of game?.craftControllers||[]){if(typeof c.onKey!=='function'||c.remapped)continue;c.remapped=true;c.onKey=function(){};const base=c.update;c.update=function(dt,passive){for(const k of Object.keys(keys))if(!['map','pause','wide','chase','fullscreen','recover'].includes(k))this[k]=held.has(k);for(const code of diagonals)for(const action of diagonalKeys[code])this[action]=true;const result=base.call(this,dt,passive);for(const k of ['jump','placeWall','cloak'])held.delete(k);return result;};}
   return update(game,view);
  };
  const keyboard=document.createElement('dialog');keyboard.className='hover-dialog';keyboard.id='controller-keyboard';keyboard.innerHTML='<output></output><div class="controller-keyboard-grid"></div>';document.body.append(keyboard);let target=null;

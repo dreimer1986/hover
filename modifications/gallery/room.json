@@ -130,10 +130,172 @@
   "portraits": [
     {
       "segment": [
+        6152,
+        9864,
+        6152,
+        10120
+      ],
+      "texture": "GREG"
+    },
+    {
+      "segment": [
+        6152,
+        9512,
+        6152,
+        9768
+      ],
+      "texture": "DAVID"
+    },
+    {
+      "segment": [
+        6152,
+        9160,
+        6152,
+        9416
+      ],
+      "texture": "CHUCK"
+    },
+    {
+      "segment": [
+        6152,
+        8808,
+        6152,
+        9064
+      ],
+      "texture": "BRYAN"
+    },
+    {
+      "segment": [
         7383,
         10801,
         7639,
         10801
+      ],
+      "texture": "JOHNS"
+    },
+    {
+      "segment": [
+        7735,
+        10801,
+        7991,
+        10801
+      ],
+      "texture": "JON"
+    },
+    {
+      "segment": [
+        8087,
+        10801,
+        8343,
+        10801
+      ],
+      "texture": "JOSH"
+    },
+    {
+      "segment": [
+        7031,
+        10801,
+        7287,
+        10801
+      ],
+      "texture": "JO"
+    },
+    {
+      "segment": [
+        8439,
+        10801,
+        8695,
+        10801
+      ],
+      "texture": "JOY"
+    },
+    {
+      "segment": [
+        6679,
+        10801,
+        6935,
+        10801
+      ],
+      "texture": "JIM"
+    },
+    {
+      "segment": [
+        6327,
+        10801,
+        6583,
+        10801
+      ],
+      "texture": "JENNIFER"
+    },
+    {
+      "segment": [
+        6152,
+        10216,
+        6152,
+        10472
+      ],
+      "texture": "HARLEY"
+    },
+    {
+      "segment": [
+        9208,
+        10464,
+        9208,
+        10208
+      ],
+      "texture": "KEVIN"
+    },
+    {
+      "segment": [
+        9208,
+        10120,
+        9208,
+        9864
+      ],
+      "texture": "LARRY"
+    },
+    {
+      "segment": [
+        9208,
+        9768,
+        9208,
+        9512
+      ],
+      "texture": "PAT"
+    },
+    {
+      "segment": [
+        9208,
+        9424,
+        9208,
+        9168
+      ],
+      "texture": "STAN"
+    },
+    {
+      "segment": [
+        9208,
+        9072,
+        9208,
+        8816
+      ],
+      "texture": "STEVEN"
+    },
+    {
+      "segment": [
+        8791,
+        10801,
+        9047,
+        10801
+      ],
+      "texture": "JULIE"
+    },
+    {
+      "segment": [
+        6152,
+        8456,
+        6152,
+        8712
       ],
       "texture": "portrait"
     }

@@ -137,7 +137,7 @@ def crosses_gate(previous, current, index, course=COURSE):
     return abs(lateral) <= width and height-40 <= previous['Y'] + t*(current['Y']-previous['Y']) <= height+640
 
 
-VERSION = '0.18.6'
+VERSION = '0.18.7'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:
@@ -915,7 +915,7 @@ class Service:
         ws = web.WebSocketResponse(heartbeat=20, max_msg_size=18*1024*1024, compress=False)
         await ws.prepare(request)
         c = Client(ws)
-        c.supports_retail_handling = request.query.get('handling') == '1995'
+        c.supports_retail_handling = request.query.get('handling') == '1995-v2'
         self.clients.add(c)
         try:
             async for msg in ws:

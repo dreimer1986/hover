@@ -19,6 +19,11 @@ const { chromium } = require('playwright-core');
       const gallery = page.frameLocator('#credits-visit iframe');
       await gallery.getByText('Arrow keys to drive', {exact:false}).waitFor();
       assert.equal(await gallery.locator('body').evaluate(el => el.classList.contains('modern')), mode === 'modern');
+      const portraits=await gallery.locator('body').evaluate(async()=>{
+        const {portraits}=await (await fetch('room.json')).json();
+        return [new Set(portraits.map(p=>p.texture)).size,new Set(portraits.map(p=>p.segment.join(','))).size];
+      });
+      assert.deepEqual(portraits,[19,19]);
       const canvas = gallery.locator('canvas').first();
       const before = await canvas.evaluate(el => el.toDataURL());
       await page.keyboard.down('ArrowLeft');

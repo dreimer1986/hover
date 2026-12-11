@@ -161,8 +161,7 @@ def main():
     parser.add_argument('--data', type=Path, default=SOURCE, help='Directory with SMALL.MAZ and SMALL.TEX')
     parser.add_argument('--photo', type=Path, default=SOURCE / 'daniel.png')
     parser.add_argument('--output', type=Path, default=ROOT / 'modifications/gallery')
-    parser.add_argument('--with-original-portraits', action='store_true',
-                        help='Keep the 18 original picture positions and add Daniel as the 19th')
+    parser.add_argument('--with-original-portraits', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--extract-originals', type=Path, metavar='DIR',
                         help='Also export all 21 source textures and all 28 original surfaces')
     args = parser.parse_args()
@@ -178,19 +177,15 @@ def main():
         textures[name].save(args.output / (name + '.png'))
     make_portrait(args.photo).save(args.output / 'portrait.png')
     walls = [s for s in maze['surfaces'] if s['front'] in ENVIRONMENT]
-    original_slot = next(s['segment'] for s in maze['surfaces'] if s['front'] == 'JOHNS')
     pictures = []
-    if args.with_original_portraits:
-        for surface in maze['surfaces']:
-            name = surface['front']
-            if name in ENVIRONMENT:
-                continue
-            textures[name].save(args.output / (name + '.png'))
-            pictures.append(dict(segment=surface['segment'], texture=name))
-        # One free section immediately before the first portrait on the west wall.
-        personal_slot = [6152, 8456, 6152, 8712]
-    else:
-        personal_slot = original_slot
+    for surface in maze['surfaces']:
+        name = surface['front']
+        if name in ENVIRONMENT:
+            continue
+        textures[name].save(args.output / (name + '.png'))
+        pictures.append(dict(segment=surface['segment'], texture=name))
+    # Free section immediately before the first portrait on the west wall.
+    personal_slot = [6152, 8456, 6152, 8712]
     pictures.append(dict(segment=personal_slot, texture='portrait'))
     write_json(args.output / 'room.json', dict(start=maze['start'], walls=walls, portraits=pictures))
 

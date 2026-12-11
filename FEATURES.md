@@ -16,7 +16,7 @@ Im Spiel schalten **V** die Großansicht, **C** die Außenansicht und **F** das 
 
 In den Retro-Einstellungen wählst du die klassische Ansicht oder das separate Browserfenster. Im selben Dialog sind die Desktop-Apps für Windows und Linux verfügbar. Beide öffnen Hover auf der NAS und unterstützen Online-Lobbys. [Einrichtung](README.md#online-mit-eigenen-desktopfenstern)
 
-**Fahrwerte der Originalschiffe** gilt für die nächste Einzelspielerpartie. **Windows 1995** lädt Schub, Tempogrenze und maximalen Lenkwert der drei Originalschiffe aus den ausgelesenen Spielerprofilen. Der Standard ist **Web 2013**. Die Auswahl gilt in Modern und Retro. Rennen verwenden das jeweilige Basisprofil für ihre Rennabstimmung. Eigene Schiffe behalten ihre Werkstattwerte. In der Lobby entscheidet der Gastgeber. Bestzeiten und Renngeister werden nach Profil getrennt. [Messungen und Vergleich](docs/CTF-1995.md)
+**Fahrwerte der Originalschiffe** gilt für die nächste Einzelspielerpartie. **Windows 1995** lädt die originalen Fahrwerte der drei Schiffe und berechnet Schub, Ausrollen, Lenkung, seitliches Gleiten und Wandtreffer in 50-ms-Schritten. Der Standard ist **Web 2013**. Die Auswahl gilt in Modern und Retro. Rennen verwenden das jeweilige Basisprofil für ihre Rennabstimmung. Eigene Schiffe behalten ihre Werkstattwerte. In der Lobby entscheidet der Gastgeber. Bestzeiten und Renngeister werden nach Profil getrennt. [Messungen und Vergleich](docs/CTF-1995.md)
 
 ## Training und Werkstatt
 
