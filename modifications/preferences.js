@@ -46,7 +46,7 @@
  dialog.querySelector('[data-command=home]').onclick=async()=>{close();if(window.HoverMultiplayer?.room)await HoverMultiplayer.leave();api.showHome();};
  const button=document.createElement('button');button.id='modern-settings';button.textContent=t('Einstellungen','Settings');button.onclick=open;document.getElementById('modern-toolbar').append(button);
  document.getElementById('modern-menu').onclick=open;
- window.addEventListener('keydown',e=>{if(e.code===(window.HoverBindings?.values.keys.pause||'Escape')&&!api.mapOpen&&!dialog.open&&Hover.router.currentView?.playing){e.preventDefault();e.stopImmediatePropagation();open();}},true);
+ window.addEventListener('keydown',e=>{if(e.code===(window.HoverBindings?.values.keys.pause||'Escape')&&!api.mapOpen&&!document.querySelector('dialog[open]')&&Hover.router.currentView?.playing){e.preventDefault();e.stopImmediatePropagation();open();}},true);
  const ready=Hover.views.GameView.prototype.onSoundAndGameReady;
  Hover.views.GameView.prototype.onSoundAndGameReady=function(){const game=this.game,frame=game.runFrame;game.runFrame=function(){if(api.isPaused(this)){this.clock.getDelta();return;}return frame.call(this);};return ready.call(this);};
  const remove=Hover.views.GameView.prototype.remove;Hover.views.GameView.prototype.remove=function(){close();return remove.call(this);};

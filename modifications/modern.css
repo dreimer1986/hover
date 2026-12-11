@@ -585,3 +585,11 @@ body.retro-explorer { display:flex; flex-direction:column; background:silver; co
 .file-details :is(th,td) { padding:2px 6px; white-space:nowrap; }
 .file-details a { display:flex; align-items:center; gap:5px; }
 .file-details i { zoom:.55; }
+
+.view-retro #header #funstuff.embedded-drive-icon { background:none; color:white; text-decoration:none; text-align:center; font:12px Tahoma,Arial,sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; }
+.embedded-drive-icon::before { content:""; width:32px; height:32px; background:url('../../assets/images/ui/retro.5d65d76a.png') -1156px -898px; }
+dialog.embedded-drive { padding:3px; border:2px outset white; background:silver; width:min(760px,88vw); height:min(510px,80vh); }
+.embedded-drive[open] { display:flex; flex-direction:column; }
+.embedded-drive header { display:flex; align-items:center; justify-content:space-between; padding:2px 3px; background:navy; color:white; font:bold 13px Tahoma,sans-serif; }
+.embedded-drive header button { background:silver; color:black; border:2px outset white; height:19px; line-height:12px; }
+.embedded-drive iframe { flex:1; min-height:0; width:100%; border:0; }

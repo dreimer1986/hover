@@ -58,6 +58,36 @@
   shortcut('share','share_fb.exe',()=>accessory('fb','share_fb.exe'));
   shortcut('drive','HOVER (D:)',()=>accessory('drive','HOVER (D:)'));
   document.body.append(desktop);
+  let embedded=null;
+  function openDrive(){
+    if(popup){window.opener.HoverWindows.openDrive();return;}
+    if(gameWindow&&!gameWindow.closed){accessory('drive','HOVER (D:)');return;}
+    if(embedded)return;
+    const box=document.createElement('dialog'),title=document.createElement('header');
+    const close=document.createElement('button'),frame=document.createElement('iframe');
+    box.className='embedded-drive';box.setAttribute('aria-label','HOVER (D:)');
+    close.textContent='×';close.setAttribute('aria-label',t('Schließen','Close'));
+    close.onclick=()=>box.close();title.append('HOVER (D:)',close);
+    frame.title='HOVER (D:)';box.append(title,frame);document.body.append(box);embedded=box;
+    box.onclose=()=>{box.remove();embedded=null;};
+    box.showModal();
+    const doc=frame.contentDocument,css=doc.createElement('link');
+    css.rel='stylesheet';css.href=document.querySelector('link[href*="modern.css"]').href;doc.head.append(css);
+    doc.documentElement.lang=hoverLocale.lang;
+    doc.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();box.close();}});
+    HoverDesktopFiles.explore(doc).catch(error=>{if(box.open)doc.body.append(error.message);});
+    close.focus();
+  }
+  // The archived HUD inserts desktop shortcuts after loading the game.
+  const retroHud=Hover.templates.retroHud;
+  Hover.templates.retroHud=function(...args){
+    const html=retroHud.apply(this,args);
+    return html.replace(/<a\b[^>]*id="funstuff"[^>]*><\/a>/,
+      '<a id="funstuff" href="#hover-drive" class="embedded-drive-icon">HOVER (D:)</a>');
+  };
+  document.addEventListener('click',e=>{
+    if(e.target.closest('.embedded-drive-icon')){e.preventDefault();openDrive();}
+  });
   function closeAccessories(){for(const win of accessories.values())win.close();accessories.clear();}
   function restore(){
     closeAccessories();pending=null;gameWindow=null;desktop.hidden=true;
@@ -103,7 +133,7 @@
     tool.addEventListener('pagehide',()=>{tool=null;window.focus();});
     return true;
   }
-  window.HoverWindows={launch,externalSettings,get desktopActive(){return !!gameWindow&&!gameWindow.closed;},
+  window.HoverWindows={launch,externalSettings,openDrive,get desktopActive(){return !!gameWindow&&!gameWindow.closed;},
     get hasTool(){return !!tool&&!tool.closed;},
     take(win){return win===gameWindow?pending:null;}};
   window.addEventListener('pagehide',()=>{closeAccessories();closeTool();gameWindow?.close();});
@@ -116,7 +146,7 @@
       const b=document.createElement('button');b.textContent=text;b.onclick=()=>{details.open=false;run();};list.append(b);
     }
   }
-  menu(t('Spiel','Game'),[[t('Hauptmenü','Main menu'),()=>get('hover-menu-items').querySelector('[data-game-home]').click()]]);
+  menu(t('Spiel','Game'),[['HOVER (D:)',openDrive],[t('Hauptmenü','Main menu'),()=>get('hover-menu-items').querySelector('[data-game-home]').click()]]);
   menu(t('Ansicht','View'),[[t('Großansicht','Wide view'),()=>get('modern-wide').click()],[t('Vollbild','Full screen'),()=>get('modern-full').click()],[t('Karte','Map'),()=>get('modern-map').click()],[t('Außenansicht','Chase camera'),()=>get('modern-camera').click()]]);
   menu(t('Optionen','Options'),[[t('Stumm an/aus','Toggle mute'),()=>get('modern-sound').click()],[t('Einstellungen …','Settings …'),()=>get('modern-settings').click()]]);
   if(popup){
@@ -134,6 +164,8 @@
     if(this.options.retro&&!hoverMobile)(popup ? this.el : this.el.querySelector('#gameContainer'))?.append(bar);
     return result;
   };
+  const remove=proto.remove;
+  proto.remove=function(){embedded?.close();return remove.apply(this,arguments);};
   if(!popup)return;
   async function begin(){
     let data;

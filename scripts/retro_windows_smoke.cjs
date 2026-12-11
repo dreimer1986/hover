@@ -95,6 +95,21 @@ const { chromium } = require('playwright-core');
       await page.waitForSelector('#hover-window-desktop',{state:'hidden'});
       await page.waitForFunction(()=>HoverAudio.score.playing);
     }
-    console.log('PASS blocked popup, all three detached modes, settings, menu return and CTF item respawn');
+    await page.click('#hover-menu-toggle');
+    await page.click('#modern-settings');
+    await page.uncheck('#retro-multiwindow');
+    await page.uncheck('[data-start-layout=desktopWide]');
+    await page.click('#hover-settings [data-command=resume]');
+    await page.click('#modern-play');
+    await page.waitForFunction(()=>Hover.router.currentView.playing);
+    await page.locator('#funstuff.embedded-drive-icon').click();
+    const folder=page.frameLocator('.embedded-drive iframe');
+    const [theme]=await Promise.all([page.waitForEvent('download'),folder.getByText('Grid Select.m4a',{exact:true}).click()]);
+    assert.equal(theme.suggestedFilename(),'Grid Select.m4a');
+    await page.locator('.embedded-drive header button').click();
+    await page.locator('.retro-game-menu summary').first().click();
+    await page.locator('.retro-game-menu').getByText('HOVER (D:)',{exact:true}).click();
+    await folder.getByText('Grid Select.m4a',{exact:true}).waitFor();
+    console.log('PASS detached games, desktop shortcuts, drive downloads, restart, CTF respawn and embedded Retro Explorer');
   } finally { await browser.close(); }
 })().catch(err=>{console.error(err);process.exit(1);});
