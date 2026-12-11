@@ -159,7 +159,7 @@
     menuTheme.setAttribute('aria-pressed',String(retro));
     if(remember)localStorage.setItem('hover-menu-theme',retro?'retro':'modern');
   }
-  setMenuTheme(new URLSearchParams(location.search).get('desktop')==='window'||localStorage.getItem('hover-menu-theme')==='retro',false);
+  setMenuTheme(['window','drawn'].includes(new URLSearchParams(location.search).get('desktop'))||localStorage.getItem('hover-menu-theme')==='retro',false);
   menuTheme.onclick=()=>setMenuTheme(!root.classList.contains('retro-menu'));
   function active() { return !HoverEnhanced.menuOpen && !HoverEnhanced.mapOpen && touch && view && view.playing && controller && !document.hidden; }
   function applyDirections() {

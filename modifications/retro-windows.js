@@ -5,6 +5,13 @@
   const t=(de,en)=>hoverLocale.lang==='de'?de:en;
   const get=id=>document.getElementById(id)||api.controls.get(id);
   const popup=new URLSearchParams(location.search).has('retro-window') && !!window.opener;
+  // An explicit choice link also works for players migrating the old popup checkbox.
+  const entry=new URL(location.href);
+  if(!popup&&!hoverMobile&&entry.searchParams.get('desktop')==='drawn'){
+    HoverPreferences.replace({...HoverPreferences.values,retroWindowMode:'drawn'});
+    entry.searchParams.set('desktop','window');
+    history.replaceState(history.state,'',entry);
+  }
   let gameWindow=null,tool=null,pending=null;
   const label=document.createElement('label'),modeSelect=document.createElement('select');
   modeSelect.id='retro-window-mode';

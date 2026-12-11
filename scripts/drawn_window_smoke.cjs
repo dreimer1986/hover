@@ -67,6 +67,15 @@ const {chromium} = require('playwright-core');
     assert.equal(await page.locator('#hover-window-desktop').isVisible(),true);
     assert.equal(await page.locator('.gameCanvas').count(),0);
     assert.equal(await game.locator('.gameCanvas').count(),1);
+    await game.close();
+    url.searchParams.set('desktop','drawn');
+    await page.goto(url.href);
+    assert.equal(await page.inputValue('#retro-window-mode'),'drawn');
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('hover-preferences')).retroWindowMode),'drawn');
+    await page.click('#modern-play');
+    await page.waitForFunction(()=>window.Hover?.router?.currentView?.playing);
+    assert.equal(await page.locator('.drawn-title').isVisible(),true);
+    assert.equal(page.context().pages().length,1);
     console.log('PASS saved separate-window preference on the Retro trial link');
   } finally {await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
