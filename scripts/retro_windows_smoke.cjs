@@ -41,6 +41,44 @@ const { chromium } = require('playwright-core');
       await settings.close();
       await game.setViewportSize({width:1150,height:840});
       if(mode==='flags'){
+        assert.equal(await game.locator('#main').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(0, 0, 0)');
+        for(const name of ['tweet.exe','share_fb.exe']){
+          const [share]=await Promise.all([page.waitForEvent('popup'),page.getByRole('button',{name,exact:true}).click()]);
+          await share.getByRole('button',{name:'Next'}).click();
+          await share.getByRole('textbox').fill('Testing Hover!');
+          await share.getByRole('button',{name:'Back'}).click();
+          await share.getByRole('button',{name:'Cancel'}).click();
+        }
+        await page.evaluate(async()=>{
+          await HoverMaps.add(await (await fetch('maps/Depot-Loop.hovermap.json')).text());
+        });
+        const ghost={format:'hover-ghost',version:1,category:'test',track:'Test circuit',time:1,samples:[[0,0,0,0,0],[1,1,1,1,0]]};
+        await page.locator('[data-section="ghosts"] input[type=file]').setInputFiles({
+          name:'test.ghost.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(ghost))
+        });
+        await page.waitForFunction(async()=>(await HoverGhosts.list()).length>0);
+        const [drive]=await Promise.all([page.waitForEvent('popup'),page.getByRole('button',{name:'HOVER (D:)'}).click()]);
+        const song=drive.getByRole('link',{name:'Strange Factory.m4a',exact:true});
+        const [music]=await Promise.all([drive.waitForEvent('download'),song.click()]);
+        assert.equal(music.suggestedFilename(),'Strange Factory.m4a');
+        await drive.getByRole('button',{name:'Details',exact:true}).click();
+        assert.equal(await drive.getByRole('columnheader').count(),4);
+        for(const file of ['Hover-library.json','Depot-Loop.hovermap.json','Grid Select.m4a'])
+          assert.equal(await drive.getByRole('link',{name:file,exact:true}).count(),1);
+        assert.ok(await drive.locator('a[download$=".hovercraft.json"]').count()>0);
+        assert.ok(await drive.locator('a[download$=".hovermap.json"][href^="blob:"]').count()>0);
+        const [run]=await Promise.all([drive.waitForEvent('download'),drive.locator('a[download$=".ghost.json"]').first().click()]);
+        assert.deepEqual(JSON.parse(require('node:fs').readFileSync(await run.path(),'utf8')),ghost);
+        const [backup]=await Promise.all([drive.waitForEvent('download'),drive.getByText('Hover-library.json',{exact:true}).click()]);
+        const library=JSON.parse(require('node:fs').readFileSync(await backup.path(),'utf8'));
+        assert.equal(library.format,'hover-library');
+        await drive.close();
+        await game.evaluate(()=>window.previousRound=true);
+        await Promise.all([game.waitForEvent('domcontentloaded'),page.getByRole('button',{name:'hover.exe',exact:true}).click()]);
+        await game.waitForFunction(()=>window.Hover?.router?.currentView?.playing);
+        assert.equal(await game.evaluate(()=>window.previousRound),undefined);
+      }
+      if(mode==='flags'){
         const respawn=await game.evaluate(()=>{
           const w=Hover.router.currentView.game.world,pod=w.pods[0],at=pod.location.clone();
           pod.remove();w.pods.splice(w.pods.indexOf(pod),1);

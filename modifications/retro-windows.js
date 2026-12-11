@@ -28,10 +28,39 @@
       'Your browser blocked the pop-up. Allow pop-ups for this site in the address bar or site settings, then try again.'));
   }
   const desktop=document.createElement('div');desktop.id='hover-window-desktop';desktop.hidden=true;
-  const task=document.createElement('button');task.textContent='Hover!';task.onclick=()=>gameWindow?.focus();
-  desktop.append(task);document.body.append(desktop);
+  const accessories=new Map();
+  function shortcut(name,title,action){
+    const button=document.createElement('button');button.className='desktop-shortcut '+name;
+    button.textContent=title;button.onclick=action;desktop.append(button);return button;
+  }
+  const task=shortcut('hover','hover.exe',()=>{
+    if(!gameWindow||gameWindow.closed)return;
+    const url=new URL(location.href);url.search='?retro-window=1';url.hash='';
+    gameWindow.location.replace(url.href);gameWindow.focus();
+  });
+  function accessory(kind,title){
+    const prior=accessories.get(kind);
+    if(prior&&!prior.closed){prior.focus();return;}
+    const social=kind!=='drive';
+    const win=openWindow('about:blank',social?'width=450,height=340':'width=760,height=510');
+    if(!win){blocked();return;}
+    accessories.set(kind,win);
+    win.addEventListener('pagehide',()=>{if(accessories.get(kind)===win)accessories.delete(kind);});
+    const doc=win.document;doc.title=title;doc.documentElement.lang=hoverLocale.lang;
+    for(const source of document.querySelectorAll('link[rel=stylesheet]')){
+      if(!social&&!source.href.includes('modern.css'))continue;
+      const link=doc.createElement('link');link.rel='stylesheet';link.href=source.href;doc.head.append(link);
+    }
+    if(social)HoverDesktopFiles.share(doc,kind);
+    else HoverDesktopFiles.explore(doc).catch(error=>{if(!win.closed)doc.body.append(error.message);});
+  }
+  shortcut('tweet','tweet.exe',()=>accessory('twitter','tweet.exe'));
+  shortcut('share','share_fb.exe',()=>accessory('fb','share_fb.exe'));
+  shortcut('drive','HOVER (D:)',()=>accessory('drive','HOVER (D:)'));
+  document.body.append(desktop);
+  function closeAccessories(){for(const win of accessories.values())win.close();accessories.clear();}
   function restore(){
-    pending=null;gameWindow=null;desktop.hidden=true;
+    closeAccessories();pending=null;gameWindow=null;desktop.hidden=true;
     HoverAudio.score.update(Hover.router.currentView);
     window.focus();
   }
@@ -76,8 +105,8 @@
   }
   window.HoverWindows={launch,externalSettings,get desktopActive(){return !!gameWindow&&!gameWindow.closed;},
     get hasTool(){return !!tool&&!tool.closed;},
-    take(win){if(win!==gameWindow)return null;const p=pending;pending=null;return p;}};
-  window.addEventListener('pagehide',()=>{closeTool();gameWindow?.close();});
+    take(win){return win===gameWindow?pending:null;}};
+  window.addEventListener('pagehide',()=>{closeAccessories();closeTool();gameWindow?.close();});
   const bar=document.createElement('nav');bar.className='retro-game-menu';
   function menu(title,actions){
     const details=document.createElement('details'),head=document.createElement('summary'),list=document.createElement('div');

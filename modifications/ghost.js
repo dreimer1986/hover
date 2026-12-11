@@ -163,6 +163,7 @@
     replay = requestAnimationFrame(draw);
   };
   window.HoverGhosts = {
+    list: () => access('readonly', store => store.getAll()),
     session(game, category, track) {
       let rows = [],
         previous = null,

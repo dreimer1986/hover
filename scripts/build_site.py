@@ -86,6 +86,14 @@ shutil.copytree(output / 'play/latest', modified)
 shutil.copytree(ROOT / 'modifications', modified, dirs_exist_ok=True)
 battle_map = 'Neon-Causeway-open-battle-layout.hovermap.json'
 shutil.copyfile(ROOT / 'models/maps' / battle_map, modified / 'maps' / battle_map)
+credits = modified / 'Music credits.txt'
+music_notes = (ROOT / 'NEW-ASSETS.en.md').read_text().split('## Music credits\n', 1)[1]
+credits.write_text(music_notes.split('\n## ', 1)[0].strip() + '\n')
+drive_files = [credits, *sorted((modified / 'score').glob('*.m4a')), *sorted((modified / 'maps').glob('*.hovermap.json')), modified / 'tiled/hover.js']
+drive_sizes = {p.relative_to(modified).as_posix(): p.stat().st_size for p in drive_files}
+original_theme = '../../assets/sounds/Modern/MUSIC.4108bf25.m4a'
+drive_sizes[original_theme] = (modified / original_theme).stat().st_size
+(modified / 'desktop-files.json').write_text(json.dumps(drive_sizes))
 courses = [json.loads((modified / name).read_text()) for name in ('race-course.json', 'race-viaduct.json', 'race-tidal.json')]
 courses.extend(json.loads((modified / 'race-originals.json').read_text()))
 race = modified / 'race.js'
@@ -110,7 +118,7 @@ if library.exists():
 index = modified / 'index.html'
 html = index.read_text().replace('<title>Hover!</title>', '<title>Hover! — Erweiterte Fassung</title>')
 html = html.replace('</head>', '<link rel="stylesheet" href="modern.css">\n<script src="../../locale.js"></script>\n<script src="../../mobile.js"></script>\n</head>')
-html = html.replace('</body>', '<script src="score.js"></script>\n<script src="audio.js"></script>\n<script src="flag-placement.js"></script>\n<script src="enhanced.js"></script>\n<script src="modern.js"></script>\n<script src="extras.js"></script>\n<script src="input.js"></script>\n<script src="craft-validation.js"></script>\n<script src="race-profile.js"></script>\n<script src="craft-library.js"></script>\n<script src="results.js"></script>\n<script src="camera.js"></script>\n<script src="multiplayer.js"></script>\n<script src="preferences.js"></script>\n<script src="controls.js"></script>\n<script src="practice.js"></script>\n<script src="records.js"></script>\n<script src="backup.js"></script>\n<script src="navigation.js"></script>\n<script src="map-format.js"></script>\n<script src="ai-settings.js"></script>\n<script src="map-ai.js"></script>\n<script src="neon-lighting.js"></script>\n<script src="maps.js"></script>\n<script src="race-scenery.js"></script>\n<script src="race-pacing.js"></script>\n<script src="ghost.js"></script>\n<script src="charge-lane.js"></script>\n<script src="race.js"></script>\n<script src="battle.js"></script>\n<script src="arcade-visuals.js"></script>\n<script src="arcade.js"></script>\n<script src="split-seat.js"></script>\n<script src="retro-windows.js"></script>\n</body>')
+html = html.replace('</body>', '<script src="score.js"></script>\n<script src="audio.js"></script>\n<script src="flag-placement.js"></script>\n<script src="enhanced.js"></script>\n<script src="modern.js"></script>\n<script src="extras.js"></script>\n<script src="input.js"></script>\n<script src="craft-validation.js"></script>\n<script src="race-profile.js"></script>\n<script src="craft-library.js"></script>\n<script src="results.js"></script>\n<script src="camera.js"></script>\n<script src="multiplayer.js"></script>\n<script src="preferences.js"></script>\n<script src="controls.js"></script>\n<script src="practice.js"></script>\n<script src="records.js"></script>\n<script src="backup.js"></script>\n<script src="navigation.js"></script>\n<script src="map-format.js"></script>\n<script src="ai-settings.js"></script>\n<script src="map-ai.js"></script>\n<script src="neon-lighting.js"></script>\n<script src="maps.js"></script>\n<script src="race-scenery.js"></script>\n<script src="race-pacing.js"></script>\n<script src="ghost.js"></script>\n<script src="charge-lane.js"></script>\n<script src="race.js"></script>\n<script src="battle.js"></script>\n<script src="arcade-visuals.js"></script>\n<script src="arcade.js"></script>\n<script src="split-seat.js"></script>\n<script src="retro-desktop.js"></script>\n<script src="retro-windows.js"></script>\n</body>')
 html = html.replace('width=device-width"', 'width=device-width,viewport-fit=cover"')
 index.write_text(html)
 if args.include_downloads:
@@ -124,7 +132,7 @@ else:
 # Version the new UI files so a refreshed page cannot reuse an older cached UI.
 for page in [output / 'index.html', modified / 'index.html']:
     html = page.read_text()
-    for url in ['scripts/game.cbbb14d7.js', 'style.css', 'timeline.js', 'locale.js', 'mobile.js', '../../locale.js', '../../mobile.js', 'modern.js', 'modern.css', 'score.js', 'audio.js', 'flag-placement.js', 'enhanced.js', 'extras.js', 'input.js', 'craft-validation.js', 'race-profile.js', 'craft-library.js', 'results.js', 'camera.js', 'multiplayer.js', 'preferences.js', 'controls.js', 'practice.js', 'records.js', 'backup.js', 'navigation.js', 'map-format.js', 'ai-settings.js', 'map-ai.js', 'neon-lighting.js', 'maps.js', 'race-scenery.js', 'race-pacing.js', 'ghost.js', 'charge-lane.js', 'race.js', 'battle.js', 'arcade-visuals.js', 'arcade.js', 'split-seat.js', 'retro-windows.js']:
+    for url in ['scripts/game.cbbb14d7.js', 'style.css', 'timeline.js', 'locale.js', 'mobile.js', '../../locale.js', '../../mobile.js', 'modern.js', 'modern.css', 'score.js', 'audio.js', 'flag-placement.js', 'enhanced.js', 'extras.js', 'input.js', 'craft-validation.js', 'race-profile.js', 'craft-library.js', 'results.js', 'camera.js', 'multiplayer.js', 'preferences.js', 'controls.js', 'practice.js', 'records.js', 'backup.js', 'navigation.js', 'map-format.js', 'ai-settings.js', 'map-ai.js', 'neon-lighting.js', 'maps.js', 'race-scenery.js', 'race-pacing.js', 'ghost.js', 'charge-lane.js', 'race.js', 'battle.js', 'arcade-visuals.js', 'arcade.js', 'split-seat.js', 'retro-desktop.js', 'retro-windows.js']:
         asset = (page.parent / url).resolve()
         if asset.is_file() and asset.is_relative_to(output):
             version = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]

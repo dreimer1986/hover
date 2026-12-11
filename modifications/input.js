@@ -64,7 +64,7 @@
 (function(){
  const de=hoverLocale.lang==='de',details=document.createElement('details');details.className='enhanced-changes';
  const items=de?[
- 'Items erscheinen nach drei Sekunden erneut. Am PC sind eigene Retro-Spiel- und Einstellungsfenster wählbar. Windows-95-Menüs mit separater Spielgrafik und längere Original-Cup-Strecken mit Treppen und engeren Toren.',
+ 'HOVER (D:) bietet Musik und Exporte auf dem Retro-Desktop; hover.exe startet die Runde neu. Items erscheinen nach drei Sekunden erneut. Am PC sind eigene Retro-Spiel- und Einstellungsfenster wählbar. Windows-95-Menüs mit separater Spielgrafik und längere Original-Cup-Strecken mit Treppen und engeren Toren.',
  'Eigenes Rennmenü, optionaler Waffenschaden mit Reparaturspur, Wracks und Modusabstimmung nach Spielende. Original-Cup-Strecken ohne Drehkacheln.',
  'Musik je Karte mit schneller Schlussrunde und befahrbarer Ladespur. Menümusik „Circuit Punk Game Menu“ von Eric Matyas (soundimage.org), Streckenmusik von MintoDog und Arenamusik von Patrick de Arteaga.',
  'Der Menüstil gibt die Spielgrafik vor. Battle zeigt jede Arena in beiden Grafikstilen. Im Retro-Menü läuft „Grid Select“.',
@@ -94,7 +94,7 @@
  'Rennen direkt im Hauptmenü und als Spielmodus in der Lobby. Zeitfahren: Switchback Circuit, Skyline Viaduct und Tidal Power Station mit Torpfeil, Checkpoint-Rücksetzung und Renn-KI. 3–6 Runden mit getrennten Bestzeiten. Das Gezeitenkraftwerk schließt die Rennserie ab. Der Rangierbahnhof ergänzt Battle mit zwei Verladebrücken. Bots ziehen ihr eigenes Schiff. Gemeinsame Startampel und Platzierung im Feld, fliegender Start und Zwischenzeiten solo. Rennwerte aus dem Grundprofil, sanfter Feldausgleich, rot/grüne Tore und kariertes Ziel. Multiplayer-Zeiten prüft der Server.',
  'Beide Original-Webfassungen und Store-Pakete bleiben separat erhalten.'
  ]:[
- 'Three-second item respawns and optional separate Retro game and settings windows on PC. Windows 95 menus with independent game graphics and longer Original Cup courses with stairs and narrower gates.',
+ 'HOVER (D:) offers music and exports on the Retro desktop, and hover.exe restarts the round. Three-second item respawns and optional separate Retro game and settings windows on PC. Windows 95 menus with independent game graphics and longer Original Cup courses with stairs and narrower gates.',
  'Race setup screen, optional weapon damage with repair lanes, wreckage and post-game mode voting. Original Cup circuits omit steering pads.',
  'Map soundtracks with a faster final lap and a boost lane. Menu music “Circuit Punk Game Menu” by Eric Matyas (soundimage.org), course music by MintoDog and arena music by Patrick de Arteaga.',
  'The menu style sets the default game graphics. Battle previews each arena in both styles. The Retro menu plays “Grid Select”.',

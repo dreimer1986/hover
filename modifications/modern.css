@@ -531,7 +531,13 @@ html:not(.modern-wide) #hud :is(#race-hud,#battle-hud):has(.hover-ceremony) { to
 }
 
 #hover-window-desktop:not([hidden]) { position:fixed; inset:0; z-index:20000; background:#117f80; }
-#hover-window-desktop button { margin:8px; padding:58px 5px 3px; color:white; background:transparent url('../../assets/images/ui/retro.5d65d76a.png') -1047px -980px; width:80px; height:80px; border:0; font:12px Tahoma,sans-serif; text-indent:-9999px; }
+#hover-window-desktop .desktop-shortcut { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:80px; height:80px; background:none; color:white; border:0; font:12px Tahoma,Arial,sans-serif; }
+.desktop-shortcut::before { content:""; width:32px; height:32px; background-image:url('../../assets/images/ui/retro.5d65d76a.png'); image-rendering:pixelated; }
+.desktop-shortcut.hover::before { background-position:-1071px -1003px; }
+.desktop-shortcut.tweet::before { background-position:-1177px -677px; }
+.desktop-shortcut.share::before { background-position:-270px -1151px; }
+.desktop-shortcut.drive::before { background-position:-1156px -898px; }
+.desktop-shortcut:focus-visible { outline:1px dotted white; outline-offset:-3px; }
 .retro-game-menu { position:absolute; top:24px; left:4px; right:4px; height:23px; z-index:10001; display:flex; background:silver; color:black; font:13px/21px Tahoma,Arial,sans-serif; text-align:left; }
 .retro-game-menu details { position:relative; }
 .retro-game-menu summary { list-style:none; cursor:pointer; padding:0 9px; }
@@ -556,3 +562,26 @@ dialog.retro-alert { border:2px outset white; padding:3px; max-width:min(420px,9
 .retro-alert button { margin:0 0 10px; }
 
 .retro-game-window #modern-toolbar { display:none; }
+
+.retro-game-window body.view-retro #main,.retro-game-window body.view-retro #gameView { background:#000; }
+body.desktop-social { background:silver; min-width:441px; min-height:324px; }
+.desktop-social.retro #socialWizard { display:block; top:0; left:0; position:relative; margin:0 auto; }
+.desktop-social #socialSending { display:none; }
+body.retro-explorer { display:flex; flex-direction:column; background:silver; color:black; font:13px Tahoma,Arial,sans-serif; }
+.retro-explorer header { display:flex; align-items:center; flex-wrap:wrap; gap:4px; padding:4px; }
+.retro-explorer header b { margin-right:auto; }
+.retro-explorer :is(button,select) { background:silver; color:black; border:2px outset #ddd; font:inherit; }
+.retro-explorer button[aria-pressed=true] { border-style:inset; }
+.retro-explorer main { flex:1; overflow:auto; background:white; border:2px inset silver; margin:2px; }
+.retro-explorer footer { padding:3px 8px; border:1px inset silver; }
+.file-icons { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:8px; padding:8px; }
+.retro-explorer main a { color:black; text-decoration:none; }
+.file-icons a { display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; overflow-wrap:anywhere; }
+.retro-explorer main a:focus-visible,.retro-explorer main a:hover span { background:navy; color:white; }
+.retro-explorer main i { display:inline-grid; place-items:center; width:32px; height:32px; box-sizing:border-box; background:#eee; border:2px outset silver; color:navy; font:bold 22px/1 monospace; }
+.retro-explorer i.music { color:purple; }.retro-explorer i.map { color:green; }
+.file-details { width:100%; border-collapse:collapse; text-align:left; font:inherit; }
+.file-details th { position:sticky; top:0; background:silver; border:1px outset white; }
+.file-details :is(th,td) { padding:2px 6px; white-space:nowrap; }
+.file-details a { display:flex; align-items:center; gap:5px; }
+.file-details i { zoom:.55; }
