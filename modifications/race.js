@@ -394,7 +394,6 @@
     const report=document.createElement('div');report.className='round-report';hud.append(report);
     const spectator=document.createElement('div');hud.append(spectator);
     const watch=HoverResults.watch(g,spectator);
-    let wreckViewSeconds=0;
     this.clearRaceResults=()=>{report.remove();spectator.remove();g.spectatorCraft=null;};
     const collision=g.world.checkCraftCollisions;
     g.world.checkCraftCollisions=function(craft,...args){
@@ -530,8 +529,7 @@
         const ordered=entries.sort((a,b)=>Number(!!a.craft?.raceOut)-Number(!!b.craft?.raceOut)||(a.time??Infinity)-(b.time??Infinity)||(b.craft?.raceOut||0)-(a.craft?.raceOut||0));
         HoverResults.show(report,'race',ordered.map((p,i)=>({name:p.name,rank:Number.isFinite(p.time)?i+1:null,time:p.time,dnf:!!p.craft?.raceOut,stopped:!mp&&!!g.craft.raceOut&&!Number.isFinite(p.time)})));
         const soloOut=!mp&&!!g.craft.raceOut;
-        if(mp&&g.craft.raceOut)wreckViewSeconds+=dt;
-        if(!g.craft.raceOut||wreckViewSeconds>=3){
+        if(!g.craft.raceOut||(mp&&performance.now()>=g.spectateAfter)){
           watch(ordered.filter(p=>p.id!==localId&&!Number.isFinite(p.time)&&p.craft&&!p.craft.raceOut));
         }
         if(!mp&&!run.recorded&&(soloOut||ordered.every(p=>Number.isFinite(p.time)||p.craft?.raceOut))){

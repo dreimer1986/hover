@@ -260,6 +260,9 @@
         if(!bag.health&&!bag.drone){c.disabledTime=1;c.velocity.set(0,0,0);}
       }
       update.call(this,dt);
+      // The archived disabled-craft path uses an empty string for idle thrust.
+      // Network craft states use numeric thrust, including while spectating.
+      if(mp)for(const {craft} of local)if(craft.lastEngine==='')craft.lastEngine=0;
       if(mp&&!g.connected||!battle&&!HoverRace.simulating)return;
       for(const [i,m] of local.entries()){
         const c=m.craft,p=positions[i];
@@ -284,7 +287,10 @@
           if(!wrecks.has(m.id))m.craft.isVisible=()=>false;
           if(m.craft.mesh)m.craft.mesh.visible=false;
           if(!wrecks.has(m.id)){
-            if(damageRace&&m.id===own)g.wreckCameraPosition=new THREE.Vector3(...pilot.wreck);
+            if(damageRace&&m.id===own){
+              g.wreckCameraPosition=new THREE.Vector3(...pilot.wreck);
+              if(mp)g.spectateAfter=performance.now()+3000;
+            }
             wrecks.set(m.id,hoverWreck(g,pilot.wreck,ids.indexOf(m.id)));
             Hover.audio.getSound('ARC_EXPLOSION').play();
           }
