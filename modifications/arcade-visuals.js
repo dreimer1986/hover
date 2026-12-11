@@ -24,23 +24,22 @@ function hoverItemModels(colors){
       const arc=new THREE.LineBasicMaterial({color:new THREE.Color(color).lerp(new THREE.Color(0xffffff),.42)});
       materials.push(shell,arc);group.add(new THREE.Mesh(sphere,shell));group.add(new THREE.Line(lines,arc,THREE.LinePieces));
     }else{
-      const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
-      const ctx=canvas.getContext('2d');
-      ctx.strokeStyle='#'+color.toString(16).padStart(6,'0');
-      ctx.fillStyle=ctx.strokeStyle;ctx.globalAlpha=.28;
-      ctx.beginPath();ctx.arc(16,16,14,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.stroke();
-      for(let i=0;i<8;i++){
-        const a=i*Math.PI/4;
-        ctx.beginPath();ctx.moveTo(16,16);
-        ctx.lineTo(16+6*Math.cos(a+.4),16+6*Math.sin(a+.4));
-        ctx.lineTo(16+13*Math.cos(a),16+13*Math.sin(a));ctx.stroke();
+      // A world-space mesh follows the parent scale in the archived Three.js renderer.
+      const canvas=document.createElement('canvas');canvas.width=64;canvas.height=32;
+      const ctx=canvas.getContext('2d'),tint='#'+color.toString(16).padStart(6,'0');
+      ctx.fillStyle=tint;ctx.fillRect(0,0,64,32);
+      ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(0,0,64,32);
+      for(let x=0;x<64;x+=16){
+        for(const sign of [-1,1]){
+          ctx.strokeStyle=tint;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+8,16);
+          ctx.lineTo(x+3,16+sign*5);ctx.lineTo(x+10,16+sign*9);ctx.lineTo(x+8,16+sign*15);ctx.stroke();
+        }
+        ctx.fillStyle='white';ctx.fillRect(x+6,14,4,4);
       }
-      ctx.fillStyle='white';ctx.fillRect(14,14,4,4);
       const texture=new THREE.Texture(canvas);texture.needsUpdate=true;
       texture.magFilter=THREE.NearestFilter;textures.push(texture);
-      const label=new THREE.SpriteMaterial({map:texture,transparent:true,depthWrite:false});
-      materials.push(label);
-      const sprite=new THREE.Sprite(label);sprite.scale.set(2,2,1);group.add(sprite);
+      const material=new THREE.MeshBasicMaterial({map:texture});
+      materials.push(material);group.add(new THREE.Mesh(sphere,material));
     }
     shapes[kind]=group;
   }

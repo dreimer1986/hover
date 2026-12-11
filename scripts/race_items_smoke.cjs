@@ -32,6 +32,30 @@ const {chromium} = require('playwright-core');
           const play=sound.play.bind(sound);
           sound.play=(...args)=>{played.push(key);return play(...args);};
         }
+        // Measure the actual spawned pickup and fired projectile at a fixed distance.
+        // On this renderer a scaled parent around a Sprite can collapse to one pixel.
+        const renderer=g.renderer;
+        const capture=document.createElement('canvas');capture.width=256;capture.height=192;
+        const ctx=capture.getContext('2d',{willReadFrequently:true});
+        const camera=new THREE.PerspectiveCamera(60,4/3,1,10000);
+        function visiblePixels(kind,size){
+          const object=g.scene.children.find(m=>m.userData.kind===kind&&m.scale.x===size);
+          if(!object)throw Error('Missing '+kind+' at size '+size);
+          const scene=new THREE.Scene(),copy=object.clone();
+          copy.position.set(0,0,-700);
+          function sample(visible){
+            if(visible)scene.add(copy);
+            renderer.clear();renderer.render(scene,camera);
+            ctx.clearRect(0,0,256,192);ctx.drawImage(renderer.domElement,0,0,256,192);
+            return ctx.getImageData(0,0,256,192).data;
+          }
+          const background=sample(false),pixels=sample(true);
+          let count=0;
+          for(let i=0;i<pixels.length;i+=4){
+            if([0,1,2].some(channel=>Math.abs(pixels[i+channel]-background[i+channel])>18))count++;
+          }
+          return count;
+        }
         const random=Math.random;
         try{
           for(const [index,kind] of ['pulse','plasma','boost','slow','wall','shield','spring'].entries()){
@@ -43,6 +67,8 @@ const {chromium} = require('playwright-core');
                 g.scene.children.some(m=>m.geometry===Hover.Editor.schemeLoader.models[stock[0]].geometry&&m.position.x===home.x&&m.position.z===home.z);
               if(!visible)throw Error('Missing stock pickup '+kind);
             }
+            const weapon=kind==='pulse'||kind==='plasma';
+            if(Hover.retro&&weapon&&visiblePixels(kind,90)<150)throw Error('Pickup too small: '+kind);
             played.length=0;collect(home);
             if(kind==='pulse'||kind==='plasma'){
               const cue='OBT_'+kind.toUpperCase(),sound=Hover.audio.getSound(cue);
@@ -54,6 +80,7 @@ const {chromium} = require('playwright-core');
             const expected={pulse:'Pulse',plasma:'Plasma',boost:'Boost',slow:'Slow pulse',wall:'Wall',shield:'Shield',spring:'Spring'}[kind];
             if(!hud.innerText.includes(expected))throw Error('Slot did not show '+kind);
             c.position.copy(start);c.fire();tick(2);
+            if(Hover.retro&&weapon&&visiblePixels(kind,40)<30)throw Error('Projectile too small: '+kind);
             const sound={pulse:'ARC_PULSE',plasma:'ARC_PLASMA',boost:'SPEED_EN',wall:'SHIELD',shield:'INVIN_ST',spring:'JUMP_ST'}[kind];
             if(sound&&!played.includes(sound))throw Error('Missing '+sound);
             if(!hud.innerText.includes('Collect an item'))throw Error('Failed to consume '+kind);

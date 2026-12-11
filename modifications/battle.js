@@ -14,14 +14,11 @@
   pulse.innerHTML='<input id="battle-last-pulse" type="checkbox" checked> '+t('Letzter Puls ab drei Piloten','Last pulse with three or more pilots');
   const opponents=document.createElement('label'),count=document.createElement('select');count.id='battle-bots';
   opponents.textContent=t('KI-Gegner','AI opponents');for(let i=1;i<=6;i++)count.add(new Option(i,i));opponents.append(count);
-  const graphics=document.createElement('label'),retro=document.createElement('input');
-  retro.id='battle-retro';retro.type='checkbox';graphics.append(retro,' Retro');
   function previewUrl(maze,retro){return 'maps/previews/'+maze+'-'+(retro?'retro':'modern')+'.webp';}
-  function updatePreviews(){
-    for(const image of cards.querySelectorAll('img'))image.src=previewUrl(image.dataset.maze,retro.checked);
+  function updatePreviews(retro){
+    for(const image of cards.querySelectorAll('img'))image.src=previewUrl(image.dataset.maze,retro);
   }
-  retro.onchange=updatePreviews;
-  picker.append(heading,graphics,opponents,pulse,cards,back);document.body.append(picker);
+  picker.append(heading,opponents,pulse,cards,back);document.body.append(picker);
   const select=panel.querySelector('select');
   for(const option of select.options){
     const button=document.createElement('button'),image=document.createElement('img');
@@ -30,12 +27,12 @@
     button.onclick=async()=>{
       select.value=option.value;select.dispatchEvent(new Event('change'));
       picker.close();
-      try{await HoverMaps.startBattle(retro.checked,Number(option.value));}
+      try{await HoverMaps.startBattle(HoverEnhanced.controls.get('solo-retro').checked,Number(option.value));}
       catch(error){HoverEnhanced.controls.get('enhanced-unlock-message').textContent=error.message;}
     };
     cards.append(button);
   }
-  HoverEnhanced.startBattle=()=>{retro.checked=HoverEnhanced.controls.get('solo-retro').checked;updatePreviews();opponents.hidden=!HoverEnhanced.controls.get('solo-bots').checked;picker.showModal();cards.children[select.selectedIndex]?.focus();};
+  HoverEnhanced.startBattle=()=>{updatePreviews(HoverEnhanced.controls.get('solo-retro').checked);opponents.hidden=!HoverEnhanced.controls.get('solo-bots').checked;picker.showModal();cards.children[select.selectedIndex]?.focus();};
   const proto=Hover.views.GameView.prototype,init=proto.initialize;
   proto.initialize=function(){
     const result=init.call(this);

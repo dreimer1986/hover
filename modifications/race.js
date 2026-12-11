@@ -262,10 +262,10 @@
     const label=document.createElement('label'),input=document.createElement('input');
     input.type='checkbox';input.id=id;label.append(input,' '+text);return label;
   }
-  const graphics=raceToggle('race-retro','Retro'),opponents=raceToggle('race-bots',t('KI-Gegner','AI opponents'));
+  const opponents=raceToggle('race-bots',t('KI-Gegner','AI opponents'));
   const go=document.createElement('button'),back=document.createElement('button');
   go.id='race-launch';go.textContent=t('Rennen starten','Start race');back.textContent=t('Abbrechen','Cancel');back.onclick=()=>picker.close();
-  picker.append(heading,cupLabel,panel,lapLabel,graphics,opponents,items,damage,go,back);document.body.append(picker);
+  picker.append(heading,cupLabel,panel,lapLabel,opponents,items,damage,go,back);document.body.append(picker);
   const mapKey='hover-solo-map-enhanced-race',saved=sessionStorage.getItem(mapKey);
   if([...track.options].some(o=>o.value===saved))track.value=saved;
   const homePanel=panel.cloneNode(true),homeTrack=homePanel.querySelector('select');
@@ -275,7 +275,6 @@
   track.onchange=()=>{homeTrack.value=track.value;sessionStorage.setItem(mapKey,track.value);};
   api.startRace=()=>{
     panel.hidden=!api.levelUnlocked;cupLabel.hidden=api.levelUnlocked;
-    graphics.firstElementChild.checked=api.controls.get('solo-retro').checked;
     opponents.firstElementChild.checked=api.controls.get('solo-bots').checked;
     picker.showModal();(api.levelUnlocked?track:cup).focus();
   };
@@ -289,7 +288,7 @@
   async function launchRace(){
     if(window.HoverMultiplayer?.room)return alert(t('Bitte zuerst die Lobby verlassen.','Leave the lobby first.'));
     await HoverCrafts.ready;HoverAudio.unlock();
-    const retro=graphics.firstElementChild.checked;
+    const retro=api.controls.get('solo-retro').checked;
     Hover.retro=retro;await new Promise(resolve=>Hover.audio.loadSounds(resolve));
     Hover.settings.setIntroMessageShown(true);api.closeSection();Hover.router.navigate('time-trial',{trigger:false});
     Hover.router.setCurrentView(new Hover.views.GameView({mazeId:api.levelUnlocked?Number(track.value):cup.value==='original'?62:49,raceSeries:api.levelUnlocked?null:[],retro,raceDamage:items.firstElementChild.checked&&damage.firstElementChild.checked,raceItems:items.querySelector('input').checked,raceLaps:Number(laps.value),aiDifficulty:document.getElementById('modern-ai')?.value||'normal',raceBot:opponents.firstElementChild.checked,

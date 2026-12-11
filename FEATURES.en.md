@@ -112,6 +112,6 @@ The host selects weapon damage in the lobby. When creating a lobby the host can 
 
 ## Retro menus and Original Cup
 
-**Retro menu** on the home screen switches to a Windows 95 desktop theme. The same menus and controls remain available, including multiplayer and the workshop. The menu style sets the default graphics for new games. Race and Battle setup let you override it for one round. The Retro menu plays “Grid Select”. **Main menu** in the in-game toolbar returns to game selection.
+**Retro menu** on the home screen switches to a Windows 95 desktop theme. The same menus and controls remain available, including multiplayer and the workshop. The menu style sets the default graphics for new games. The shared Game options setting applies to flag hunt, racing and Battle. In Retro, pulse and plasma pickups and projectiles appear as coloured orbs with bright arcs. The Retro menu plays “Grid Select”. **Main menu** in the in-game toolbar returns to game selection.
 
 Each Original Cup circuit takes a longer route through the outer corridors. Narrower gates lead up a staircase, across an elevated checkpoint and off the far edge. Earlier course records are kept separate from times on the revised layout.
