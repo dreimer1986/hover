@@ -46,6 +46,12 @@ const {chromium}=require('playwright-core');
         HoverRetailDriving.wall(craft,new THREE.Vector3(1,0,0));
         const sideKick=craft.angle>0&&craft.turnRate>0;
         if(profile===Hover.Profiles.Normal){
+          craft.position.set(132382720/65536,96,0);craft.velocity.set(120,0,0);
+          craft.angle=-Math.PI/2;craft.turnRate=0;
+          for(let tick=0;tick<176;tick++)HoverRetailDriving.update(craft,.05,0,0);
+          if(craft.velocity.x*65536/20!==65131)throw Error('final moving tick diverged');
+          HoverRetailDriving.update(craft,.05,0,0);
+          if(craft.velocity.x||craft.position.x*65536!==163789369)throw Error('coast trace diverged');
           // Windows trace: displacement on the impact tick and its stored yaw.
           const step=Math.PI/(256*65536);
           craft.angle=-Math.PI/2-7699969*step;craft.turnRate=0;
