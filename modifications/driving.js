@@ -29,6 +29,8 @@
       craft.retailTime=(craft.retailTime||0)+dt;
       while(craft.retailTime+1e-9>=tick){
         craft.retailTime-=tick;
+        (craft.retailPrevious ||= craft.position.clone()).copy(craft.position);
+        craft.retailPreviousAngle=craft.angle;
         const block=craft.profile.retailBlock;
         const previous=craft.angle;
         const limit=fixed(craft.turnSpeed/radians);
@@ -43,6 +45,8 @@
           craft.retailThrustAngle=previous;
           craft.applyAccel(tick,Number(throttle)||0);
         }
+        (craft.retailEnd ||= craft.position.clone()).copy(craft.position);
+        craft.retailEndAngle=craft.angle;
       }
     },
     jump(craft){
@@ -107,6 +111,24 @@
     }
   };
   const proto=Hover.views.GameView.prototype,init=proto.initGame;
+  const ready=proto.onGameReady;
+  proto.onGameReady=function(){
+    const result=ready.apply(this,arguments),game=this.game,draw=game.draw;
+    game.draw=function(dt){
+      const craft=game.spectatorCraft||game.craft;
+      if(!craft.retailEnd||!craft.position.equals(craft.retailEnd)||craft.angle!==craft.retailEndAngle)
+        return draw.call(this,dt);
+      // The camera shares the simulation position. Restore it before another
+      // controller, network snapshot or physics tick can observe the render pose.
+      const alpha=Math.max(0,Math.min(1,craft.retailTime/tick));
+      craft.position.copy(craft.retailPrevious).lerp(craft.retailEnd,alpha);
+      const delta=craft.retailEndAngle-craft.retailPreviousAngle;
+      craft.angle=craft.retailPreviousAngle+alpha*Math.atan2(Math.sin(delta),Math.cos(delta));
+      try{return draw.call(this,dt);}
+      finally{craft.position.copy(craft.retailEnd);craft.angle=craft.retailEndAngle;}
+    };
+    return result;
+  };
   proto.initGame=function(){
     const opts=this.options;
     opts.retailHandling=opts.gameId?!!window.HoverMultiplayer?.room?.retailHandling:

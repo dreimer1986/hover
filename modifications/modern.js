@@ -153,6 +153,7 @@
   };
   function setMenuTheme(retro,remember=true){
     root.classList.toggle('retro-menu',retro);
+    if(!Hover.router?.currentView?.game)Hover.retro=retro;
     $('solo-retro').checked=retro;
     for(const listener of themeListeners)listener(retro);
     menuTheme.textContent=retro?(hoverLocale.lang==='de'?'Modernes Menü':'Modern menu'):(hoverLocale.lang==='de'?'Retro-Menü':'Retro menu');

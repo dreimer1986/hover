@@ -173,6 +173,26 @@
     craft.maxSpeed=Math.max(1832/20,Math.min(2015/20,state.base.maxSpeed*state.factor));
     craft.acceleration=state.base.acceleration*state.factor;
   }
+  // These three ribbon circuits have one drivable surface per X/Z position.
+  // Probe from above so a hull below a tread can still find the road.
+  const roadProbe=new THREE.Vector3();
+  function keepOnRoad(c,previous,gate){
+    if(c.raceOut||c.raceFinished)return;
+    const floor=p=>c.world.getGroundHeightBelowPoint(roadProbe.set(p.x,8192,p.z));
+    let height=floor(c.position);
+    if(height!==-1000&&c.position.y>height)return;
+    if(height===-1000){
+      if(floor(previous)!==-1000)c.position.copy(previous);
+      else c.position.set(gate.x,gate.height+96,gate.z);
+      c.velocity.set(0,0,0);
+      height=floor(c.position);
+    }
+    if(height!==-1000&&c.position.y<=height){
+      c.position.y=height+96;
+      c.velocity.y=Math.max(0,c.velocity.y);
+    }
+    c.lastPosition.copy(c.position);
+  }
   function driver(controller,difficulty) {
     const c=controller.craft||controller.craftObj;
     tune(c);
@@ -208,6 +228,7 @@
       const scale=offset/(1+before.dx*after.dx+before.dz*after.dz);
       return point(p.X+scale*(before.dz+after.dz),p.Z-scale*(before.dx+after.dx));
     });
+    const guarded=!!tracks.get(course.id)?.scenery,previous=new THREE.Vector3();
     const pace={easy:.88,normal:.99,hard:1}[difficulty]||.99;
     const cornerSpeed={easy:670,normal:850,hard:960}[difficulty]||850;
     controller.update=function(dt){
@@ -220,7 +241,9 @@
       const desired=Math.atan2(-(dx/distance*limit-c.velocity.x*.78),-(dz/distance*limit-c.velocity.z*.78));
       const delta=Math.atan2(Math.sin(desired-c.angle),Math.cos(desired-c.angle));
       const steer=Math.max(-1,Math.min(1,-2.8*(delta-c.turnRate*2.6)));
+      if(guarded)previous.copy(c.position);
       c.update(dt,steer,Math.abs(delta)<.95&&speed<limit?1:0);
+      if(guarded)keepOnRoad(c,previous,gates[(target+size-1)%size]);
     };
   }
   function finishBanner(retro){
@@ -499,6 +522,7 @@
       }
       let ret;
       try{ret=update.call(this,dt);}finally{for(const [craft,speed,acceleration] of boosted){craft.maxSpeed=speed;craft.acceleration=acceleration;}}
+      if(scenery)keepOnRoad(g.craft,previous,gates[run.count?((run.count-1)%size):0]);
       if(run.clock)elapsed=run.clock.elapsed+(performance.now()-run.clock.at)/1000;
       else if(grid||run.count>0)elapsed+=dt;
       for(const b of bots){

@@ -20,7 +20,7 @@ Before split-screen play, select a device for each pilot. Each controller belong
 
 Retro settings offer the classic drawn view and separate browser windows. The same dialog includes the Windows and Linux desktop downloads. Both open the NAS edition and support online lobbies. [Setup](README.en.md#play-online-in-native-desktop-windows)
 
-**Original craft handling** applies to the next solo game. **Windows 1995** uses 50 ms steps for thrust, coasting, steering, drift correction and wall impacts using the Windows parameters of the three original craft. **Web 2013** is the default. Both Modern and Retro use the selection, and races derive their tuned values from the chosen base profile. Custom craft keep their workshop values. In multiplayer the host selects the profile. Records and race ghosts are kept separately. [Measurements and comparison](docs/CTF-1995.en.md)
+**Original craft handling** applies to the next solo game. **Windows 1995** uses 50 ms steps for thrust, coasting, steering, drift correction and wall impacts using the Windows parameters of the three original craft. The camera interpolates between steps at the display frame rate. **Web 2013** is the default. Both Modern and Retro use the selection, and races derive their tuned values from the chosen base profile. Custom craft keep their workshop values. In multiplayer the host selects the profile. Records and race ghosts are kept separately. [Measurements and comparison](docs/CTF-1995.en.md)
 
 ## Training and workshop
 
