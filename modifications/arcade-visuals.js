@@ -27,8 +27,7 @@ function hoverItemModels(colors){
       // A world-space mesh follows the parent scale in the archived Three.js renderer.
       const canvas=document.createElement('canvas');canvas.width=64;canvas.height=32;
       const ctx=canvas.getContext('2d'),tint='#'+color.toString(16).padStart(6,'0');
-      ctx.fillStyle=tint;ctx.fillRect(0,0,64,32);
-      ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(0,0,64,32);
+      ctx.fillStyle=tint;ctx.globalAlpha=.16;ctx.fillRect(0,0,64,32);ctx.globalAlpha=1;
       for(let x=0;x<64;x+=16){
         for(const sign of [-1,1]){
           ctx.strokeStyle=tint;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+8,16);
@@ -38,7 +37,7 @@ function hoverItemModels(colors){
       }
       const texture=new THREE.Texture(canvas);texture.needsUpdate=true;
       texture.magFilter=THREE.NearestFilter;textures.push(texture);
-      const material=new THREE.MeshBasicMaterial({map:texture});
+      const material=new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false});
       materials.push(material);group.add(new THREE.Mesh(sphere,material));
     }
     shapes[kind]=group;

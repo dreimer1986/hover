@@ -90,6 +90,15 @@ courses = [json.loads((modified / name).read_text()) for name in ('race-course.j
 courses.extend(json.loads((modified / 'race-originals.json').read_text()))
 race = modified / 'race.js'
 race.write_text(race.read_text().replace('/* COURSE */ null', json.dumps(courses)))
+# Transparent sprite texels must not occlude scenery drawn later by Three.js.
+game = modified / 'scripts/game.cbbb14d7.js'
+sprite_color = 'gl_FragColor = texture2D(textureUniform, vec2(vUV.s, vUV.t));'
+code = game.read_text()
+start = code.index('ja.prototype.FRAGMENT_SHADER=')
+end = code.index('ja.prototype.shaderName="SpriteBoard"', start)
+shader = code[start:end]
+assert shader.count(sprite_color) == 1
+game.write_text(code[:start] + shader.replace(sprite_color, sprite_color + ' if (gl_FragColor.a < 0.01) discard;') + code[end:])
 # Version the lazily loaded converter as well as the initial UI scripts.
 library = modified / 'craft-library.js'
 if library.exists():
@@ -115,7 +124,7 @@ else:
 # Version the new UI files so a refreshed page cannot reuse an older cached UI.
 for page in [output / 'index.html', modified / 'index.html']:
     html = page.read_text()
-    for url in ['style.css', 'timeline.js', 'locale.js', 'mobile.js', '../../locale.js', '../../mobile.js', 'modern.js', 'modern.css', 'score.js', 'audio.js', 'flag-placement.js', 'enhanced.js', 'extras.js', 'input.js', 'craft-validation.js', 'race-profile.js', 'craft-library.js', 'results.js', 'camera.js', 'multiplayer.js', 'preferences.js', 'controls.js', 'practice.js', 'records.js', 'backup.js', 'navigation.js', 'map-format.js', 'ai-settings.js', 'map-ai.js', 'neon-lighting.js', 'maps.js', 'race-scenery.js', 'race-pacing.js', 'ghost.js', 'charge-lane.js', 'race.js', 'battle.js', 'arcade-visuals.js', 'arcade.js', 'split-seat.js']:
+    for url in ['scripts/game.cbbb14d7.js', 'style.css', 'timeline.js', 'locale.js', 'mobile.js', '../../locale.js', '../../mobile.js', 'modern.js', 'modern.css', 'score.js', 'audio.js', 'flag-placement.js', 'enhanced.js', 'extras.js', 'input.js', 'craft-validation.js', 'race-profile.js', 'craft-library.js', 'results.js', 'camera.js', 'multiplayer.js', 'preferences.js', 'controls.js', 'practice.js', 'records.js', 'backup.js', 'navigation.js', 'map-format.js', 'ai-settings.js', 'map-ai.js', 'neon-lighting.js', 'maps.js', 'race-scenery.js', 'race-pacing.js', 'ghost.js', 'charge-lane.js', 'race.js', 'battle.js', 'arcade-visuals.js', 'arcade.js', 'split-seat.js']:
         asset = (page.parent / url).resolve()
         if asset.is_file() and asset.is_relative_to(output):
             version = hashlib.sha256(asset.read_bytes()).hexdigest()[:12]

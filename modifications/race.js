@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const courses = /* COURSE */ null;
+  for(const course of courses)if(course.source)course.name=HoverResults.arenaName(course.id);
   const api = HoverEnhanced;
   const t = (de, en) => hoverLocale.lang === 'de' ? de : en;
   const point = (X, Z, Y = 0) => ({X, Y, Z});

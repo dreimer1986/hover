@@ -42,7 +42,7 @@
     <p id="mp-status" role="status" aria-live="polite"></p>`;
   const $=id=>panel.querySelector('#'+id)||document.getElementById(id)||HoverEnhanced.controls.get(id);
   $('modern-launcher').querySelector('.modern-card').appendChild(panel);
-  const comfort=document.createElement('div');comfort.id='mp-comfort';comfort.innerHTML=`<button id="mp-ready">${t('Bereit','Ready')}</button><label>${t('Kartenabstimmung','Map vote')}<select id="mp-vote"><option value="44">1 · City</option><option value="46">2 · Sewer</option><option value="47">3 · Castle</option><option value="48">4 · Neon Causeway</option><option value="49">⏱ Switchback Circuit · ${t('Flach','Flat')}</option><option value="50">⏱ Skyline Viaduct · ${t('Treppe','Stairs')}</option></select></label><button id="mp-vote-send">${t('Abstimmen','Vote')}</button><label>${t('Kartenrotation (Gastgeber)','Map rotation (host)')}<select id="mp-rotation"><option value="">${t('Aus','Off')}</option><option value="44,46,47,48">1 → 2 → 3 → 4</option><option value="48,47,46,44">4 → 3 → 2 → 1</option></select></label><p id="mp-vote-status"></p>`;
+  const comfort=document.createElement('div');comfort.id='mp-comfort';comfort.innerHTML=`<button id="mp-ready">${t('Bereit','Ready')}</button><label>${t('Kartenabstimmung','Map vote')}<select id="mp-vote"><option value="44">1 · ${t('Stadt','City')}</option><option value="46">2 · ${t('Kanalisation','Sewer')}</option><option value="47">3 · ${t('Burg','Castle')}</option><option value="48">4 · Neon Causeway</option><option value="49">⏱ Switchback Circuit · ${t('Flach','Flat')}</option><option value="50">⏱ Skyline Viaduct · ${t('Treppe','Stairs')}</option></select></label><button id="mp-vote-send">${t('Abstimmen','Vote')}</button><label>${t('Kartenrotation (Gastgeber)','Map rotation (host)')}<select id="mp-rotation"><option value="">${t('Aus','Off')}</option><option value="44,46,47,48">1 → 2 → 3 → 4</option><option value="48,47,46,44">4 → 3 → 2 → 1</option></select></label><p id="mp-vote-status"></p>`;
   $('mp-discipline').after(comfort);
   const battleArenas=['Neon Battle Arena',t('Stadt','City'),t('Kanalisation','Sewer'),t('Burg','Castle'),'Neon Causeway'];
   for(const id of ['mp-arena','mp-vote']){battleArenas.forEach((name,i)=>$(id).add(new Option('Battle · '+name,51+i)));$(id).add(new Option('Battle · Skyline Gardens',59));$(id).add(new Option(t('Battle · Rangierbahnhof','Battle · Freight Yard'),61));$(id).add(new Option(t('⏱ Gezeitenkraftwerk','⏱ Tidal Power Station'),60));};
@@ -60,8 +60,9 @@
   $('mp-room').after(roundReport);
   $('mp-rotation').add(new Option(t('Rennserie · Switchback → Skyline','Race series · Switchback → Skyline'),'49,50'));
   $('mp-rotation').add(new Option('Horizon Cup','49,50,60'));
-  const originalTracks=['City Run','Sewer Sprint','Castle Circuit','Neon District'];
-  for(const id of ['mp-arena','mp-vote'])originalTracks.forEach((name,i)=>$(id).add(new Option('⏱ '+name,62+i)));
+  for(const id of ['mp-arena','mp-vote']){
+    for(const maze of [62,63,64,65])$(id).add(new Option('⏱ '+HoverResults.arenaName(maze),maze));
+  }
   $('mp-rotation').add(new Option('Original Cup','62,63,64,65'));
   let pendingMap=null,sessionMap=null;
   let flagArena=44,raceArena=50,battleArena=51;
@@ -226,7 +227,7 @@
     for(const o of $('mp-rotation').options)o.hidden=!!o.value&&(discipline(Number(o.value.split(',')[0]))!==discipline(room.maze)||racing&&room.arcadeVersion<2||o.value.includes('60')&&room.arcadeVersion<4||o.value.startsWith('62')&&(room.arcadeVersion||0)<7);
     $('mp-rotation').parentNode.hidden=battle;
     $('mp-rotation').disabled=!host||!waiting||busy;$('mp-rotation').value=(room.rotation||[]).join(',');$('mp-vote-send').disabled=$('mp-vote').disabled=!waiting||(racing&&!!room.rotation?.length);
-    $('mp-vote-status').textContent=Object.entries(room.votes||{}).map(([id,map])=>(room.players.find(p=>p.id===id)?.name||'?')+': '+({44:1,46:2,47:3,48:4,49:'Switchback Circuit',50:'Skyline Viaduct',59:'Skyline Gardens',60:'Tidal Power Station',61:'Freight Yard'}[map]||battleArenas[map-51])).join(' · ');
+    $('mp-vote-status').textContent=Object.entries(room.votes||{}).map(([id,map])=>(room.players.find(p=>p.id===id)?.name||'?')+': '+(Number(map)===room.sharedMap?.id?room.sharedMap.name:HoverResults.arenaName(map))).join(' · ');
     $('mp-host-settings').hidden=!host;$('mp-bots-apply').hidden=!host;
     for(const id of ['mp-bots-red','mp-bots-blue','mp-ai','mp-bots-apply'])$(id).disabled=!host||!waiting||busy;
     $('mp-bots-red').value=room.players.filter(p=>p.bot&&p.team==='RED').length;
