@@ -18,7 +18,7 @@
         const tr=body.insertRow();
         for(const key of keys){
           let value=row[key];
-          if(key==='time')value=row.dnf?t('Ausgeschieden','DNF'):Number.isFinite(value)?value.toFixed(2)+' s':t('Unterwegs','Racing');
+          if(key==='time')value=row.dnf?t('Ausgeschieden','DNF'):row.stopped?t('Rennen beendet','Race ended'):Number.isFinite(value)?value.toFixed(2)+' s':t('Unterwegs','Racing');
           if(key==='team')value=value==='RED'?t('Rot','Red'):t('Blau','Blue');
           if(key==='damage')value=Math.round(value||0);
           tr.insertCell().textContent=value??'–';
@@ -27,7 +27,7 @@
       return el;
     }
     const result=table(columns[mode],rows);
-    result.createCaption().textContent=mode==='race'&&rows.some(r=>r.time==null&&!r.dnf)?t('Zieleinlauf','Finishers'):t('Rundenergebnis','Round results');
+    result.createCaption().textContent=mode==='race'&&rows.some(r=>r.time==null&&!r.dnf&&!r.stopped)?t('Zieleinlauf','Finishers'):t('Rundenergebnis','Round results');
     container.replaceChildren(result);
     if(series){
       const title=document.createElement('strong');

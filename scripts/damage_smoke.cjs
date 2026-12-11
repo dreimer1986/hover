@@ -44,6 +44,9 @@ const assert=require('node:assert/strict');
         place(lane.halfLength+50,0);tick(1);const after=testPilots.player.health;tick(60);
         if(testPilots.player.health!==after)throw Error('Healing away from strip');
         testPilots.player.health=20;shoot('pulse');tick(2);
+        if(!g.wreckCameraPosition||g.spectatorCraft)throw Error('Missing wreck view immediately after elimination');
+        g.draw(0);if(g.chaseMesh.visible)throw Error('Intact ship visible at wreck');
+        tick(240);if(g.spectatorCraft||HoverRace.simulating||!document.querySelector('#race-hud .hover-ceremony'))throw Error('Solo race did not end at elimination');
         return {healed,dead:testPilots.player.health,out:c.raceOut,report:document.querySelector('#race-hud').innerText,
           explosion:Hover.audio.getSound('ARC_EXPLOSION').buffer.duration};
       });

@@ -104,7 +104,7 @@ On the final lap, each course switches to its faster arrangement. City keeps its
 
 ## Racing with weapon damage
 
-Select **Race**, enable items and select **Weapon damage and repair lane**. Each weapon pickup supplies one shot. Pulse deals 25 damage, plasma 40. Walls and boost cost no energy. Each ten lost energy points reduce top speed by one percent. At zero energy the ship explodes, leaves wreckage and scores zero for that circuit. Other pilots can finish the race. Eliminated Battle ships also leave wreckage.
+Select **Race**, enable items and select **Weapon damage and repair lane**. Each weapon pickup supplies one shot. Pulse deals 25 damage, plasma 40. Walls and boost cost no energy. Each ten lost energy points reduce top speed by one percent. At zero energy the ship explodes, leaves wreckage and scores zero for that circuit. In single player, elimination ends the run immediately and shows the results. In multiplayer, the eliminated pilot sees their wreck for three seconds before spectating a racer still on the course. Eliminated Battle ships also leave wreckage.
 
 In this variant the marked lane continuously restores energy during a pass. Flying its full length at 1,920 course units per second restores about 75 of 100 points. A slower pass restores more, up to 100. In the Original Cup the courses omit the steering pads.
 

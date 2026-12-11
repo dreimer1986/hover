@@ -248,7 +248,7 @@
     active={receive,use,driveBot};
     const update=g.updatePhysics;
     g.updatePhysics=function(dt){
-      if(ended)return;
+      if(ended||(!mp&&damageRace&&g.craft.raceOut&&!HoverRace.simulating))return;
       elapsed+=dt;
       const field=members(),local=field.filter(m=>m.id===own||host&&m.bot);
       const positions=local.map(m=>m.craft.position.clone());
@@ -284,6 +284,7 @@
           if(!wrecks.has(m.id))m.craft.isVisible=()=>false;
           if(m.craft.mesh)m.craft.mesh.visible=false;
           if(!wrecks.has(m.id)){
+            if(damageRace&&m.id===own)g.wreckCameraPosition=new THREE.Vector3(...pilot.wreck);
             wrecks.set(m.id,hoverWreck(g,pilot.wreck,ids.indexOf(m.id)));
             Hover.audio.getSound('ARC_EXPLOSION').play();
           }

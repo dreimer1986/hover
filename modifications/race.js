@@ -307,7 +307,7 @@
     if(!route)throw Error(t('Eine Rennlinie mit mindestens drei Punkten zeichnen.','Draw a racing line with at least three points.'));
     const old=tracks.get(id);old?.risers.dispose();old?.deck.dispose();
     tracks.set(id,buildTrack({id,name:entry.data.name,laps:3,corners:route.map(p=>[p.X,p.Z]),heights:route.map(p=>p.Y),widths:route.map(p=>p.width)},true));
-  },pickupPositions:()=>gates.map(g=>point(g.x,g.z,g.height+96)),get simulating(){return !!active&&!active.locked;},get driving(){return active&&!active.locked&&(active.mp||active.finish===null);},finished(id){return !!active?.finishedIds?.has(id);},advance,driver,tune,recover,
+  },pickupPositions:()=>gates.map(g=>point(g.x,g.z,g.height+96)),get simulating(){return !!active&&!active.locked&&!active.soloEnded;},get driving(){return active&&!active.locked&&!active.soloEnded&&(active.mp||active.finish===null);},finished(id){return !!active?.finishedIds?.has(id);},advance,driver,tune,recover,
     lights(delay,grid){gridSignal={green:performance.now()+delay*1000,grid};},
     field(rows,elapsed){
       if(!active)return;
@@ -394,6 +394,7 @@
     const report=document.createElement('div');report.className='round-report';hud.append(report);
     const spectator=document.createElement('div');hud.append(spectator);
     const watch=HoverResults.watch(g,spectator);
+    let wreckViewSeconds=0;
     this.clearRaceResults=()=>{report.remove();spectator.remove();g.spectatorCraft=null;};
     const collision=g.world.checkCraftCollisions;
     g.world.checkCraftCollisions=function(craft,...args){
@@ -432,6 +433,7 @@
     hud.hidden=false;homeButton.hidden=true;
     const update=g.updatePhysics;
     g.updatePhysics=function(dt){
+      if(run.soloEnded)return;
       const grid=mp?gridSignal?.grid:!!bots.length;
       const remaining=mp?(gridSignal?(gridSignal.green-performance.now())/1000:0):countdown;
       run.locked=remaining>0||(mp&&!g.connected);
@@ -526,14 +528,19 @@
       }
       if(done){
         const ordered=entries.sort((a,b)=>Number(!!a.craft?.raceOut)-Number(!!b.craft?.raceOut)||(a.time??Infinity)-(b.time??Infinity)||(b.craft?.raceOut||0)-(a.craft?.raceOut||0));
-        HoverResults.show(report,'race',ordered.map((p,i)=>({name:p.name,rank:Number.isFinite(p.time)?i+1:null,time:p.time,dnf:!!p.craft?.raceOut})));
-        watch(ordered.filter(p=>p.id!==localId&&!Number.isFinite(p.time)&&p.craft&&!p.craft.raceOut));
-        if(!mp&&!run.recorded&&ordered.every(p=>Number.isFinite(p.time)||p.craft?.raceOut)){
+        HoverResults.show(report,'race',ordered.map((p,i)=>({name:p.name,rank:Number.isFinite(p.time)?i+1:null,time:p.time,dnf:!!p.craft?.raceOut,stopped:!mp&&!!g.craft.raceOut&&!Number.isFinite(p.time)})));
+        const soloOut=!mp&&!!g.craft.raceOut;
+        if(mp&&g.craft.raceOut)wreckViewSeconds+=dt;
+        if(!g.craft.raceOut||wreckViewSeconds>=3){
+          watch(ordered.filter(p=>p.id!==localId&&!Number.isFinite(p.time)&&p.craft&&!p.craft.raceOut));
+        }
+        if(!mp&&!run.recorded&&(soloOut||ordered.every(p=>Number.isFinite(p.time)||p.craft?.raceOut))){
+          run.soloEnded=soloOut;
           run.recorded=true;
           const levels=[...(thisView.options.raceSeries||[]),{name:thisView.options.customMapName||course.name,
-            pilots:ordered.map((p,i)=>({id:p.id,name:p.name,points:p.craft?.raceOut?0:ordered.length-i,ship:HoverResults.profileKey(p.craft.profile||g.craftProfile)}))}];
+            pilots:ordered.map((p,i)=>({id:p.id,name:p.name,points:Number.isFinite(p.time)?ordered.length-i:0,ship:HoverResults.profileKey(p.craft.profile||g.craftProfile)}))}];
           const seriesCourses=courses.filter(c=>!!c.source===!!course.source);
-          const nextCourse=thisView.options.raceSeries && seriesCourses[seriesCourses.indexOf(course)+1];
+          const nextCourse=!soloOut && thisView.options.raceSeries && seriesCourses[seriesCourses.indexOf(course)+1];
           if(nextCourse){
             standing.textContent=t('Nächste Strecke','Next circuit')+' · '+nextCourse.name;
             thisView.nextRaceTimer=setTimeout(()=>{

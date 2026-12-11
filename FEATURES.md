@@ -104,7 +104,7 @@ Zum Beginn der letzten Runde wechselt jede Strecke zur schnelleren Musikfassung.
 
 ## Rennen mit Waffenschaden
 
-Unter **Rennen** die Items aktivieren und **Waffenschaden und Reparaturspur** auswählen. Jede eingesammelte Waffe hat einen Schuss. Der Impuls verursacht 25, Plasma 40 Schaden. Wandtreffer und Schub kosten keine Energie. Je zehn verlorene Energiepunkte sinkt das Höchsttempo um ein Prozent. Bei null Energie explodiert das Schiff, hinterlässt Schrott und erhält für diese Strecke null Punkte. Die übrigen Piloten können zu Ende fahren. Auch im Battle hinterlassen ausgeschaltete Schiffe ein Wrack.
+Unter **Rennen** die Items aktivieren und **Waffenschaden und Reparaturspur** auswählen. Jede eingesammelte Waffe hat einen Schuss. Der Impuls verursacht 25, Plasma 40 Schaden. Wandtreffer und Schub kosten keine Energie. Je zehn verlorene Energiepunkte sinkt das Höchsttempo um ein Prozent. Bei null Energie explodiert das Schiff, hinterlässt Schrott und erhält für diese Strecke null Punkte. Im Einzelspieler endet der Lauf sofort mit der Auswertung. Im Multiplayer sieht der ausgeschiedene Pilot drei Sekunden lang sein Wrack und schaut danach einem noch fahrenden Piloten zu. Auch im Battle hinterlassen ausgeschaltete Schiffe ein Wrack.
 
 In dieser Variante repariert die markierte Spur das Schiff während der Durchfahrt. Bei 1.920 Streckeneinheiten pro Sekunde bringt die volle Spurlänge etwa 75 von 100 Punkten. Wer langsamer fährt, erhält mehr, höchstens bis zur vollen Energie. Im Original Cup entfallen die Kacheln, die das Schiff drehen.
 
