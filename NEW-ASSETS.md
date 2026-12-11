@@ -58,3 +58,5 @@ Patrick de Arteaga · [Action music](https://patrickdearteaga.com/en/action-musi
 Die neuen Stücke wurden in AAC umgewandelt. Die Schlussrunden-Arrangements stammen von MintoDog. City verwendet das archivierte Hover-Thema und für die Schlussrunde eine um 18 % beschleunigte Bearbeitung mit gleicher Tonhöhe.
 
 „Grid Select“ ist ein eigens für das Retro-Menü komponierter Chiptune mit 136 BPM. Die 14 Battle-Vorschaubilder stammen aus den sieben spielbaren Arenen, jeweils in Modern und Retro.
+
+Die vier Waffenbilder im Battle-Cockpit zeigen die Impuls- und Plasmakugeln aus dem Spielrenderer in Modern und Retro.

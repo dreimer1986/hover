@@ -84,6 +84,21 @@
       }
     }
     const info=document.createElement('span'),home=document.createElement('button');info.className='weapon-name';hud.append(info,home);
+    const icon=document.createElement('img'),ammo=document.createElement('small');
+    let shownKind=null,shownAmmo=0;
+    function showWeapon(kind,count){
+      if(kind!==shownKind){
+        shownKind=kind;
+        info.replaceChildren();
+        if(kind){
+          icon.src='weapon-icons/'+kind+(Hover.retro?'-retro':'')+'.png';
+          icon.alt=names[kind];info.title=names[kind];
+          info.append(icon,ammo);
+        }else info.removeAttribute('title');
+      }
+      if(kind&&count!==shownAmmo)ammo.textContent='×'+count;
+      shownAmmo=count;
+    }
     if(!battle){
       const label=document.createElement('b');label.textContent='Item';hud.prepend(label);
     }
@@ -331,8 +346,9 @@
             Hover.audio.getSound('ARC_EXPLOSION').play();
           }
         }}
-      const bag=state.pilots[own],weapon=bag.kind?names[bag.kind]+(bag.ammo?' × '+bag.ammo:''):battle?'':t('Item einsammeln','Collect an item');
-      info.textContent=weapon;
+      const bag=state.pilots[own];
+      if(battle)showWeapon(bag.kind,bag.ammo);
+      else info.textContent=bag.kind?names[bag.kind]+(bag.ammo?' × '+bag.ammo:''):t('Item einsammeln','Collect an item');
       const heldEffect=!battle&&['boost','slow','shield'].includes(bag.kind)?bag.kind:'';
       if(frame.dataset.heldEffect!==heldEffect)frame.dataset.heldEffect=heldEffect;
       for(const [sound,count] of Object.entries(bag.sounds||{})){

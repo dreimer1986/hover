@@ -60,3 +60,5 @@ Patrick de Arteaga · [Action music](https://patrickdearteaga.com/en/action-musi
 The new tracks were transcoded to AAC. MintoDog supplied the final-lap arrangements. City uses the archived Hover theme and a pitch-preserving 18% faster edit for the final lap.
 
 “Grid Select” is an original 136 BPM chiptune composed for the Retro menu. The 14 Battle previews were captured from the seven playable arenas in both Modern and Retro graphics.
+
+The four Battle cockpit weapon icons show the pulse and plasma pickups captured from the Modern and Retro game renderer.

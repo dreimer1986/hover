@@ -358,7 +358,7 @@ html:not(.modern-wide) .modern #dash-top { transform:scale(var(--preference-hud,
 .podium-retro td,.podium-retro th { border-bottom:1px solid #808080; }
 html:not(.modern-wide) #hud :is(#race-hud,#battle-hud) { position:absolute; top:.5rem; max-width:90%; box-sizing:border-box; }
 /* One translucent surface for the live status, including the nested race item slot. */
-#hud { --arcade-status-bg:rgba(11,21,40,.8); }
+#hud { --arcade-status-bg:rgba(11,21,40,.48); }
 #hud :is(#race-hud,#battle-hud):not(:has(.hover-ceremony)) {
   background:var(--arcade-status-bg); color:white; border:0;
 }
@@ -405,11 +405,38 @@ html:not(.modern-wide) #hud.modern :is(#race-hud,#battle-hud):not(:has(.round-re
 html:not(.modern-wide) #hud.retro :is(#race-hud,#battle-hud):not(:has(.round-report:not(:empty))) {
   left:30.875%; top:1.5%; width:35.625%; min-height:14%; transform:none;
 }
-/* Cut the old lettering out of the bitmap so the live panel has no opaque backing. */
-html:not(.modern-wide) #hud.retro:has(#race-hud:not([hidden]),#battle-hud > .weapon-name:not(:empty)) #dash_top {
-  mask-image:linear-gradient(to right,black 30.875%,transparent 30.875% 66.5%,black 66.5%),
-             linear-gradient(to bottom,black 7.5%,transparent 7.5% 71.5%,black 71.5%);
+/* Keep the cockpit bitmap intact. With a weapon equipped, fit its engraved
+   name into the right part of the same metal plate, beside the item slot. */
+html:not(.modern-wide) .battle-view #hud.retro:has(.weapon-name img) #dash_top::before,
+html:not(.modern-wide) .battle-view #hud.retro:has(.weapon-name img) #dash_top::after {
+  content:''; position:absolute; pointer-events:none; background-image:inherit;
 }
+html:not(.modern-wide) .battle-view #hud.retro:has(.weapon-name img) #dash_top::before {
+  left:30.875%; top:8%; width:35.625%; height:63%;
+  background-size:275% 1600%; background-position:47.5% 12%;
+}
+html:not(.modern-wide) .battle-view #hud.retro:has(.weapon-name img) #dash_top::after {
+  left:40.8%; top:17%; width:25.5%; height:45%;
+  background-size:275% auto; background-position:47.5% 23%; background-repeat:no-repeat;
+}
+#battle-hud .weapon-name:has(img) {
+  display:inline-grid; place-items:center; position:relative; vertical-align:middle;
+  width:3.75rem; height:3.75rem; box-sizing:border-box;
+  background:var(--arcade-status-bg); border:2px solid #839bad; border-radius:5px;
+}
+#battle-hud .weapon-name img { width:92%; height:92%; object-fit:contain; }
+.retro #battle-hud .weapon-name:has(img) { border:2px outset #beb79d; border-radius:0; }
+.retro #battle-hud .weapon-name img { image-rendering:pixelated; }
+#battle-hud .weapon-name small {
+  position:absolute; right:1px; bottom:0; color:white; background:#101723;
+  padding:0 2px; font:bold 12px/1.1 monospace;
+}
+#hud #battle-hud:has(.weapon-name img):not(:has(.round-report:not(:empty))) {
+  background:transparent; padding:0;
+}
+#battle-hud:has(.weapon-name img) > .arcade-energy { background:var(--arcade-status-bg); padding:2px 6px; }
+html:not(.modern-wide) #hud.retro #battle-hud:has(.weapon-name img) { justify-content:flex-start; padding-left:7px; }
+html:not(.modern-wide) #hud.modern #battle-hud .weapon-name:has(img) { width:50px; height:50px; }
 html:not(.modern-wide) #hud :is(#race-hud,#battle-hud):has(.hover-ceremony) { top:48%; transform:translate(-50%,-50%); width:min(30rem,90%); }
 #hud :is(#race-hud,#battle-hud):has(.podium-retro) { color:black; background:silver; border:2px outset #ddd; font:bold 12px/1.3 Tahoma,sans-serif; text-shadow:none; }
 #gameContainer > .flag-ceremony { position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); margin:0; max-height:80%; max-width:90%; z-index:9999; pointer-events:auto; }

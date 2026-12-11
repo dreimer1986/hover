@@ -59,14 +59,20 @@ const {chromium} = require('playwright-core');
           }
           const box=page.locator('#'+mode+'-hud');
           await box.waitFor();
-          const bg=await box.evaluate(el=>getComputedStyle(el).backgroundColor);
+          const surface=mode==='battle'?box.locator('.weapon-name'):box;
+          const bg=await surface.evaluate(el=>getComputedStyle(el).backgroundColor);
           assert.equal(bg,background??=bg);
-          assert.match(bg,/0\.8\)/);
+          assert.match(bg,/0\.48\)/);
           if(mode==='battle'){
-            assert.match(await box.innerText(),/Impuls|Pulse/i);
+            const icon=box.locator('.weapon-name img');
+            await icon.evaluate(im=>im.decode());
+            assert.equal(await icon.getAttribute('alt'),'Impuls');
+            assert.equal(await box.locator('.weapon-name small').innerText(),'×14');
+            assert.equal(await box.evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
             assert.doesNotMatch(await box.innerText(),/Feder|Wand/);
             assert.deepEqual(await page.evaluate(()=>{const c=Hover.router.currentView.game.craft;return [c.getSpringCount(),c.getWallCount()];}),[2,1]);
           }else assert.equal(await page.locator('#race-item-hud').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+          if(retro&&!wide)assert.equal(await page.locator('#dash_top').evaluate(el=>getComputedStyle(el).maskImage),'none');
           if(process.env.HOVER_SCREENSHOTS)await page.screenshot({path:process.env.HOVER_SCREENSHOTS+'/'+mode+'-'+retro+'-'+wide+'.png'});
         }
         if(mode==='battle'){

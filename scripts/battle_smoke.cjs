@@ -42,7 +42,7 @@ const {chromium}=require('playwright-core');
         if(!retro){
           drone.update=dt=>rival.update(dt,0,0);
           player.position.copy(plasma.position);player.position.y=96;tick(1);
-          if(!hud.innerText.includes('Plasma × 8'))throw Error('Missing plasma pickup');
+          if(hud.querySelector('.weapon-name img')?.alt!=='Plasma'||hud.querySelector('.weapon-name small')?.textContent!=='×8')throw Error('Missing plasma pickup');
           rival.position.set(15600,96,16384);player.position.set(14500,96,16384);player.angle=-Math.PI/2;
           const pulse=g.scene.children.find(m=>m.userData.kind==='pulse');
           const random=Math.random;
