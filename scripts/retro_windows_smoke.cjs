@@ -11,7 +11,10 @@ const { chromium } = require('playwright-core');
     await page.click('#modern-retro');
     await page.click('#hover-menu-toggle');
     await page.click('#modern-settings');
+    const size=await page.locator('#hover-settings').boundingBox();
     await page.check('#retro-multiwindow');
+    assert.equal(await page.locator('[data-start-layout=desktopWide]').isDisabled(),true);
+    assert.deepEqual(await page.locator('#hover-settings').boundingBox(),size);
     await page.click('#hover-settings [data-command=resume]');
     await page.evaluate(() => {window.originalOpen=window.open;window.open=()=>null;});
     await page.click('#modern-play');
@@ -72,11 +75,11 @@ const { chromium } = require('playwright-core');
         const [backup]=await Promise.all([drive.waitForEvent('download'),drive.getByText('Hover-library.json',{exact:true}).click()]);
         const library=JSON.parse(require('node:fs').readFileSync(await backup.path(),'utf8'));
         assert.equal(library.format,'hover-library');
-        await drive.close();
+        assert.equal(await page.getByRole('button',{name:'My Computer',exact:true}).count(),1);
         await game.evaluate(()=>window.previousRound=true);
-        await Promise.all([game.waitForEvent('domcontentloaded'),page.getByRole('button',{name:'hover.exe',exact:true}).click()]);
+        await Promise.all([game.waitForEvent('domcontentloaded'),drive.getByRole('link',{name:'hover.exe',exact:true}).click()]);
         await game.waitForFunction(()=>window.Hover?.router?.currentView?.playing);
-        assert.equal(await game.evaluate(()=>window.previousRound),undefined);
+        assert.equal(await game.evaluate(()=>window.previousRound),undefined);await drive.close();
       }
       if(mode==='flags'){
         const respawn=await game.evaluate(()=>{
@@ -109,7 +112,9 @@ const { chromium } = require('playwright-core');
     await page.locator('.embedded-drive header button').click();
     await page.locator('.retro-game-menu summary').first().click();
     await page.locator('.retro-game-menu').getByText('HOVER (D:)',{exact:true}).click();
-    await folder.getByText('Grid Select.m4a',{exact:true}).waitFor();
+    await page.evaluate(()=>window.oldCraft=Hover.router.currentView.game.craft);
+    await folder.getByText('hover.exe',{exact:true}).click();
+    await page.waitForFunction(()=>Hover.router.currentView?.playing && Hover.router.currentView.game.craft!==window.oldCraft);
     console.log('PASS detached games, desktop shortcuts, drive downloads, restart, CTF respawn and embedded Retro Explorer');
   } finally { await browser.close(); }
 })().catch(err=>{console.error(err);process.exit(1);});

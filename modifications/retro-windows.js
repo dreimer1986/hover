@@ -33,11 +33,19 @@
     const button=document.createElement('button');button.className='desktop-shortcut '+name;
     button.textContent=title;button.onclick=action;desktop.append(button);return button;
   }
-  const task=shortcut('hover','hover.exe',()=>{
-    if(!gameWindow||gameWindow.closed)return;
-    const url=new URL(location.href);url.search='?retro-window=1';url.hash='';
-    gameWindow.location.replace(url.href);gameWindow.focus();
-  });
+  const computer=t('Arbeitsplatz','My Computer');
+  const task=shortcut('hover',computer,openDrive);
+  function restart(){
+    if(gameWindow&&!gameWindow.closed){
+      const url=new URL(location.href);url.search='?retro-window=1';url.hash='';
+      gameWindow.location.replace(url.href);gameWindow.focus();return;
+    }
+    const view=Hover.router.currentView;
+    if(!view?.game||view.options.gameId)return;
+    const options={...view.options};if(options.raceSeries)options.raceSeries=[];
+    embedded?.close();
+    Hover.router.setCurrentView(new Hover.views.GameView(options));
+  }
   function accessory(kind,title){
     const prior=accessories.get(kind);
     if(prior&&!prior.closed){prior.focus();return;}
@@ -52,7 +60,7 @@
       const link=doc.createElement('link');link.rel='stylesheet';link.href=source.href;doc.head.append(link);
     }
     if(social)HoverDesktopFiles.share(doc,kind);
-    else HoverDesktopFiles.explore(doc).catch(error=>{if(!win.closed)doc.body.append(error.message);});
+    else HoverDesktopFiles.explore(doc,restart,!!gameWindow || !Hover.router.currentView?.options?.gameId).catch(error=>{if(!win.closed)doc.body.append(error.message);});
   }
   shortcut('tweet','tweet.exe',()=>accessory('twitter','tweet.exe'));
   shortcut('share','share_fb.exe',()=>accessory('fb','share_fb.exe'));
@@ -75,18 +83,18 @@
     css.rel='stylesheet';css.href=document.querySelector('link[href*="modern.css"]').href;doc.head.append(css);
     doc.documentElement.lang=hoverLocale.lang;
     doc.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();box.close();}});
-    HoverDesktopFiles.explore(doc).catch(error=>{if(box.open)doc.body.append(error.message);});
+    HoverDesktopFiles.explore(doc,restart,!!gameWindow || !Hover.router.currentView?.options?.gameId).catch(error=>{if(box.open)doc.body.append(error.message);});
     close.focus();
   }
   // The archived HUD inserts desktop shortcuts after loading the game.
   const retroHud=Hover.templates.retroHud;
   Hover.templates.retroHud=function(...args){
     const html=retroHud.apply(this,args);
-    return html.replace(/<a\b[^>]*id="funstuff"[^>]*><\/a>/,
+    return html.replace(/<a\b[^>]*id="logo"[^>]*><\/a>/,'<a href="#hover-drive" class="embedded-computer">'+computer+'</a>').replace(/<a\b[^>]*id="funstuff"[^>]*><\/a>/,
       '<a id="funstuff" href="#hover-drive" class="embedded-drive-icon">HOVER (D:)</a>');
   };
   document.addEventListener('click',e=>{
-    if(e.target.closest('.embedded-drive-icon')){e.preventDefault();openDrive();}
+    if(e.target.closest('.embedded-drive-icon,.embedded-computer')){e.preventDefault();openDrive();}
   });
   function closeAccessories(){for(const win of accessories.values())win.close();accessories.clear();}
   function restore(){
@@ -128,6 +136,7 @@
       range.oninput=()=>{input.value=range.value;input.dispatchEvent(new Event('input'));value.textContent=range.value;};
       row.append(input.parentElement.querySelector('span').textContent,range,value);form.append(row);
     }
+    HoverBindings.mountEditor(form);
     const ok=doc.createElement('button');ok.textContent='OK';ok.onclick=closeTool;
     form.append(ok);doc.body.append(form);ok.focus();
     tool.addEventListener('pagehide',()=>{tool=null;window.focus();});

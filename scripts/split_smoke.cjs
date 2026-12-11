@@ -22,7 +22,14 @@ const assert = require('node:assert/strict');
         Object.defineProperty(navigator, 'getGamepads', { value: () => [window.testPad] });
       });
       page.on('pageerror', (err) => errors.push(err.message));
+      if(prefix==='South'){
+        await page.goto(base);
+        await page.evaluate(()=>document.querySelector('#input-start button')?.click());
+        await page.click('#hover-menu-toggle');await page.click('#modern-settings');
+        await page.click('#hover-bindings summary');await page.getByRole('button',{name:'WASD',exact:true}).click();
+      }
       await page.goto(new URL('split.html', base).href);
+      if(prefix==='South')await page.locator('#seats select').nth(1).selectOption('keyboard');
       const names = page.locator('fieldset input');
       await names.nth(0).fill(prefix + ' One');
       await names.nth(1).fill(prefix + ' Two');
@@ -105,7 +112,7 @@ const assert = require('node:assert/strict');
     assert.equal(await page.locator('.hover-ceremony').count(), 1);
     await page.locator('dialog button').click();
     await host.evaluate(() => HoverMultiplayer.arcade('configureBots', 0, 0, 'normal'));
-    const [, guest, guestPartner] = await device('South');
+    const [shared, guest, guestPartner] = await device('South');
     await guest.fill('#mp-code', code);
     await guest.click('#mp-join');
     await guestPartner.waitForFunction(() => HoverMultiplayer.room?.players.length === 4);
@@ -126,6 +133,15 @@ const assert = require('node:assert/strict');
       await frame.waitForFunction(
         () => HoverMultiplayer.game?.connected && HoverMultiplayer.room.maze === 62,
       );
+    await shared.bringToFront();await guest.evaluate(()=>window.focus());
+    await guest.waitForFunction(()=>HoverRace.driving);
+    const positions=await Promise.all([guest,guestPartner].map(f=>f.evaluate(()=>HoverMultiplayer.game.craft.position.toArray())));
+    await shared.keyboard.down('KeyW');await shared.keyboard.down('Numpad8');
+    try{
+      await Promise.all([guest,guestPartner].map((f,i)=>f.waitForFunction(pos=>{
+        const p=HoverMultiplayer.game.craft.position;return Math.hypot(p.x-pos[0],p.z-pos[2])>30;
+      },positions[i])));
+    }finally{await shared.keyboard.up('KeyW');await shared.keyboard.up('Numpad8');}
     assert.deepEqual(errors, []);
     console.log(
       'PASS private split battle with two bots, shared podium, five independent pilots on three devices in Original Cup',

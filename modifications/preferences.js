@@ -25,20 +25,23 @@
   input.type='checkbox';input.dataset.startLayout=key;
   input.onchange=()=>{
    values[key]=input.checked;save();
-   if(key===wideKey)api.setWideDefault(input.checked);else api.setTouchDefault(input.checked);
+   if(key===touchKey)api.setTouchDefault(input.checked);
   };
   label.append(input,document.createTextNode(text));startLayout.append(label);
  }
  dialog.querySelector('.preference-fields').before(startLayout);
- function applyStartLayout(){api.setWideDefault(values[wideKey]);api.setTouchDefault(values[touchKey]);}
+ function wideLocked(){return !hoverMobile && api.menuIsRetro() && values.retroWindows && !document.documentElement.classList.contains('retro-game-window');}
+ function syncWide(){const input=startLayout.querySelector('[data-start-layout="'+wideKey+'"]');input.disabled=wideLocked();input.checked=!input.disabled && values[wideKey];}
+ function applyStartLayout(){syncWide();if(!dialog.open)api.setWideDefault(!wideLocked() && values[wideKey]);api.setTouchDefault(values[touchKey]);}
+ api.onMenuTheme(applyStartLayout);
  for(const key of Object.keys(ranges)){const label=document.createElement('label');const title=document.createElement('span');title.textContent=labels[key];label.append(title);const input=document.createElement('input');input.type='range';input.min=ranges[key][0];input.max=ranges[key][1];input.step=key==='camera'?10:.01;input.dataset.preference=key;const output=document.createElement('output');input.oninput=()=>{values[key]=Number(input.value);output.value=input.value;save();};label.append(input,output);dialog.querySelector('.preference-fields').append(label);}
  function apply(){const s=document.documentElement.style;s.setProperty('--preference-hud',values.hud);s.setProperty('--touch-size',values.touchSize);s.setProperty('--touch-opacity',values.touchOpacity);window.HoverAudio?.setVolumes?.(values);window.dispatchEvent(new Event('resize'));}
  function save(){localStorage.setItem('hover-preferences',JSON.stringify(values));apply();}
- function render(){for(const input of startLayout.querySelectorAll('input'))input.checked=values[input.dataset.startLayout];dialog.querySelectorAll('[data-preference]').forEach(el=>{el.value=values[el.dataset.preference];el.nextElementSibling.value=el.value;});apply();}
- let pausedView=null,previousFocus=null;
+ function render(){for(const input of startLayout.querySelectorAll('input'))input.checked=values[input.dataset.startLayout];syncWide();dialog.querySelectorAll('[data-preference]').forEach(el=>{el.value=values[el.dataset.preference];el.nextElementSibling.value=el.value;});apply();}
+ let pausedView=null,previousFocus=null,openedWide;
  function clearControls(game){for(const c of game?.craftControllers||[]){for(const k of ['forward','reverse','left','right','fire','jump','cloak','placeWall','hudZoomIn','hudZoomOut'])c[k]=false;c.turn=c.engine=0;}}
- function close(){if(!dialog.open)return;dialog.close();api.menuOpen=false;document.documentElement.classList.remove('settings-open');if(pausedView?.game){pausedView.game.clock.getDelta();clearControls(pausedView.game);}pausedView=null;api.resetInput?.();window.HoverAudio?.setPaused?.(false);previousFocus?.focus?.();}
- function open(){if(window.HoverWindows?.externalSettings())return;if(dialog.open)return;previousFocus=document.activeElement;const v=Hover.router.currentView;clearControls(v?.game);api.menuOpen=true;pausedView=v?.playing&&!v.options.gameId?v:null;document.getElementById('pause-explanation').textContent=v?.playing?(pausedView?t('Spiel pausiert.','Game paused.'):t('Multiplayer läuft weiter.','Multiplayer continues running.')):t('Einstellungen werden auf diesem Gerät gespeichert.','Settings are saved on this device.');document.documentElement.classList.add('settings-open');HoverAudio?.setPaused?.(!!pausedView);dialog.showModal();dialog.querySelector('[data-command=resume]').focus();}
+ function close(){if(!dialog.open)return;dialog.close();if(!Hover.router.currentView?.playing||openedWide!==values[wideKey])applyStartLayout();api.menuOpen=false;document.documentElement.classList.remove('settings-open');if(pausedView?.game){pausedView.game.clock.getDelta();clearControls(pausedView.game);}pausedView=null;api.resetInput?.();window.HoverAudio?.setPaused?.(false);previousFocus?.focus?.();}
+ function open(){if(window.HoverWindows?.externalSettings())return;if(dialog.open)return;openedWide=values[wideKey];previousFocus=document.activeElement;const v=Hover.router.currentView;clearControls(v?.game);api.menuOpen=true;pausedView=v?.playing&&!v.options.gameId?v:null;document.getElementById('pause-explanation').textContent=v?.playing?(pausedView?t('Spiel pausiert.','Game paused.'):t('Multiplayer läuft weiter.','Multiplayer continues running.')):t('Einstellungen werden auf diesem Gerät gespeichert.','Settings are saved on this device.');document.documentElement.classList.add('settings-open');HoverAudio?.setPaused?.(!!pausedView);dialog.showModal();dialog.querySelector('[data-command=resume]').focus();}
  api.toggleSettings=()=>dialog.open?close():open();api.isPaused=game=>!!pausedView&&pausedView.game===game;
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
  dialog.querySelector('[data-command=resume]').onclick=close;

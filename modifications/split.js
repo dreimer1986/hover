@@ -63,12 +63,19 @@ document.querySelector('form').onsubmit = (e) => {
     name: f.querySelector('input').value.trim(),
     input: f.querySelector('select').value,
   }));
-  if (people.some((p) => !p.name) || (people[0].input === people[1].input && people[0].input !== 'touch')) {
+  if (people.some((p) => !p.name) || (people[0].input === people[1].input && !['touch','keyboard'].includes(people[0].input))) {
     document.querySelector('output').textContent = t(
       'Zwei Namen und getrennte Eingabegeräte wählen.',
       'Choose two names and separate input devices.',
     );
     return;
+  }
+  if(people.every(p=>p.input==='keyboard')){
+    const {keys,player2}=HoverInputProfiles.load(),overlap=Object.values(keys).filter(k=>Object.values(player2.keys).includes(k));
+    if(overlap.length){
+      document.querySelector('output').textContent=t('Doppelt belegte Tasten in den Einstellungen ändern: ','Change overlapping bindings in Settings: ')+overlap.join(', ');
+      return;
+    }
   }
   window.splitAssignments = people;
   document.querySelector('main').hidden = true;
@@ -102,18 +109,15 @@ document.querySelector('form').onsubmit = (e) => {
     join.click();
   }, 300);
 };
-for (const type of ['keydown', 'keyup'])
-  window.addEventListener(type, (event) => {
-    if (dialog.open || screens.hidden) return;
-    const i = window.splitAssignments.findIndex((p) => p.input === 'keyboard'),
-      w = i >= 0 && frames[i];
-    if (!w?.Hover?.router.currentView?.playing) return;
-    const key = new w.KeyboardEvent(type, {
-      code: event.code,
-      key: event.key,
-      repeat: event.repeat,
-      bubbles: true,
-      cancelable: true,
-    });
-    if (!w.document.body.dispatchEvent(key)) event.preventDefault();
-  });
+window.routeSplitKey=function(event,source){
+  if(dialog.open||screens.hidden||event.target.matches?.('input,select,textarea')||source?.document.querySelector('dialog[open]'))return;
+  for(const [i,pilot] of splitAssignments.entries()){
+    if(pilot.input!=='keyboard')continue;
+    const w=frames[i];
+    if(!w?.Hover?.router.currentView?.playing||!Object.values(w.HoverBindings.values.keys).includes(event.code))continue;
+    if(w===source)return;
+    const key=new w.KeyboardEvent(event.type,{code:event.code,key:event.key,repeat:event.repeat,bubbles:true,cancelable:true});
+    event.preventDefault();event.stopImmediatePropagation();w.document.body.dispatchEvent(key);return;
+  }
+};
+for(const type of ['keydown','keyup'])window.addEventListener(type,e=>routeSplitKey(e,null),true);

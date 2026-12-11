@@ -3,6 +3,9 @@ if(parent!==window&&new URLSearchParams(location.search).has('seat')){
   try{const index=Number(new URLSearchParams(location.search).get('seat'));
     if(parent.splitAssignments?.[index])window.HoverSeat={...parent.splitAssignments[index],index};
   }catch(_){}
+  if(window.HoverSeat)for(const type of ['keydown','keyup']){
+    window.addEventListener(type,e=>{if(e.isTrusted)parent.routeSplitKey(e,window);},true);
+  }
 }
 /* Optional edition only: one gesture-unlocked Web Audio context for every sound.
    The archived scripts and audio files remain unchanged. */

@@ -2,24 +2,50 @@
 (function(){
  'use strict';
  const api=HoverEnhanced,de=hoverLocale.lang==='de',t=(a,b)=>de?a:b;
- const keys={forward:'ArrowUp',reverse:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',jump:'KeyA',placeWall:'KeyS',cloak:'KeyD',fire:'Space',map:'KeyM',pause:'Escape',wide:'KeyV',chase:'KeyC',fullscreen:'KeyF',recover:'KeyR'};
- const buttons={forward:12,reverse:13,left:14,right:15,jump:0,placeWall:2,cloak:1,fire:7,map:8,pause:9,recover:10};
+ const {keys,buttons,validate,load,allowed}=HoverInputProfiles;
  const labels={recover:t('Rennen: zum Checkpoint','Race: reset to checkpoint'),forward:t('Vorwärts','Forward'),reverse:t('Rückwärts','Reverse'),left:t('Links','Left'),right:t('Rechts','Right'),jump:t('Sprung','Jump'),placeWall:t('Wand','Wall'),cloak:t('Tarnung','Cloak'),fire:t('Feuern','Fire'),map:t('Karte','Map'),pause:t('Pause / Menü','Pause / menu'),wide:t('Großansicht','Wide view'),chase:t('Außenansicht','Chase view'),fullscreen:t('Vollbild','Fullscreen')};
- let saved={};try{saved=JSON.parse(localStorage.getItem('hover-bindings')||'{}');}catch(_){}
- function validate(raw){const result={keys:{...keys},buttons:{...buttons}};for(const k of Object.keys(keys)){if(typeof raw?.keys?.[k]==='string'&&/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|Escape|Tab|Enter|ShiftLeft|ControlLeft)$/.test(raw.keys[k]))result.keys[k]=raw.keys[k];if(k in buttons&&Number.isInteger(raw?.buttons?.[k])&&raw.buttons[k]>=0&&raw.buttons[k]<=16)result.buttons[k]=raw.buttons[k];}/* Older backups may already use the new default keys. Preserve existing assignments. */for(const action of ['wide','chase','fullscreen','recover'])if(!raw?.keys?.[action]&&Object.entries(result.keys).some(([k,v])=>k!==action&&v===result.keys[action]))result.keys[action]=Array.from('VCFGHJKLBNOPQRTUWXYZ',c=>'Key'+c).find(code=>!Object.values(result.keys).includes(code));if(raw?.buttons?.recover==null&&Object.entries(result.buttons).some(([k,v])=>k!=='recover'&&v===10))result.buttons.recover=Array.from({length:17},(_,i)=>i).find(i=>!Object.values(result.buttons).includes(i));if(new Set(Object.values(result.keys)).size!==Object.keys(keys).length||new Set(Object.values(result.buttons)).size!==Object.keys(buttons).length)throw Error(t('Jede Taste darf nur einmal belegt sein.','Each binding must be unique.'));return result;}
- let bindings;try{bindings=validate(saved);}catch(_){bindings=validate({});}
+ let profiles=load(),activePilot=window.HoverSeat?.index||0,editing=activePilot;
+ const profile=i=>i?profiles.player2:profiles;
+ let bindings=profile(activePilot);
  let capture=null,previous=[],lastNav=0,held=new Set();
  const section=document.createElement('details');section.id='hover-bindings';section.innerHTML=`<summary>${t('Tastenbelegung & Controller','Bindings & controller')}</summary><p>${t('Menüs: Steuerkreuz oder linker Stick · A bestätigen · B zurück. Bei Auswahllisten links/rechts ändern.','Menus: D-pad or left stick · A confirm · B back. Use left/right to change selections.')}</p><div class="binding-grid"></div><button type="button">${t('Belegung zurücksetzen','Reset bindings')}</button>`;
  document.querySelector('#hover-settings .preference-fields').after(section);
  const grid=section.querySelector('.binding-grid');
- function save(){localStorage.setItem('hover-bindings',JSON.stringify(bindings));render();}
- function assign(kind,action,value){const other=Object.keys(bindings[kind]).find(k=>bindings[kind][k]===value);if(other)bindings[kind][other]=bindings[kind][action];bindings[kind][action]=value;capture=null;save();}
- function render(){grid.replaceChildren();for(const action of Object.keys(keys)){const label=document.createElement('span');label.textContent=labels[action];grid.append(label);for(const kind of ['keys','buttons']){if(kind==='buttons'&&!(action in buttons)){grid.append(document.createElement('span'));continue;}const b=document.createElement('button');b.textContent=(kind==='buttons'?'🎮 ':'')+bindings[kind][action];b.onclick=()=>{capture={kind,action};b.textContent=t('Taste drücken …','Press a button …');};grid.append(b);}}}
- section.querySelector(':scope > button').onclick=()=>{bindings=validate({});save();};
- window.HoverBindings={get values(){return bindings;},validate,replace(raw){bindings=validate(raw);save();},button(action){return bindings.buttons[action];}};
+ const pilot=document.createElement('select'),preset=document.createElement('button'),padStatus=document.createElement('p');
+ pilot.setAttribute('aria-label',t('Belegung bearbeiten','Edit pilot bindings'));
+ for(let i=0;i<2;i++)pilot.add(new Option(t('Spieler ','Player ')+(i+1),i));
+ pilot.value=editing;pilot.onchange=()=>{editing=Number(pilot.value);capture=null;render();};
+ preset.type='button';preset.textContent='WASD';
+ preset.onclick=()=>{const layout=profile(editing).keys;
+   for(const [action,code] of Object.entries({forward:'KeyW',reverse:'KeyS',left:'KeyA',right:'KeyD'})){
+     const other=Object.keys(layout).find(k=>layout[k]===code);
+     if(other)layout[other]=layout[action];layout[action]=code;
+   }
+   save();
+ };
+ grid.before(pilot,preset,padStatus);
+
+ function save(){localStorage.setItem('hover-bindings',JSON.stringify(profiles));render();}
+ function assign(kind,action,value){const bindings=profile(editing);const other=Object.keys(bindings[kind]).find(k=>bindings[kind][k]===value);if(other)bindings[kind][other]=bindings[kind][action];bindings[kind][action]=value;capture=null;save();}
+ function render(){const bindings=profile(editing);grid.replaceChildren();for(const action of Object.keys(keys)){const label=document.createElement('span');label.textContent=labels[action];grid.append(label);for(const kind of ['keys','buttons']){if(kind==='buttons'&&!(action in buttons)){grid.append(document.createElement('span'));continue;}const b=document.createElement('button');b.textContent=(kind==='buttons'?'🎮 ':'')+bindings[kind][action];b.onclick=()=>{capture={kind,action};b.textContent=t('Taste drücken …','Press a button …');};grid.append(b);}}}
+ section.querySelector(':scope > button:last-child').onclick=()=>{const fresh=validate({});if(editing)profiles.player2=fresh.player2;else Object.assign(profiles,{keys:fresh.keys,buttons:fresh.buttons});bindings=profile(activePilot);save();};
+ window.HoverBindings={get values(){return bindings;},get all(){return profiles;},validate,replace(raw){profiles=validate(raw);bindings=profile(activePilot);save();},button(action){return bindings.buttons[action];}};
+ function captureKey(e){
+   if(capture?.kind!=='keys')return false;
+   e.preventDefault();e.stopImmediatePropagation();
+   if(allowed.test(e.code))assign('keys',capture.action,e.code);
+   return true;
+ }
+ HoverBindings.mountEditor=form=>{
+   const marker=document.createComment('pilot bindings');section.before(marker);
+   form.append(section);
+   const win=form.ownerDocument.defaultView;
+   win.addEventListener('keydown',captureKey,true);
+   win.addEventListener('pagehide',()=>{capture=null;marker.replaceWith(section);render();},{once:true});
+ };
  window.addEventListener('keydown',e=>{
+  if(captureKey(e))return;
   if(window.HoverSeat&&HoverSeat.input!=='keyboard'&&Hover.router.currentView?.playing)return;
-  if(capture?.kind==='keys'){e.preventDefault();e.stopImmediatePropagation();try{validate({keys:{...keys,[capture.action]:e.code}});}catch(_){if(!/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|Escape|Tab|Enter|ShiftLeft|ControlLeft)$/.test(e.code))return;}assign('keys',capture.action,e.code);return;}
   const view=Hover.router.currentView;if(e.altKey||e.ctrlKey||e.metaKey||!view?.playing||api.menuOpen||e.target.matches('input,select,textarea,button'))return;
   const action=Object.keys(bindings.keys).find(k=>bindings.keys[k]===e.code);if(!action||(action==='recover'&&!view.el.classList.contains('race-view')))return;
   e.preventDefault();e.stopImmediatePropagation();if(e.repeat)return;
@@ -40,7 +66,7 @@
  for(const char of 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 -_:/.' .split('').concat(['⌫','✓'])){const button=document.createElement('button');button.textContent=char===' '?t('Leer','Space'):char;button.onclick=()=>{if(char==='✓'){target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));keyboard.close();target.focus();return;}target.value=char==='⌫'?target.value.slice(0,-1):(target.value+char).slice(0,target.maxLength>0?target.maxLength:200);keyboard.querySelector('output').textContent=target.value;};keyboard.querySelector('div').append(button);}
  api.navigateController=function(pad,view){
   const now=performance.now(),down=i=>!!pad.buttons[i]?.pressed,edge=i=>down(i)&&!previous[i];
-  if(capture?.kind==='buttons'){const i=pad.buttons.findIndex((b,i)=>b.pressed&&!previous[i]);if(i>=0&&i<=16)assign('buttons',capture.action,i);previous=pad.buttons.map(b=>b.pressed);return true;}
+  if(capture?.kind==='buttons')return true;
   if(api.mapOpen&&edge(1)){api.toggleMap();previous=pad.buttons.map(b=>b.pressed);return true;}
   const menu=api.menuOpen||!!document.querySelector('dialog[open]')||!view?.playing;
   if(menu){
@@ -54,6 +80,22 @@
   }else if(edge(bindings.buttons.recover))window.HoverRace?.recover();else if(edge(bindings.buttons.pause))api.toggleSettings();
   previous=pad.buttons.map(b=>b.pressed);return menu;
  };
+ // Capture from the physical pad used for this assignment, including a second pad.
+ let edges=new Map();
+ function listenPads(){
+   if(!section.open||section.closest('dialog')?.open===false){edges.clear();return;}
+   const pads=Array.from(section.ownerDocument.defaultView.navigator.getGamepads?.()||[]).filter(p=>p?.connected);
+   const names=pads.map(p=>p.id).join(' · ');
+   const status=names||t('Zum Erkennen eine Taste am Controller drücken.','Press a controller button to detect it.');
+   if(padStatus.textContent!==status)padStatus.textContent=status;
+   for(const pad of pads){
+     const down=pad.buttons.map(b=>b.pressed),last=edges.get(pad.index)||[];
+     const i=down.findIndex((v,i)=>v&&!last[i]);edges.set(pad.index,down);
+     if(capture?.kind==='buttons'&&i>=0&&i<=16)assign('buttons',capture.action,i);
+   }
+ }
+ setInterval(listenPads,80);
+ window.addEventListener('storage',e=>{if(e.key==='hover-bindings'){profiles=load();bindings=profile(activePilot);held.clear();render();}});
  document.getElementById('hover-settings').addEventListener('close',()=>{capture=null;render();});
  render();
 })();

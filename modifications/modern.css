@@ -497,11 +497,11 @@ html:not(.modern-wide) #hud :is(#race-hud,#battle-hud):has(.hover-ceremony) { to
   color:#111; background:white; border:0; border-radius:0; box-shadow:var(--sunken); font:inherit; padding:.35rem .5rem;
 }
 .retro-menu :is(#modern-launcher,#hover-sections,dialog) input[type=checkbox] {
-  appearance:none; display:inline-grid; place-content:center; box-sizing:border-box;
+  appearance:none; position:relative; vertical-align:middle; display:inline-grid; place-content:center; box-sizing:border-box;
   width:18px; height:18px; min-height:18px; padding:0; margin:.25rem; flex:none;
   color:black; background:white; box-shadow:var(--sunken); border:0; border-radius:0;
 }
-.retro-menu :is(#modern-launcher,#hover-sections,dialog) input[type=checkbox]:checked::after { content:'✔'; font:bold 14px/1 Arial,sans-serif; }
+.retro-menu :is(#modern-launcher,#hover-sections,dialog) input[type=checkbox]:checked::after { position:absolute; inset:0; pointer-events:none; display:grid; place-items:center; content:'✔'; font:bold 14px/1 Arial,sans-serif; }
 .retro-menu :is(#modern-launcher,#hover-sections,dialog) input:disabled { opacity:.55; }
 .retro-menu :is(#race-picker,#battle-picker,.hover-dialog) { padding:4px 14px 14px; max-height:88dvh; }
 .retro-menu :is(#race-picker,#battle-picker,.hover-dialog) > h2,.retro-menu #hover-sections h1 {
@@ -593,3 +593,11 @@ dialog.embedded-drive { padding:3px; border:2px outset white; background:silver;
 .embedded-drive header { display:flex; align-items:center; justify-content:space-between; padding:2px 3px; background:navy; color:white; font:bold 13px Tahoma,sans-serif; }
 .embedded-drive header button { background:silver; color:black; border:2px outset white; height:19px; line-height:12px; }
 .embedded-drive iframe { flex:1; min-height:0; width:100%; border:0; }
+#hover-settings .start-layout label:not([hidden]) { display:flex; align-items:center; width:fit-content; min-height:24px; margin:2px 0; gap:7px; }
+#hover-settings .start-layout label[hidden] { display:none; }
+#hover-settings .start-layout input[type=checkbox] { margin:0; align-self:center; position:relative; }
+#hover-settings .start-layout label:has(input:disabled) { color:GrayText; cursor:default; }
+#header a.embedded-computer { position:absolute; left:0; top:0; width:80px; height:80px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:white; text-decoration:none; font:12px Tahoma,Arial,sans-serif; }
+.embedded-computer::before { content:""; width:32px; height:32px; background:url('../../assets/images/ui/retro.5d65d76a.png') -1071px -1003px; }
+.retro-explorer main i.app { border:0; background:transparent url('../../assets/images/ui/favicon.ceb3714b.ico') center/contain no-repeat; image-rendering:pixelated; }
+.retro-explorer main i.credits { width:24px; background:repeating-linear-gradient(#777 0 1px,transparent 1px 5px) center/14px 18px no-repeat,linear-gradient(45deg,#fff 85%,#999 86%); border:1px solid #444; box-shadow:1px 1px #999; }

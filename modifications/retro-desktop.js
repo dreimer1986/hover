@@ -33,7 +33,7 @@
       const link=doc.createElement('a');link.href=url.href;link.rel='noreferrer';doc.defaultView.opener=null;link.click();
     });
   }
-  async function explore(doc){
+  async function explore(doc,restart,canRestart){
     doc.body.className='retro-explorer';
     function element(tag,text){const el=doc.createElement(tag);if(text!=null)el.textContent=text;return el;}
     const files=[],urls=[];
@@ -44,8 +44,9 @@
     toolbar.append(element('b','HOVER (D:)'),filter,icons,details);
     const main=element('main'),status=element('footer',t('Lese Laufwerk …','Reading drive …'));
     doc.body.append(toolbar,main,status);
-    const types={music:t('Musik','Music'),craft:t('Schiff','Craft'),geometry:t('Geometrie','Geometry'),
+    const types={app:t('Anwendung','Application'),music:t('Musik','Music'),craft:t('Schiff','Craft'),geometry:t('Geometrie','Geometry'),
       credits:t('Textdatei','Text file'),map:t('Karte','Map'),ghost:t('Geisterfahrt','Ghost run'),config:t('Sicherung','Backup'),addon:'Tiled Add-on'};
+    files.push({name:'hover.exe',type:'app',size:null});
     const response=await fetch('desktop-files.json');
     if(!response.ok)throw Error('HOVER (D:) · '+response.status);
     const manifest=await response.json();
@@ -85,12 +86,17 @@
       if(detailed){const head=list.createTHead().insertRow();for(const title of ['Name',t('Größe','Size'),t('Geändert','Modified'),t('Typ','Type')])head.append(element('th',title));}
       const rows=detailed?list.createTBody():null;
       for(const file of visible){
-        const link=element('a'),icon=element('i',({credits:'¶',music:'♫',craft:'▲',map:'▦',geometry:'◇',ghost:'◷',config:'⚙',addon:'+'})[file.type]);
+        const link=element('a'),icon=element('i',({app:'',credits:'',music:'♫',craft:'▲',map:'▦',geometry:'◇',ghost:'◷',config:'⚙',addon:'+'})[file.type]);
         icon.className=file.type;icon.setAttribute('aria-hidden','true');
-        link.append(icon,element('span',file.name));link.download=file.name;link.href=file.href;link.title=file.name;
+        link.append(icon,element('span',file.name));link.title=file.name;
+        if(file.type==='app'){
+          link.href='#hover';link.setAttribute('aria-disabled',String(!canRestart));
+          link.onclick=e=>{e.preventDefault();if(canRestart)restart();};
+          if(!canRestart)link.title=t('Neustart im Einzelspieler','Restart in single player');
+        }else{link.download=file.name;link.href=file.href;}
         if(detailed){
           const row=rows.insertRow();row.insertCell().append(link);
-          row.insertCell().textContent=file.size.toLocaleString(hoverLocale.lang)+' B';
+          row.insertCell().textContent=file.size==null?'—':file.size.toLocaleString(hoverLocale.lang)+' B';
           row.insertCell().textContent=t('24.08.1995','Aug 24, 1995');row.insertCell().textContent=types[file.type];
         }else list.append(link);
       }
