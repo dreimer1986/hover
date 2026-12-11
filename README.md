@@ -33,6 +33,8 @@ Der Python-/WebSocket-Server läuft ohne Microsoft-Dienste im Docker-Container a
 
 ## Lokal starten
 
+**Echte Desktopfenster:** Mit Python 3 und PySide6 (einschließlich Qt WebEngine) startet `python3 scripts/hover_desktop.py` die Online-Fassung als Desktop-Anwendung. Das Retro-Menü, die Partie und ihre Dialoge verwenden eigene Betriebssystemfenster mit Titelleiste. Unter Linux richtet `python3 scripts/hover_desktop.py --install-menu` den Eintrag **Hover Desktop** im Anwendungsmenü ein. Die Anwendung speichert Einstellungen und Bibliothek in einem eigenen Profil.
+
 Python 3.10 oder neuer; für die statische Website keine zusätzlichen Build-Abhängigkeiten:
 
 ```sh

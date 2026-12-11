@@ -33,6 +33,8 @@ The Python/WebSocket server runs without Microsoft services in a Docker containe
 
 ## Run locally
 
+**Native desktop windows:** With Python 3 and PySide6 (including Qt WebEngine), run `python3 scripts/hover_desktop.py` to open the online edition as a desktop application. The Retro menu, game and dialogs use separate operating system windows with title bars. On Linux, run `python3 scripts/hover_desktop.py --install-menu` to add **Hover Desktop** to the applications menu. The application stores preferences and library data in a separate profile.
+
 Python 3.10 or newer; the static website has no additional build dependencies:
 
 ```sh
