@@ -122,7 +122,7 @@
       const team=enemy==='blue'?t('Rot','Red'):t('Blau','Blue');
       return team+' '+targets.filter(f=>f.captured).length+'/'+targets.length;
     }).join(' · ');
-    view.el.append(el);
+    view.el.querySelector('#hud').append(el);
   }
   view.onGameWon=function(){
     if(this.options.gameId)return; // The server owns multiplayer round outcomes.
@@ -156,6 +156,7 @@
     const count=Math.max(...['red','blue'].map(team=>game.world.flags.filter(f=>f.team===team).length));
     if(!hud.enhancedFlagDraw){
       hud.enhancedFlagDraw=true;
+      canvas.closest('#hud').dataset.flagTitle=t('Flaggenjagd','Flag hunt');
       hud.drawFlags=function(color,captured,total){
         const tex=Hover.Editor.schemeLoader.getTexture('flags').image,ctx=canvas.getContext('2d');
         const pos={redfalse:.75,redtrue:0,bluefalse:.5,bluetrue:.25},w=25,h=25;
