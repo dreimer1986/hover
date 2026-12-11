@@ -14,7 +14,7 @@ Vorgeschlagene Reihenfolge / Suggested order: Einstellungen und Pause → vollst
 
 ## Nach dem Spieltest / After playtesting
 
-- [ ] In der erweiterten Fassung am Startbildschirm mit gedrückter Strg-Taste und der Buchstabenfolge IBMAB eine versteckte Credits-Karte öffnen. Sie zeigt ausschließlich Daniels Foto. / In the enhanced edition, hold Ctrl and type IBMAB on the start screen to open a hidden credits map featuring only Daniel’s photo.
+- [x] In der erweiterten Fassung am Startbildschirm mit gedrückter Strg-Taste und der Buchstabenfolge IBMAB eine versteckte Credits-Karte öffnen. Sie zeigt ausschließlich Daniels Foto. / In the enhanced edition, hold Ctrl and type IBMAB on the start screen to open a hidden credits map featuring only Daniel’s photo.
 
 ## Abnahme des veröffentlichten Stands / Published-release acceptance
 

@@ -1,0 +1,141 @@
+{
+  "start": [
+    7665,
+    8256,
+    384,
+    64
+  ],
+  "walls": [
+    {
+      "segment": [
+        7168,
+        4096,
+        6144,
+        6144
+      ],
+      "bottom": 0,
+      "top": 512,
+      "front": "BACKGRND",
+      "back": "BACKGRND"
+    },
+    {
+      "segment": [
+        6144,
+        6144,
+        6144,
+        10808
+      ],
+      "bottom": 0,
+      "top": 512,
+      "front": "CBASE",
+      "back": "CBASE"
+    },
+    {
+      "segment": [
+        9216,
+        6144,
+        8192,
+        4096
+      ],
+      "bottom": 0,
+      "top": 512,
+      "front": "BACKGRND",
+      "back": "BACKGRND"
+    },
+    {
+      "segment": [
+        9216,
+        10808,
+        9216,
+        6144
+      ],
+      "bottom": 0,
+      "top": 512,
+      "front": "CBASE",
+      "back": "CBASE"
+    },
+    {
+      "segment": [
+        6144,
+        10808,
+        9216,
+        10808
+      ],
+      "bottom": 0,
+      "top": 512,
+      "front": "CBASE",
+      "back": "CBASE"
+    },
+    {
+      "segment": [
+        8192,
+        4096,
+        7168,
+        4096
+      ],
+      "bottom": 0,
+      "top": 512,
+      "front": "BACKGRND",
+      "back": "BACKGRND"
+    },
+    {
+      "segment": [
+        7168,
+        8560,
+        8192,
+        8560
+      ],
+      "bottom": 1,
+      "top": 512,
+      "front": "BACKGRND",
+      "back": "CBASE"
+    },
+    {
+      "segment": [
+        7168,
+        8592,
+        8192,
+        8592
+      ],
+      "bottom": 1,
+      "top": 512,
+      "front": "BACKGRND",
+      "back": "CBASE"
+    },
+    {
+      "segment": [
+        7168,
+        8560,
+        7168,
+        8592
+      ],
+      "bottom": 1,
+      "top": 512,
+      "front": "BACKGRND",
+      "back": "CBASE"
+    },
+    {
+      "segment": [
+        8192,
+        8592,
+        8192,
+        8560
+      ],
+      "bottom": 1,
+      "top": 512,
+      "front": "BACKGRND",
+      "back": "CBASE"
+    }
+  ],
+  "portraits": [
+    {
+      "segment": [
+        7383,
+        10801,
+        7639,
+        10801
+      ],
+      "texture": "portrait"
+    }
+  ]
+}
