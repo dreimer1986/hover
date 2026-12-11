@@ -151,15 +151,15 @@
     themeListeners.push(listener);
     listener(HoverEnhanced.menuIsRetro());
   };
-  function setMenuTheme(retro){
+  function setMenuTheme(retro,remember=true){
     root.classList.toggle('retro-menu',retro);
     $('solo-retro').checked=retro;
     for(const listener of themeListeners)listener(retro);
     menuTheme.textContent=retro?(hoverLocale.lang==='de'?'Modernes Menü':'Modern menu'):(hoverLocale.lang==='de'?'Retro-Menü':'Retro menu');
     menuTheme.setAttribute('aria-pressed',String(retro));
-    localStorage.setItem('hover-menu-theme',retro?'retro':'modern');
+    if(remember)localStorage.setItem('hover-menu-theme',retro?'retro':'modern');
   }
-  setMenuTheme(localStorage.getItem('hover-menu-theme')==='retro');
+  setMenuTheme(new URLSearchParams(location.search).get('desktop')==='window'||localStorage.getItem('hover-menu-theme')==='retro',false);
   menuTheme.onclick=()=>setMenuTheme(!root.classList.contains('retro-menu'));
   function active() { return !HoverEnhanced.menuOpen && !HoverEnhanced.mapOpen && touch && view && view.playing && controller && !document.hidden; }
   function applyDirections() {

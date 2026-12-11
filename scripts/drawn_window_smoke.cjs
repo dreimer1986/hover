@@ -1,0 +1,50 @@
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright-core');
+
+(async () => {
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
+    args:['--no-sandbox','--enable-unsafe-swiftshader']});
+  try {
+    for(const mode of ['flags','race','battle']){
+      const page = await browser.newPage({viewport:{width:1366,height:850}});
+      await page.addInitScript(()=>{
+        sessionStorage.setItem('hover-input-ready','1');
+        localStorage.setItem('hover-preferences','{"retroWindows":true}');
+      });
+      const url = new URL(process.env.HOVER_URL);
+      url.searchParams.set('desktop','window');
+      await page.goto(url.href);
+      await page.click({flags:'#modern-play',race:'#enhanced-race',battle:'#enhanced-battle'}[mode]);
+      if(mode==='race')await page.click('#race-launch');
+      if(mode==='battle')await page.locator('#battle-picker button:has(img)').first().click();
+      await page.waitForFunction(()=>window.Hover?.router?.currentView?.playing);
+      const box = selector=>page.locator(selector).boundingBox();
+      async function drag(selector,dx,dy){
+        const rect=await box(selector),x=rect.x+rect.width*.8,y=rect.y+rect.height*.8;
+        await page.mouse.move(x,y);await page.mouse.down();
+        await page.mouse.move(x+dx,y+dy,{steps:10});await page.mouse.up();
+      }
+      const initial=await box('.gameCanvas'),desktopIcon=await box('.embedded-computer');
+      await page.evaluate(()=>window.initialRenderer=Hover.router.currentView.game.renderer);
+      await drag('.drawn-title',80,35);
+      assert.ok(Math.abs((await box('.gameCanvas')).x-initial.x-80)<2);
+      assert.deepEqual(await box('.embedded-computer'),desktopIcon);
+      await drag('.drawn-grip',-160,-120);
+      const smaller=await box('.gameCanvas');
+      assert.ok(smaller.width<initial.width-100);
+      assert.ok(Math.abs(smaller.width/smaller.height-4/3)<.001);
+      assert.deepEqual(await box('#hud'),smaller);
+      await page.locator('.embedded-computer').click();
+      await page.frameLocator('.embedded-drive iframe').getByText('Grid Select.m4a',{exact:true}).waitFor();
+      await page.locator('.embedded-drive header button').click();
+      await page.locator('.drawn-title').dblclick();
+      await page.waitForSelector('html.modern-wide');
+      const menu=page.locator('.retro-game-menu details').nth(1);
+      await menu.locator('summary').click();await menu.locator('button').first().click();
+      assert.ok(Math.abs((await box('.gameCanvas')).width-smaller.width)<1);
+      assert.equal(await page.evaluate(()=>initialRenderer===Hover.router.currentView.game.renderer),true);
+      await page.close();
+      console.log('PASS drawn Retro window, '+mode);
+    }
+  } finally {await browser.close();}
+})().catch(err=>{console.error(err);process.exitCode=1;});

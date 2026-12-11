@@ -106,7 +106,7 @@
     '#race-picker .race-track','#race-laps','#race-cup','#race-bots','.race-items','.race-damage'];
   const find=s=>document.querySelector(s)||(s.startsWith('#')&&api.controls.get(s.slice(1)));
   function launch(mode,arena){
-    if(popup||hoverMobile||!HoverPreferences.values.retroWindows||!api.menuIsRetro()||window.HoverSeat)return false;
+    if(drawnTrial||popup||hoverMobile||!HoverPreferences.values.retroWindows||!api.menuIsRetro()||window.HoverSeat)return false;
     if(gameWindow&&!gameWindow.closed){gameWindow.focus();return true;}
     const url=new URL(location.href);url.hash='';url.search='?retro-window=1';
     const win=openWindow(url,'width=816,height=650');
@@ -167,14 +167,82 @@
   }
   document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target))for(const d of bar.children)d.open=false;});
   bar.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const d of bar.children)d.open=false;e.stopPropagation();}});
+  // Opt-in trial on the drawn desktop. The canvas and HUD share one transform.
+  const drawnTrial=new URLSearchParams(location.search).get('desktop')==='window';
+  function installDrawnFrame(view){
+    const frame=view.el.querySelector('#gameContainer');
+    const title=document.createElement('div'),grip=document.createElement('div');
+    title.className='drawn-title';grip.className='drawn-grip';
+    title.title=t('Verschieben · Doppelklick für Großansicht','Move · double-click for wide view');
+    grip.title=t('Fenstergröße ändern','Resize window');
+    frame.append(title,grip);
+    let width,height;
+    let layout=null,drag=null;
+    function fit(){
+      if(!layout)return;
+      const scale=Math.min(layout.scale,innerWidth/width,innerHeight/height);
+      layout={scale,x:Math.max(0,Math.min(layout.x,innerWidth-width*scale)),
+        y:Math.max(0,Math.min(layout.y,innerHeight-height*scale))};
+      frame.style.setProperty('--drawn-x',layout.x+'px');
+      frame.style.setProperty('--drawn-y',layout.y+'px');
+      frame.style.setProperty('--drawn-scale',scale);
+      frame.classList.add('drawn-position');
+    }
+    function measure(){
+      const rect=frame.getBoundingClientRect();
+      width=frame.offsetWidth;height=frame.offsetHeight;
+      // The archived HUD also owns the desktop icons and social windows.
+      // Keep those on the desktop when transforming the cockpit.
+      const desktop=frame.querySelector('#retroDesktop');
+      if(desktop){const layer=document.createElement('div');layer.className='retro';view.el.prepend(layer);layer.append(desktop);}
+      layout={x:rect.left,y:rect.top,scale:rect.width/width};
+    }
+    function onResize(){
+      if(root.classList.contains('modern-wide')||!frame.isConnected)return;
+      if(!layout){
+        if(!frame.querySelector('#retroDesktop')||(frame.offsetWidth<=innerWidth&&frame.offsetHeight<=innerHeight))return;
+        measure();
+      }
+      fit();
+    }
+    function start(e){
+      if(e.button!==0||!view.playing)return;
+      measure();
+      drag={...layout,startX:e.clientX,startY:e.clientY,id:e.pointerId};
+      e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();
+    }
+    function move(e){
+      if(!drag||drag.id!==e.pointerId)return;
+      const dx=e.clientX-drag.startX,dy=e.clientY-drag.startY;
+      if(e.currentTarget===title){layout.x=drag.x+dx;layout.y=drag.y+dy;}
+      else{
+        const delta=(dx*width+dy*height)/(width*width+height*height);
+        layout.scale=Math.min(Math.max(.4,drag.scale+delta),(innerWidth-drag.x)/width,(innerHeight-drag.y)/height);
+      }
+      fit();
+    }
+    for(const handle of [title,grip]){
+      handle.onpointerdown=start;handle.onpointermove=move;
+      handle.onlostpointercapture=()=>{drag=null;};
+    }
+    title.ondblclick=()=>get('modern-wide').click();
+    view.fitDrawn=onResize;
+    window.addEventListener('resize',onResize);
+    view.releaseDrawn=()=>window.removeEventListener('resize',onResize);
+  }
   const proto=Hover.views.GameView.prototype,render=proto.render;
   proto.render=function(){
     const result=render.apply(this,arguments);
     if(this.options.retro&&!hoverMobile)(popup ? this.el : this.el.querySelector('#gameContainer'))?.append(bar);
+    if(drawnTrial&&!popup&&!window.HoverSeat&&!hoverMobile&&this.options.retro){api.setWideDefault(false);installDrawnFrame(this);}
     return result;
   };
+  const readyGame=proto.onSoundAndGameReady;
+  proto.onSoundAndGameReady=function(){
+    const result=readyGame.apply(this,arguments);this.fitDrawn?.();return result;
+  };
   const remove=proto.remove;
-  proto.remove=function(){embedded?.close();return remove.apply(this,arguments);};
+  proto.remove=function(){this.releaseDrawn?.();embedded?.close();return remove.apply(this,arguments);};
   if(!popup)return;
   async function begin(){
     let data;

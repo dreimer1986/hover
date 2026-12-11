@@ -601,3 +601,8 @@ dialog.embedded-drive { padding:3px; border:2px outset white; background:silver;
 .embedded-computer::before { content:""; width:32px; height:32px; background:url('../../assets/images/ui/retro.5d65d76a.png') -1071px -1003px; }
 .retro-explorer main i.app { border:0; background:transparent url('../../assets/images/ui/favicon.ceb3714b.ico') center/contain no-repeat; image-rendering:pixelated; }
 .retro-explorer main i.credits { width:24px; background:repeating-linear-gradient(#777 0 1px,transparent 1px 5px) center/14px 18px no-repeat,linear-gradient(45deg,#fff 85%,#999 86%); border:1px solid #444; box-shadow:1px 1px #999; }
+.drawn-title,.drawn-grip { position:absolute; z-index:10001; touch-action:none; user-select:none; }
+.drawn-title { inset:2px 6px auto; height:20px; cursor:move; }
+.drawn-grip { right:0; bottom:0; width:15px; height:15px; cursor:nwse-resize; background:repeating-linear-gradient(135deg,transparent 0 2px,#666 2px 3px,#eee 3px 4px); clip-path:polygon(100% 0,100% 100%,0 100%); }
+.modern-wide :is(.drawn-title,.drawn-grip) { display:none; }
+html:not(.modern-wide) .view-retro #gameContainer.drawn-position { position:fixed; left:var(--drawn-x); top:var(--drawn-y); margin:0; transform-origin:top left; transform:scale(var(--drawn-scale)); }
