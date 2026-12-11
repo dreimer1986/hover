@@ -300,7 +300,7 @@
     const craft = game.craft, walls = craft.world.tempWalls;
     const values = {
       height: [craft.position.y / 768, craft.getSpringCount()],
-      wall: [(walls.length ? walls[walls.length - 1].life : 0) / 10, craft.getWallCount()],
+      wall: [craft.arcadeWallTime ? craft.arcadeWallTime()/5 : (walls.length ? walls[walls.length - 1].life : 0)/10, craft.getWallCount()],
       cloak: [craft.cloakTime * 1.1 / 10, craft.getCloakCount()],
       shield: [craft.protectionTime / 20], boost: [craft.maxSpeedModifierTime / 20]
     };
@@ -309,7 +309,7 @@
       meter.querySelector('i').style.setProperty('--fill', Math.max(0, Math.min(1, fraction)) * 100 + '%');
       if (count !== undefined) {
         const mode=view?.el.classList;
-        meter.querySelector('b').textContent=mode?.contains('race-view')||mode?.contains('battle-view')&&name==='cloak'?'':count;
+        meter.querySelector('b').textContent=(mode?.contains('race-view')||mode?.contains('battle-view'))&&name==='cloak'?'':count;
       }
     }
     panel.querySelector('[data-meter=boost] i').style.background = craft.maxSpeedModifier < 1 ? '#ff5555' : '#5cff73';
@@ -342,12 +342,14 @@
     }
     updateRetroHud(game, inGame && wide && !!Hover.retro && !!game);
     const readout = $('modern-readout');
-    readout.hidden = !inGame || !wide || Hover.retro || next?.el.classList.contains('race-view') || next?.el.classList.contains('battle-view');
+    readout.hidden = !inGame || !wide || Hover.retro;
     if (!readout.hidden) {
       const value = id => { const el = $(id); return el ? el.textContent : '0'; };
+      const held=next.el.querySelector('#hud')?.dataset.heldEffect;
+      const ready=hoverLocale.lang==='de'?' (bereit)':' (ready)';
       const text = t('Sprung') + ' ' + value('dash-bounce-number') + ' · ' + t('Wand') + ' ' + value('dash-wall-number') +
-        ' · ' + t('Tarnung') + ' ' + value('dash-cloak-number') + ' · ' + t('Schild') + ' ' + value('dash-shields-number-big') +
-        ' · Booster ' + value('dash-boost-number-big');
+        ' · ' + t('Tarnung') + ' ' + value('dash-cloak-number') + ' · ' + t('Schild') + ' ' + value('dash-shields-number-big') + (held==='shield'?ready:'') +
+        ' · Booster ' + value('dash-boost-number-big') + (held==='boost'||held==='slow'?ready:'');
       if (readout.textContent !== text) readout.textContent = text;
     }
     window.HoverAudio?.score.update(next);

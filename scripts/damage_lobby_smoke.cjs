@@ -15,7 +15,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  for(const p of ps)await p.click('#mp-ready');await h.click('#mp-begin');
  for(const p of ps)await p.waitForFunction(()=>HoverMultiplayer.game?.connected&&HoverRace.driving);
  const guest=await g.evaluate(()=>HoverMultiplayer.playerId);
- await h.evaluate(id=>testPilots[id].health=40,guest);await g.waitForFunction(()=>document.querySelector('#race-item-hud progress')?.value===40);
+ await h.evaluate(id=>testPilots[id].health=40,guest);await g.waitForFunction(()=>[...document.querySelectorAll('#hud .arcade-energy progress')].some(bar=>bar.value===40&&bar.getAttribute('aria-label').startsWith('You')));
  await h.evaluate(id=>Object.assign(testPilots[id],{outAt:18,wreck:[100,96,100],health:0}),guest);
  await g.waitForFunction(()=>HoverMultiplayer.game?.wreckCameraPosition);
  assert.equal(await g.evaluate(()=>!!HoverMultiplayer.game.spectatorCraft),false);

@@ -137,7 +137,7 @@ def crosses_gate(previous, current, index, course=COURSE):
     return abs(lateral) <= width and height-40 <= previous['Y'] + t*(current['Y']-previous['Y']) <= height+640
 
 
-VERSION = '0.17.5'
+VERSION = '0.17.6'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:
@@ -630,6 +630,9 @@ class Service:
                 for pilot in frame['pilots'].values():
                     if pilot['kind'] not in kinds or pilot['utility'] not in kinds or not 0 <= number(pilot['health']) <= 100:
                         raise ValueError('Invalid pilot inventory')
+                    for key in ('spring','wall'):
+                        if key in pilot and (type(pilot[key]) is not int or not 0 <= pilot[key] <= 9):
+                            raise ValueError('Invalid pilot item count')
                     for key in ('ammo','shield','jumps','speed','speedTime','pickups','hits','blocks'):
                         number(pilot[key])
                     if 'wreck' in pilot:

@@ -110,8 +110,8 @@
       }else if((stalled+=dt)>3){
         path=[];replan=0;stalled=0;
       }
-      if(bag.utility==='wall'&&firing)use(id,'wall');
-      if(bag.utility==='spring'&&stalled>1)use(id,'jump');
+      if(bag.wall>0&&firing)use(id,'wall');
+      if(bag.spring>0&&stalled>1)use(id,'jump');
     };
   }
   // Keep decoration inside the solid building or hedge footprint. Pilots

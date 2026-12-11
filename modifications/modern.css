@@ -357,36 +357,62 @@ html:not(.modern-wide) .modern #dash-top { transform:scale(var(--preference-hud,
 .podium-retro .podium-vase { background:linear-gradient(to top,#800000 0 25%,transparent 25%); color:yellow; text-shadow:2px 2px #008000; }
 .podium-retro td,.podium-retro th { border-bottom:1px solid #808080; }
 html:not(.modern-wide) #hud :is(#race-hud,#battle-hud) { position:absolute; top:.5rem; max-width:90%; box-sizing:border-box; }
-/* The 800 × 600 cockpit artwork has an off-centre brass plate.
-   Keep the opaque inset anchored to its inner edges as the HUD scales. */
-html:not(.modern-wide) #hud.retro {
-  --plate-left:30.875%; --plate-top:1.5%; --plate-width:35.625%; --plate-height:14%;
+/* One translucent surface for the live status, including the nested race item slot. */
+#hud { --arcade-status-bg:rgba(11,21,40,.8); }
+#hud :is(#race-hud,#battle-hud):not(:has(.hover-ceremony)) {
+  background:var(--arcade-status-bg); color:white; border:0;
 }
-html:not(.modern-wide) #hud.retro:is([data-flag-title],:has(#race-hud,#battle-hud))::before,
-html:not(.modern-wide) #hud.retro :is(#race-hud,#battle-hud, .flag-result):not(:has(.hover-ceremony)) {
-  position:absolute; left:var(--plate-left); top:var(--plate-top); width:var(--plate-width);
-  min-height:var(--plate-height); box-sizing:border-box; transform:none; margin:0;
-  background:#10232b; color:#fff; text-align:center;
+#race-hud #race-item-hud { background:transparent; border:0; margin:0; padding:0; }
+#hud #battle-hud:not(:has(.arcade-energy,span:not(:empty),.hover-ceremony,button:not([hidden]),label:not([hidden]) > select)) { display:none; }
+#hud > .slow-feedback:not(:empty) { position:absolute; bottom:25%; left:50%; transform:translateX(-50%); color:white; background:var(--arcade-status-bg); padding:3px 8px; }
+.arcade-energy { display:flex; align-items:center; justify-content:center; gap:4px; font:600 12px/1.1 Arial,sans-serif; color:white; }
+.arcade-energy[hidden] { display:none; }
+.arcade-energy progress { width:5.5em; max-width:100%; height:.75em; accent-color:#00c7ac; }
+.arcade-energy-slot.rival progress { accent-color:#ff7359; }
+.arcade-energy-slot { position:absolute; z-index:5; text-align:center; pointer-events:none; }
+#dash-bottom-dials > .arcade-energy-slot { bottom:83%; width:115px; }
+#dash-bottom-dials > .arcade-energy-slot.own { right:100%; }
+#dash-bottom-dials > .arcade-energy-slot.rival { left:100%; }
+#dash_top > .arcade-energy-slot { top:7%; height:38%; display:grid; align-content:center; }
+#dash_top > .arcade-energy-slot.own { left:8%; width:19%; }
+#dash_top > .arcade-energy-slot.rival { left:71%; width:24%; }
+.modern-wide #dash_top > .arcade-energy-slot { top:3rem; height:auto; width:20%; }
+.modern-wide #dash_top > .arcade-energy-slot.own { left:1%; }
+.modern-wide #dash_top > .arcade-energy-slot.rival { left:auto; right:1%; }
+.arcade-energy-slot .arcade-energy { flex-direction:column; overflow-wrap:anywhere; }
+html:not(.modern-wide) #hud :is(#race-hud,#battle-hud):not(:has(.round-report:not(:empty))) {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center;
+  gap:1px 5px; box-sizing:border-box; padding:2px 6px; font:600 12px/1.15 Arial,sans-serif;
 }
-html:not(.modern-wide) #hud.retro:is([data-flag-title],:has(#race-hud,#battle-hud))::before {
-  content:attr(data-flag-title); z-index:1; display:grid; place-items:center;
-  font:bold 16px/1.2 Tahoma,sans-serif; pointer-events:none;
+html:not(.modern-wide) #hud #race-hud[hidden],
+html:not(.modern-wide) #hud #battle-hud:not(:has(span:not(:empty),.round-report:not(:empty),button:not([hidden]),label:not([hidden]) > select)) { display:none; }
+#hud[data-held-effect=shield] :is(#shield_bar,#dash-shields-icon),
+#hud:is([data-held-effect=boost],[data-held-effect=slow]) :is(#engine_bar,#dash-boost-icon),
+html:has(#hud[data-held-effect=shield]) #modern-retro-hud [data-meter=shield] .retro-track,
+html:has(#hud:is([data-held-effect=boost],[data-held-effect=slow])) #modern-retro-hud [data-meter=boost] .retro-track {
+  outline:2px solid #ffe38a;
 }
-html:not(.modern-wide) #hud.retro :is(#race-hud,#battle-hud,.flag-result):not([hidden],:has(.hover-ceremony)) {
-  display:flex; flex-direction:column; justify-content:center; padding:2px 6px;
-  border:0; font:600 13px/1.18 Tahoma,sans-serif;
+.modern-wide #dash_top .arcade-energy:not([hidden]) { background:var(--arcade-status-bg); padding:3px; }
+html:not(.modern-wide) #hud #race-hud > br { display:none; }
+html:not(.modern-wide) #hud.modern :is(#race-hud,#battle-hud):not(:has(.round-report:not(:empty))) {
+  top:-24px; width:350px; min-height:54px;
 }
-html:not(.modern-wide) #hud.retro #race-hud > br { display:none; }
+html:not(.modern-wide) #hud.retro :is(#race-hud,#battle-hud):not(:has(.round-report:not(:empty))) {
+  left:30.875%; top:1.5%; width:35.625%; min-height:14%; transform:none;
+}
+/* Cut the old lettering out of the bitmap so the live panel has no opaque backing. */
+html:not(.modern-wide) #hud.retro:has(#race-hud:not([hidden]),#battle-hud > .weapon-name:not(:empty)) #dash_top {
+  mask-image:linear-gradient(to right,black 30.875%,transparent 30.875% 66.5%,black 66.5%),
+             linear-gradient(to bottom,black 7.5%,transparent 7.5% 71.5%,black 71.5%);
+}
 html:not(.modern-wide) #hud :is(#race-hud,#battle-hud):has(.hover-ceremony) { top:48%; transform:translate(-50%,-50%); width:min(30rem,90%); }
 #hud :is(#race-hud,#battle-hud):has(.podium-retro) { color:black; background:silver; border:2px outset #ddd; font:bold 12px/1.3 Tahoma,sans-serif; text-shadow:none; }
 #gameContainer > .flag-ceremony { position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); margin:0; max-height:80%; max-width:90%; z-index:9999; pointer-events:auto; }
 .flag-ceremony:has(.podium-retro) { background:silver; color:black; border:2px outset #ddd; }
 .flag-ceremony button { cursor:pointer; }
-.race-view :is(#a_count,#s_count,#d_count,#dash-bounce-number,#dash-wall-number,#dash-cloak-number),
-.battle-view :is(#d_count,#dash-cloak-number),
-.race-view:not(.with-race-items) :is(#dash-boost-number,#dash-shields-number) { visibility:hidden; }
-.race-view :is(#a_count,#s_count,#d_count),.battle-view #d_count { visibility:visible; background:#070707 !important; color:#98b979; text-align:center; }
-.race-view :is(#a_count,#s_count,#d_count)::after,.battle-view #d_count::after { content:'×'; font:bold 17px/1 monospace; }
+.race-view #d_count,.battle-view #d_count { background:none!important; }
+.race-view #d_count::after,.battle-view #d_count::after { content:'×'; color:#98b979; }
+.race-view #dash-cloak-number,.battle-view #dash-cloak-number { visibility:hidden; }
 .hover-ceremony:not(.podium-retro) .hover-podium { gap:8px; padding:1rem .7rem .45rem; }
 .hover-ceremony:not(.podium-retro) .hover-podium b { position:relative; border:0; margin-top:5px; background:linear-gradient(100deg,#768997,#465768); color:white; }
 .hover-ceremony:not(.podium-retro) .place-1 b { background:linear-gradient(100deg,#c99442,#8b5a28); }
@@ -463,3 +489,11 @@ html:not(.modern-wide) #hud :is(#race-hud,#battle-hud):has(.hover-ceremony) { to
 .retro-menu #modern-launcher :is(#craft-preview,#craft-preview dl,.craft-stats-help,#enhanced-unlock-message),
 .retro-menu #hover-sections :is(.craft-stats-help,#mp-status) { color:#111; }
 .retro-menu #hover-settings input[type=range] { accent-color:#000080; }
+
+.modern-wide.modern-in-game:has(.race-view,.battle-view) #modern-readout {
+  top:auto; bottom:calc(7px + env(safe-area-inset-bottom,0px));
+  max-width:94vw; white-space:normal; text-align:center;
+}
+.modern-wide.modern-touch.modern-in-game:has(.race-view,.battle-view) #modern-readout {
+  bottom:calc(7px + env(safe-area-inset-bottom,0px)); max-width:min(23rem,48vw);
+}

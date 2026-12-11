@@ -46,7 +46,15 @@ function hoverScore(player, connect) {
       if (stream.paused) play();
     },
     play() { update(Hover.router?.currentView); blocked = false; play(); },
-    stop() { blocked = true; stream.pause(); },
+    stop() {
+      // The old GameView can finish tearing down after the menu has taken over.
+      const view = Hover.router?.currentView;
+      if (view?.id === 'homeView' && player.enabled && Hover.settings.getSoundEnabled()) {
+        update(view);
+        return;
+      }
+      blocked = true; stream.pause();
+    },
     visibility() { if (document.hidden) stream.pause(); else play(); }
   };
 }

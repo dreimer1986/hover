@@ -32,7 +32,7 @@
       return mp.room?.players.map(p=>({id:p.id,craft:p.id===own?g.craft:g.players.players[p.id]?.craftObj,bot:p.bot})).filter(p=>p.craft)||[];
     }
     const state={kinds:slots.map((_,i)=>host?choose(battle&&i<2?['pulse','plasma']:kinds):null),
-      pilots:Object.fromEntries(ids.map(id=>[id,{sounds:{},health:100,hitGrace:0,shield:0,kind:null,ammo:0,utility:null,speed:1,speedTime:0,jumps:0,pickups:0,hits:0,blocks:0,damage:0,landed:0,kills:0,by:null,rank:null,slowTarget:null,slowNotice:0,slowTime:0}]))};
+      pilots:Object.fromEntries(ids.map(id=>[id,{sounds:{},health:100,hitGrace:0,shield:0,kind:null,ammo:0,utility:null,spring:0,wall:0,speed:1,speedTime:0,jumps:0,pickups:0,hits:0,blocks:0,damage:0,landed:0,kills:0,by:null,rank:null,slowTarget:null,slowNotice:0,slowTime:0}]))};
     if(host&&battle&&slots.length>1)state.kinds[1]=state.kinds[0]==='pulse'?'plasma':'pulse';
     const shots=[],walls=[],models=hoverItemModels({pulse:weapons.pulse.color,plasma:weapons.plasma.color}),cooldowns=new Map(),rendered=new Map(),jumps=new Map();
     const audioCounts={},pods=new Map();
@@ -43,18 +43,47 @@
     }
     const wallGeo=new THREE.PlaneGeometry(760,215),wallMat=new THREE.MeshBasicMaterial({map:Hover.Editor.schemeLoader.getTexture('FORCE_FIELD'),side:THREE.DoubleSide,transparent:true});
     const hud=document.createElement('section');hud.id=battle?'battle-hud':'race-item-hud';(battle?this.el.querySelector('#hud'):document.getElementById('race-hud')).append(hud);
-    if(battle){
-      this.el.classList.add('battle-view');
-      g.craft.getSpringCount=()=>Number(state.pilots[own].utility==='spring');
-      g.craft.getWallCount=()=>Number(state.pilots[own].utility==='wall');
+    if(battle)this.el.classList.add('battle-view');
+    function stockCount(bag,kind){
+      return battle ? (bag[kind] ?? Number(bag.utility===kind)) : Number(bag.kind===kind);
     }
-    const bars=new Map();
+    g.craft.getSpringCount=()=>stockCount(state.pilots[own],'spring');
+    g.craft.getWallCount=()=>stockCount(state.pilots[own],'wall');
+    g.craft.getCloakCount=()=>0;
+    g.craft.arcadeWallTime=()=>walls.reduce((life,wall)=>wall.owner===own?Math.max(life,wall.life):life,0);
+    const cockpit=g.craft.hud,drawWall=cockpit.drawWallStats;
+    cockpit.drawWallStats=function(count){return drawWall.call(this,count,g.craft.arcadeWallTime(),5);};
     const lastPositions=new Map(),wrecks=new Map();
-    for(const id of battle?ids:damageRace?[own]:[]){
+    const bars=new Map(),frame=this.el.querySelector('#hud');
+    const energySlots=['own','rival'].map(side=>{
+      const slot=document.createElement('div');slot.className='arcade-energy-slot '+side;
+      (Hover.retro?frame.querySelector('#dash_top'):frame.querySelector('#dash-bottom-dials')).append(slot);
+      return slot;
+    });
+    for(const id of battle||damageRace?ids:[]){
       const label=document.createElement('div'),bar=document.createElement('progress');bar.max=100;
-      bar.setAttribute('aria-label',t('Energie','Energy'));label.append(damageRace?t('Energie ','Energy '):id===own?t('Du ','You '):(mp?.room.players.find(p=>p.id===id)?.name||'Rival')+' ',bar);bars.set(id,bar);hud.append(label);
+      const pilotName=id===own?t('Du','You'):(mp?.room.players.find(p=>p.id===id)?.name||'Bot '+ids.indexOf(id));
+      label.className='arcade-energy';label.textContent=pilotName;
+      bar.setAttribute('aria-label',pilotName+' · '+t('Energie','Energy'));label.append(bar);bars.set(id,bar);
     }
-    const info=document.createElement('span'),home=document.createElement('button');hud.append(info,home);
+    function updateBars(field){
+      const wide=document.documentElement.classList.contains('modern-wide');
+      const inline=wide&&(battle||!Hover.retro);
+      let nearest=null,distance=Infinity;
+      for(const m of field){
+        if(m.id===own||state.pilots[m.id].health<=0)continue;
+        const d=m.craft.position.distanceToSquared(g.craft.position);
+        if(d<distance){distance=d;nearest=m.id;}
+      }
+      for(const [id,bar] of bars){
+        const label=bar.parentElement;
+        const target=inline?hud:energySlots[Number(id!==own)];
+        if(label.parentElement!==target)target.append(label);
+        label.hidden=id!==own&&(inline?!battle:id!==nearest||(!battle&&!Hover.retro));
+        bar.value=state.pilots[id].health;
+      }
+    }
+    const info=document.createElement('span'),home=document.createElement('button');info.className='weapon-name';hud.append(info,home);
     if(!battle){
       const label=document.createElement('b');label.textContent='Item';hud.prepend(label);
     }
@@ -66,7 +95,7 @@
     }
     const pulseWindows=new Map(),flashes=new Map(),seenBlocks=new Map();
     const flashGeo=new THREE.SphereGeometry(195,12,8),flashMat=new THREE.MeshBasicMaterial({color:0x9deaff,transparent:true,opacity:.45,wireframe:true});
-    const feedback=document.createElement('span');feedback.className='slow-feedback';hud.append(feedback);
+    const feedback=document.createElement('span');feedback.className='slow-feedback';(battle?frame:hud).append(feedback);
     const report=document.createElement('div');report.className='round-report';hud.append(report);
     const watch=HoverResults.watch(g,hud);
     const name=id=>mp?.room.players.find(p=>p.id===id)?.name||(id===own?t('Du','You'):'Bot '+ids.indexOf(id));
@@ -86,7 +115,8 @@
     function use(id,action){
       const m=members().find(p=>p.id===id),bag=state.pilots[id];
       if(!host||ended||!m||!eligible(id)||(cooldowns.get(id)||0)>elapsed||(!battle&&!HoverRace.simulating))return;
-      const kind=action==='fire'?bag.kind:battle&&({jump:'spring',wall:'wall'}[action]===bag.utility)?bag.utility:null;
+      const utility={jump:'spring',wall:'wall'}[action];
+      const kind=action==='fire'?bag.kind:battle&&utility&&stockCount(bag,utility)>0?utility:null;
       if(!kind)return;
       const craft=m.craft,p=craft.position;
       if(kind==='spring'&&Math.abs(craft.velocity.y)>40)return;
@@ -99,21 +129,25 @@
         if(kind==='spring')bag.jumps++;
         if(kind==='wall'){
           const wall=entity(kind,p,craft.angle);wall.x+=Math.sin(wall.angle)*355;wall.z+=Math.cos(wall.angle)*355;
-          walls.push({...wall,life:5});
+          walls.push({...wall,owner:id,life:5});
         }
         if(kind==='shield')bag.shield=6;
         if(kind==='boost'){bag.speed=1.45;bag.speedTime=3;bag.slowTime=0;}
         if(kind==='slow'){
           slowOpponent(id,p);
         }
-        if(battle)bag.utility=null;else bag.kind=null;
+        if(battle){
+          bag[kind]--;
+          bag.utility=bag.spring?'spring':bag.wall?'wall':null;
+        }else bag.kind=null;
       }
       cooldowns.set(id,elapsed+(weapons[kind]?.delay||.3));nextSync=0;
     }
     function input(action){
       if(host)return use(own,action);
       if(elapsed<nextRequest||!g.connected||!state.pilots[own].health)return;
-      if(!(action==='fire'?state.pilots[own].kind:state.pilots[own].utility))return;
+      const bag=state.pilots[own];
+      if(!(action==='fire'?bag.kind:stockCount(bag,action==='jump'?'spring':'wall')))return;
       nextRequest=elapsed+.22;mp.arcade('arcadeInput',action).catch(()=>{});
     }
     g.craft.fire=()=>input('fire');g.craft.placeWall=()=>input('wall');g.craft.jump=()=>input('jump');
@@ -121,7 +155,10 @@
       const bag=state.pilots[id],kind=state.kinds[index];
       if(!kind||!battle&&bag.kind)return;
       if(weapons[kind]||!battle){bag.kind=kind;bag.ammo=weapons[kind]?(battle?weapons[kind].ammo:1):0;}
-      else if(kind==='spring'||kind==='wall')bag.utility=kind;
+      else if(kind==='spring'||kind==='wall'){
+        if(bag[kind]>=9)return;
+        bag[kind]++;bag.utility=kind;
+      }
       else if(kind==='shield')bag.shield=6;
       else if(kind==='boost'){bag.speed=1.45;bag.speedTime=3;bag.slowTime=0;}
       else{
@@ -139,7 +176,7 @@
         bag.by=owner;attacker.kills++;bag.rank=1+ids.filter(id=>state.pilots[id].health>0).length;
         bag.outAt=elapsed;const pos=members().find(p=>p.id===victim).craft.position;bag.wreck=[pos.x,pos.y,pos.z];
         bag.drone=battle&&ids.length>=3&&bag.rank>2&&lastPulse;bag.armTime=1.5;
-        bag.kind=bag.utility=null;bag.shield=bag.ammo=0;
+        bag.kind=bag.utility=null;bag.spring=bag.wall=0;bag.shield=bag.ammo=0;
       }
     }
     function advance(dt,field){
@@ -254,7 +291,7 @@
       const positions=local.map(m=>m.craft.position.clone());
       for(const m of local){
         const bag=state.pilots[m.id],c=m.craft;
-        c.maxSpeedModifier=bag.speed*(damageRace ? .90+.10*bag.health/100 : 1);c.maxSpeedModifierTime=bag.speedTime+2*dt;
+        c.maxSpeedModifier=bag.speed*(damageRace ? .90+.10*bag.health/100 : 1);c.maxSpeedModifierTime=bag.speedTime>0?bag.speedTime+dt:0;
         c.protectionTime=Math.max(bag.hitGrace||0,bag.shield);
         if(bag.jumps>(jumps.get(m.id)||0)){c.velocity.y=800;jumps.set(m.id,bag.jumps);}
         if(!bag.health&&!bag.drone){c.disabledTime=1;c.velocity.set(0,0,0);}
@@ -278,9 +315,8 @@
       }
       if(host)advance(dt,field);
       else for(const s of shots){s.x-=Math.sin(s.angle)*weapons[s.kind].speed*dt;s.z-=Math.cos(s.angle)*weapons[s.kind].speed*dt;}
-      renderObjects(dt);
+      renderObjects(dt);updateBars(field);
       for(const m of field){const hp=state.pilots[m.id].health;if(battle)m.craft.health=hp;
-        if(bars.has(m.id))bars.get(m.id).value=hp;
         if(!hp&&state.pilots[m.id].wreck){
           const pilot=state.pilots[m.id];
           if(damageRace)m.craft.raceOut=pilot.outAt||1;
@@ -295,8 +331,10 @@
             Hover.audio.getSound('ARC_EXPLOSION').play();
           }
         }}
-      const bag=state.pilots[own],weapon=bag.kind?names[bag.kind]+(bag.ammo?' × '+bag.ammo:''):t('Item einsammeln','Collect an item');
-      info.textContent=[weapon,bag.utility?names[bag.utility]:'',bag.shield>0?'◇ '+Math.ceil(bag.shield)+' s':''].filter(Boolean).join(' · ');
+      const bag=state.pilots[own],weapon=bag.kind?names[bag.kind]+(bag.ammo?' × '+bag.ammo:''):battle?'':t('Item einsammeln','Collect an item');
+      info.textContent=weapon;
+      const heldEffect=!battle&&['boost','slow','shield'].includes(bag.kind)?bag.kind:'';
+      if(frame.dataset.heldEffect!==heldEffect)frame.dataset.heldEffect=heldEffect;
       for(const [sound,count] of Object.entries(bag.sounds||{})){
         if(count>(audioCounts[sound]||0))Hover.audio.getSound(sound).play();
         audioCounts[sound]=count;
@@ -332,7 +370,7 @@
         })).sort((a,b)=>b.points-a.points)}]);info.textContent=alive[0]===own?t('Duell gewonnen','Duel won'):t('Duell verloren','Duel lost');home.hidden=false;
       }
     };
-    this.releaseArcade=()=>{for(const wreck of wrecks.values())wreck.close();releaseScenery?.();active=null;for(const index of pods.keys())clearPod(index);g.spectatorCraft=null;for(const f of flashes.values())g.scene.remove(f.mesh);flashGeo.dispose();flashMat.dispose();for(const mesh of rendered.values())g.scene.remove(mesh);models.dispose();wallGeo.dispose();wallMat.dispose();hud.remove();};
+    this.releaseArcade=()=>{for(const wreck of wrecks.values())wreck.close();releaseScenery?.();active=null;for(const index of pods.keys())clearPod(index);g.spectatorCraft=null;for(const f of flashes.values())g.scene.remove(f.mesh);flashGeo.dispose();flashMat.dispose();for(const mesh of rendered.values())g.scene.remove(mesh);models.dispose();wallGeo.dispose();wallMat.dispose();hud.remove();for(const slot of energySlots)slot.remove();feedback.remove();};
     return result;
   };
   proto.remove=function(){this.releaseArcade?.();return remove.call(this);};
