@@ -1,5 +1,6 @@
 *
 !Dockerfile
+!NEW-ASSETS.en.md
 !scripts/
 !scripts/build_site.py
 !site/**

@@ -1,6 +1,7 @@
 FROM python:3.13-slim AS site
 WORKDIR /build
 COPY scripts/build_site.py scripts/build_site.py
+COPY NEW-ASSETS.en.md .
 COPY site site
 COPY modifications modifications
 COPY models/maps/Neon-Causeway-open-battle-layout.hovermap.json models/maps/
