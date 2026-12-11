@@ -6,11 +6,16 @@
   const get=id=>document.getElementById(id)||api.controls.get(id);
   const popup=new URLSearchParams(location.search).has('retro-window') && !!window.opener;
   let gameWindow=null,tool=null,pending=null;
-  const label=document.createElement('label'),check=document.createElement('input');
-  check.type='checkbox';check.id='retro-multiwindow';check.checked=HoverPreferences.values.retroWindows;
-  check.dataset.startLayout='retroWindows';
-  check.onchange=()=>HoverPreferences.replace({...HoverPreferences.values,retroWindows:check.checked});
-  label.append(check,' '+t('Spiel in eigenem Fenster öffnen','Open game in a separate window'));
+  const label=document.createElement('label'),modeSelect=document.createElement('select');
+  modeSelect.id='retro-window-mode';
+  for(const [value,title] of [
+    ['classic',t('Klassische Ansicht','Classic view')],
+    ['drawn',t('Verschiebbares Fenster im Retro-Desktop','Movable window on the Retro desktop')],
+    ['browser',t('Separates Browserfenster','Separate browser window')]
+  ])modeSelect.add(new Option(title,value));
+  modeSelect.value=HoverPreferences.retroWindowMode;
+  modeSelect.onchange=()=>HoverPreferences.replace({...HoverPreferences.values,retroWindowMode:modeSelect.value});
+  label.append(t('Spielfenster','Game window'),modeSelect);
   get('hover-settings').querySelector('.start-layout').append(label);
   api.onMenuTheme(retro=>label.hidden=!retro||hoverMobile||popup);
   function openWindow(url,features){
@@ -106,7 +111,7 @@
     '#race-picker .race-track','#race-laps','#race-cup','#race-bots','.race-items','.race-damage'];
   const find=s=>document.querySelector(s)||(s.startsWith('#')&&api.controls.get(s.slice(1)));
   function launch(mode,arena){
-    if(popup||hoverMobile||!HoverPreferences.values.retroWindows||!api.menuIsRetro()||window.HoverSeat)return false;
+    if(popup||hoverMobile||HoverPreferences.retroWindowMode!=='browser'||!api.menuIsRetro()||window.HoverSeat)return false;
     if(gameWindow&&!gameWindow.closed){gameWindow.focus();return true;}
     const url=new URL(location.href);url.hash='';url.search='?retro-window=1';
     const win=openWindow(url,'width=816,height=650');
@@ -168,7 +173,6 @@
   document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target))for(const d of bar.children)d.open=false;});
   bar.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const d of bar.children)d.open=false;e.stopPropagation();}});
   // Opt-in trial on the drawn desktop. The canvas and HUD share one transform.
-  const drawnTrial=new URLSearchParams(location.search).get('desktop')==='window';
   function installDrawnFrame(view){
     const frame=view.el.querySelector('#gameContainer');
     const title=document.createElement('div'),grip=document.createElement('div');
@@ -234,7 +238,7 @@
   proto.render=function(){
     const result=render.apply(this,arguments);
     if(this.options.retro&&!hoverMobile)(popup ? this.el : this.el.querySelector('#gameContainer'))?.append(bar);
-    if(drawnTrial&&!popup&&!window.HoverSeat&&!hoverMobile&&this.options.retro){api.setWideDefault(false);installDrawnFrame(this);}
+    if(HoverPreferences.retroWindowMode==='drawn'&&!popup&&!window.HoverSeat&&!hoverMobile&&this.options.retro){api.setWideDefault(false);installDrawnFrame(this);}
     return result;
   };
   const readyGame=proto.onSoundAndGameReady;

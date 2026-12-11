@@ -12,7 +12,7 @@ const { chromium } = require('playwright-core');
     await page.click('#hover-menu-toggle');
     await page.click('#modern-settings');
     const size=await page.locator('#hover-settings').boundingBox();
-    await page.check('#retro-multiwindow');
+    await page.selectOption('#retro-window-mode','browser');
     assert.equal(await page.locator('[data-start-layout=desktopWide]').isDisabled(),true);
     assert.deepEqual(await page.locator('#hover-settings').boundingBox(),size);
     await page.click('#hover-settings [data-command=resume]');
@@ -100,7 +100,7 @@ const { chromium } = require('playwright-core');
     }
     await page.click('#hover-menu-toggle');
     await page.click('#modern-settings');
-    await page.uncheck('#retro-multiwindow');
+    await page.selectOption('#retro-window-mode','classic');
     await page.uncheck('[data-start-layout=desktopWide]');
     await page.click('#hover-settings [data-command=resume]');
     await page.click('#modern-play');

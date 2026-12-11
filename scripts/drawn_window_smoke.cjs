@@ -9,11 +9,19 @@ const {chromium} = require('playwright-core');
       const page = await browser.newPage({viewport:{width:1366,height:850}});
       await page.addInitScript(()=>{
         sessionStorage.setItem('hover-input-ready','1');
-        localStorage.setItem('hover-preferences','{"retroWindows":false}');
+        if(!localStorage.getItem('hover-preferences'))localStorage.setItem('hover-preferences','{"retroWindows":false}');
       });
       const url = new URL(process.env.HOVER_URL);
-      url.searchParams.set('desktop','window');
+      if(mode!=='flags')url.searchParams.set('desktop','window');
       await page.goto(url.href);
+      if(mode==='flags'){
+        await page.click('#modern-retro');
+        await page.click('#hover-menu-toggle');await page.click('#modern-settings');
+        await page.selectOption('#retro-window-mode','drawn');
+        await page.click('#hover-settings [data-command=resume]');
+        await page.reload();
+        assert.equal(await page.inputValue('#retro-window-mode'),'drawn');
+      }
       await page.click({flags:'#modern-play',race:'#enhanced-race',battle:'#enhanced-battle'}[mode]);
       if(mode==='race')await page.click('#race-launch');
       if(mode==='battle')await page.locator('#battle-picker button:has(img)').first().click();
