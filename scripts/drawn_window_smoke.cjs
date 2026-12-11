@@ -9,7 +9,7 @@ const {chromium} = require('playwright-core');
       const page = await browser.newPage({viewport:{width:1366,height:850}});
       await page.addInitScript(()=>{
         sessionStorage.setItem('hover-input-ready','1');
-        localStorage.setItem('hover-preferences','{"retroWindows":true}');
+        localStorage.setItem('hover-preferences','{"retroWindows":false}');
       });
       const url = new URL(process.env.HOVER_URL);
       url.searchParams.set('desktop','window');
@@ -46,5 +46,19 @@ const {chromium} = require('playwright-core');
       await page.close();
       console.log('PASS drawn Retro window, '+mode);
     }
+    const page=await browser.newPage();
+    await page.addInitScript(()=>{
+      sessionStorage.setItem('hover-input-ready','1');
+      localStorage.setItem('hover-preferences','{"retroWindows":true}');
+    });
+    const url=new URL(process.env.HOVER_URL);
+    url.searchParams.set('desktop','window');
+    await page.goto(url.href);
+    const [game]=await Promise.all([page.waitForEvent('popup'),page.click('#modern-play')]);
+    await game.waitForFunction(()=>window.Hover?.router?.currentView?.playing);
+    assert.equal(await page.locator('#hover-window-desktop').isVisible(),true);
+    assert.equal(await page.locator('.gameCanvas').count(),0);
+    assert.equal(await game.locator('.gameCanvas').count(),1);
+    console.log('PASS saved separate-window preference on the Retro trial link');
   } finally {await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

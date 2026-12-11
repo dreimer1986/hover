@@ -106,7 +106,7 @@
     '#race-picker .race-track','#race-laps','#race-cup','#race-bots','.race-items','.race-damage'];
   const find=s=>document.querySelector(s)||(s.startsWith('#')&&api.controls.get(s.slice(1)));
   function launch(mode,arena){
-    if(drawnTrial||popup||hoverMobile||!HoverPreferences.values.retroWindows||!api.menuIsRetro()||window.HoverSeat)return false;
+    if(popup||hoverMobile||!HoverPreferences.values.retroWindows||!api.menuIsRetro()||window.HoverSeat)return false;
     if(gameWindow&&!gameWindow.closed){gameWindow.focus();return true;}
     const url=new URL(location.href);url.hash='';url.search='?retro-window=1';
     const win=openWindow(url,'width=816,height=650');
