@@ -63,12 +63,11 @@
     for(const id of battle||damageRace?ids:[]){
       const label=document.createElement('div'),bar=document.createElement('progress');bar.max=100;
       const pilotName=id===own?t('Du','You'):(mp?.room.players.find(p=>p.id===id)?.name||'Bot '+ids.indexOf(id));
-      label.className='arcade-energy';label.textContent=pilotName;
+      label.className='arcade-energy '+(id===own?'own':'rival');label.textContent=pilotName;
       bar.setAttribute('aria-label',pilotName+' · '+t('Energie','Energy'));label.append(bar);bars.set(id,bar);
     }
     function updateBars(field){
       const wide=document.documentElement.classList.contains('modern-wide');
-      const inline=wide&&(battle||!Hover.retro);
       let nearest=null,distance=Infinity;
       for(const m of field){
         if(m.id===own||state.pilots[m.id].health<=0)continue;
@@ -77,9 +76,10 @@
       }
       for(const [id,bar] of bars){
         const label=bar.parentElement;
-        const target=inline?hud:energySlots[Number(id!==own)];
+        const target=wide?hud:energySlots[Number(id!==own)];
         if(label.parentElement!==target)target.append(label);
-        label.hidden=id!==own&&(inline?!battle:id!==nearest||(!battle&&!Hover.retro));
+        const showRival=wide&&battle || (battle||Hover.retro)&&id===nearest;
+        label.hidden=id!==own&&!showRival;
         bar.value=state.pilots[id].health;
       }
     }

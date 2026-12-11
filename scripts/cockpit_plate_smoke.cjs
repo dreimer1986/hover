@@ -40,9 +40,23 @@ const {chromium} = require('playwright-core');
             assert.equal(await page.locator('#hud[data-flag-title],#battle-hud:visible,#race-hud:visible').count(),0);
             continue;
           }
-          const side=!wide||mode==='race'&&retro;
+          const side=!wide;
           const health=side?'#hud .arcade-energy-slot.own progress':'#'+mode+'-hud progress';
           await page.locator(health).first().waitFor();
+          if(!wide && retro){
+            for(const side of ['own','rival']){
+              const slot=page.locator('#dash_top .arcade-energy-slot.'+side);
+              const bar=await slot.locator('progress:visible').first().boundingBox(),field=await slot.boundingBox();
+              assert(bar && bar.width>=field.width*.89 && bar.height>=15);
+            }
+          }else if(!wide){
+            const dial=await page.locator('#dash-momentum').boundingBox();
+            const bar=await page.locator(health).first().boundingBox();
+            assert(bar.y>dial.y+dial.height*.74 && bar.y+bar.height<dial.y+dial.height);
+          }else if(retro){
+            assert(await page.locator('#'+mode+'-hud .arcade-energy.rival progress:visible').count()>0);
+            assert.equal(await page.locator('.arcade-energy-slot progress:visible').count(),0);
+          }
           const box=page.locator('#'+mode+'-hud');
           await box.waitFor();
           const bg=await box.evaluate(el=>getComputedStyle(el).backgroundColor);
