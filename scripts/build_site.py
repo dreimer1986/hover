@@ -112,6 +112,8 @@ def handling_hook(original, enhanced):
     assert code.count(original) == 1, original
     code = code.replace(original, enhanced)
 
+intro = 'if(!this.options.gameId){var a=b.settings.getIntroMessageShown()'
+handling_hook(intro, intro.replace('!this.options.gameId', '!this.options.gameId&&!this.options.credits'))
 movement = 'this.applyTurn(a,b),this.isHeld||(this.maintainAltitude(a),this.applyAccel(a,c))'
 handling_hook(movement, 'this.profile.retailBlock?HoverRetailDriving.update(this,a,b,c):(' + movement + ')')
 start_velocity = code.index('this.velocity.x+=c*a,this.velocity.z+=d*a;')

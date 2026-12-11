@@ -29,6 +29,11 @@ const assert = require('node:assert/strict');
         await page.click('#hover-bindings summary');await page.getByRole('button',{name:'WASD',exact:true}).click();
       }
       await page.goto(new URL('split.html', base).href);
+      if(prefix==='North'){
+        const devices=page.locator('#seats select');
+        await devices.nth(0).selectOption('0');assert.equal(await devices.nth(1).inputValue(),'keyboard');
+        await devices.nth(1).selectOption('0');assert.equal(await devices.nth(0).inputValue(),'keyboard');
+      }
       if(prefix==='South')await page.locator('#seats select').nth(1).selectOption('keyboard');
       const names = page.locator('fieldset input');
       await names.nth(0).fill(prefix + ' One');
@@ -58,6 +63,9 @@ const assert = require('node:assert/strict');
     await page.bringToFront();
     await host.evaluate(() => window.focus());
     await partner.waitForFunction(() => HoverEnhanced.inputMode() === 'controller');
+    await page.evaluate(()=>{testPad.axes[1]=-.59;});
+    await partner.waitForFunction(()=>{const thrust=HoverMultiplayer.game.craft.lastEngine;return thrust>.4&&thrust<.6;});
+    await page.evaluate(()=>{testPad.axes[1]=0;});
     const before = await partner.evaluate(() => HoverMultiplayer.game.craft.position.toArray());
     await page.evaluate(() => {
       testPad.axes[1] = -1;
@@ -136,12 +144,12 @@ const assert = require('node:assert/strict');
     await shared.bringToFront();await guest.evaluate(()=>window.focus());
     await guest.waitForFunction(()=>HoverRace.driving);
     const positions=await Promise.all([guest,guestPartner].map(f=>f.evaluate(()=>HoverMultiplayer.game.craft.position.toArray())));
-    await shared.keyboard.down('KeyW');await shared.keyboard.down('Numpad8');
+    await shared.keyboard.down('KeyW');await shared.keyboard.down('ArrowUp');
     try{
       await Promise.all([guest,guestPartner].map((f,i)=>f.waitForFunction(pos=>{
         const p=HoverMultiplayer.game.craft.position;return Math.hypot(p.x-pos[0],p.z-pos[2])>30;
       },positions[i])));
-    }finally{await shared.keyboard.up('KeyW');await shared.keyboard.up('Numpad8');}
+    }finally{await shared.keyboard.up('KeyW');await shared.keyboard.up('ArrowUp');}
     assert.deepEqual(errors, []);
     console.log(
       'PASS private split battle with two bots, shared podium, five independent pilots on three devices in Original Cup',

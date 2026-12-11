@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import struct
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'archive/credits-1995'
@@ -143,16 +143,32 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
 
 
-def make_portrait(photo):
+def make_portrait(photo, textures):
+    panel = textures['JIM'].copy()
+    # Real unlettered wood from the same horizontal rows of Jim's plaques.
+    for left, y, width, height, sample in [(43, 9, 40, 8, 35), (47, 108, 38, 10, 40)]:
+        grain = panel.crop((sample, y, sample + 7, y + height))
+        for x in range(left, left + width, 7):
+            panel.paste(grain.crop((0, 0, min(7, left + width - x), height)), (x, y))
     with Image.open(photo) as original:
-        im = ImageOps.exif_transpose(original).convert('RGB')
-    im.thumbnail((182, 204))
-    panel = Image.new('RGB', (256, 256), (56, 36, 23))
-    draw = ImageDraw.Draw(panel)
-    draw.rectangle((5, 5, 250, 250), outline=(169, 128, 84), width=4)
-    panel.paste(im, ((256 - im.width) // 2, 12))
-    draw.text((128, 231), 'Daniel Reimer', anchor='mm', fill='#f8efd5',
-              font=ImageFont.load_default(size=18))
+        face = ImageOps.fit(ImageOps.exif_transpose(original).convert('RGB'), (64, 76),
+                            method=Image.Resampling.LANCZOS, centering=(.5, .25))
+    panel.paste(face.quantize(colors=112).convert('RGB'), (31, 25))
+
+    # Crop the ink of each letter from the retail title or name at native resolution.
+    title = [('PAT',61,64), ('JIM',61,65), ('JIM',67,72), ('JON',53,59),
+             ('GREG',49,53), ('JON',73,74), ('JON',75,82)]
+    name = [('DAVID',45,51), ('STAN',61,68), ('STAN',71,77),
+            ('JULIE',69,69), ('JULIE',72,76), ('JULIE',63,67)]
+    for glyphs, y, height in [(title, 9, 8), (name, 108, 10)]:
+        width = sum(last - first + 2 for _, first, last in glyphs) - 1
+        x = (128 - width) // 2
+        for donor, first, last in glyphs:
+            glyph = textures[donor].crop((first, y, last + 1, y + height))
+            # The green channel isolates both brown-black and burgundy ink.
+            ink = glyph.getchannel('G').point(lambda g: max(0, min(255, (145 - g) * 2)))
+            panel.paste((27, 21, 21, 255), (x, y, x + glyph.width, y + height), ink)
+            x += glyph.width + 1
     return panel
 
 
@@ -175,7 +191,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     for name in sorted(ENVIRONMENT):
         textures[name].save(args.output / (name + '.png'))
-    make_portrait(args.photo).save(args.output / 'portrait.png')
+    make_portrait(args.photo, textures).save(args.output / 'portrait.png')
     walls = [s for s in maze['surfaces'] if s['front'] in ENVIRONMENT]
     pictures = []
     for surface in maze['surfaces']:

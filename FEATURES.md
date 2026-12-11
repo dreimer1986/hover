@@ -14,6 +14,10 @@ Unter **Tastenbelegung & Controller** eine Aktion auswählen, dann die gewünsch
 
 Im Spiel schalten **V** die Großansicht, **C** die Außenansicht und **F** das Vollbild um. Diese Tastaturaktionen lassen sich ebenfalls neu belegen. Vorhandene Belegungen werden übernommen; bei Konflikten erhalten die neuen Aktionen freie Tasten. Browser-Tastenkombinationen mit Strg/Alt/Cmd bleiben frei.
 
+**B** oder die **linke Schultertaste (LB/L1)** blendet für fünf Sekunden den Rückspiegel ein. Im klassischen Retro-Cockpit erscheint er an der Stelle der HOVER-950-Platte. Der linke Stick dosiert Schub und Rückwärtsschub über die Auslenkung, das Steuerkreuz gibt vollen Schub.
+
+Vor einer Splitscreen-Partie wählt jeder Pilot sein Eingabegerät. Ein Controller gehört jeweils einem Piloten. Bei einem Controller und einer Tastatur gilt das normale Tastaturprofil, unabhängig vom Sitzplatz. Teilen sich beide eine Tastatur, fährt Spieler 1 mit **WASD** und Spieler 2 mit den **Pfeiltasten**. Beide Belegungen lassen sich in den Einstellungen ändern.
+
 In den Retro-Einstellungen wählst du die klassische Ansicht oder das separate Browserfenster. Im selben Dialog sind die Desktop-Apps für Windows und Linux verfügbar. Beide öffnen Hover auf der NAS und unterstützen Online-Lobbys. [Einrichtung](README.md#online-mit-eigenen-desktopfenstern)
 
 **Fahrwerte der Originalschiffe** gilt für die nächste Einzelspielerpartie. **Windows 1995** lädt die originalen Fahrwerte der drei Schiffe und berechnet Schub, Ausrollen, Lenkung, seitliches Gleiten und Wandtreffer in 50-ms-Schritten. Der Standard ist **Web 2013**. Die Auswahl gilt in Modern und Retro. Rennen verwenden das jeweilige Basisprofil für ihre Rennabstimmung. Eigene Schiffe behalten ihre Werkstattwerte. In der Lobby entscheidet der Gastgeber. Bestzeiten und Renngeister werden nach Profil getrennt. [Messungen und Vergleich](docs/CTF-1995.md)

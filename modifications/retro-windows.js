@@ -304,6 +304,7 @@
     if(data.mode==='race')api.startRace();
     fields.forEach((s,i)=>{const el=find(s),v=data.fields[i];if(el&&v!=null){if(el.type==='checkbox')el.checked=v;else el.value=v;}});
     api.setWideDefault(false);
+    if(data.mode==='credits')return HoverCredits.start(true);
     if(data.mode==='battle')await HoverMaps.startBattle(true,data.arena);
     else if(data.mode==='race')get('race-launch').click();
     else await api.start(true);

@@ -33,3 +33,61 @@
  const update=HoverEnhanced.updateMap;
  HoverEnhanced.updateMap=function(game,view){update?.(game,view);button.hidden=!view?.playing||!game?.chaseMesh;};
 })();
+
+/* Draw a second view only while a pilot is using the mirror. Both cameras
+   share the live scene, including pickups, other craft and gallery portraits. */
+(()=>{
+  const api=HoverEnhanced;
+  const proto=Hover.views.GameView.prototype,ready=proto.onGameReady,remove=proto.remove;
+  api.showMirror=()=>{
+    const view=Hover.router.currentView;
+    if(view?.playing&&!api.menuOpen&&!api.mapOpen)view.openMirror?.();
+  };
+  proto.onGameReady=function(){
+    const result=ready.apply(this,arguments),game=this.game;
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+    canvas.className='hover-rearview';canvas.hidden=true;
+    canvas.setAttribute('aria-label',hoverLocale.lang==='de'?'Rückspiegel':'Rear-view mirror');
+    const hud=this.el.querySelector('#hud');
+    hud.append(canvas);
+    const camera=new THREE.PerspectiveCamera(54,3.5,game.camera.near,game.camera.far);
+    let timer,last=-Infinity;
+    this.openMirror=()=>{
+      if(hud.querySelector('.hover-ceremony,.round-report:not(:empty)'))return;
+      canvas.hidden=false;hud.classList.add('mirror-active');clearTimeout(timer);
+      timer=setTimeout(()=>{canvas.hidden=true;hud.classList.remove('mirror-active');},5000);
+    };
+    this.releaseMirror=()=>clearTimeout(timer);
+    const draw=game.draw;
+    game.draw=function(dt){
+      if(!canvas.hidden&&performance.now()-last>=33){
+        last=performance.now();
+        const gl=game.renderer,source=gl.domElement,craft=game.spectatorCraft||game.craft;
+        const status=hud.querySelector('#race-hud:not([hidden]),#battle-hud:not([hidden])');
+        const rect=status?.getBoundingClientRect(),hr=hud.getBoundingClientRect();
+        canvas.style.removeProperty('width');canvas.style.removeProperty('height');
+        if(rect?.width&&hr.width){
+          const scale=hud.offsetWidth/hr.width;
+          canvas.style.width=Math.max(canvas.offsetWidth,Math.ceil(rect.width*scale))+'px';
+          canvas.style.height=Math.max(canvas.offsetHeight,Math.ceil(rect.height*scale))+'px';
+        }
+        const w=Math.min(source.width,384),h=Math.max(1,Math.min(source.height,Math.round(w*canvas.offsetHeight/Math.max(1,canvas.offsetWidth))));
+        if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+        camera.aspect=w/h;camera.updateProjectionMatrix();camera.position.copy(craft.position);
+        camera.rotation.y=craft.angle+Math.PI;camera.updateMatrixWorld();
+        const own=game.chaseMesh,visible=own?.visible;if(own)own.visible=false;
+        try{
+          gl.setViewport(0,0,w,h);gl.setScissor(0,0,w,h);gl.enableScissorTest(true);gl.clear();
+          gl.render(game.bgScene,camera);game.scene.onBeforeRender.call(game.scene,camera);game.world.draw(camera);Hover.sprites.draw(camera);gl.render(game.scene,camera);
+          ctx.setTransform(-1,0,0,1,w,0);ctx.drawImage(source,0,source.height-h,w,h,0,0,w,h);
+        }finally{
+          if(own)own.visible=visible;
+          gl.enableScissorTest(false);gl.setViewport(0,0,source.width,source.height);
+        }
+      }
+      return draw.call(this,dt);
+    };
+    return result;
+  };
+  proto.remove=function(){this.releaseMirror?.();return remove.apply(this,arguments);};
+})();

@@ -612,6 +612,15 @@ body.desktop-social { margin:0; min-height:0; }
 dialog.embedded-social { box-sizing:content-box; width:min(441px,90vw); height:min(326px,85vh); }
 .retro-explorer main i.folder { width:32px; height:26px; align-self:center; background:#ffdf75; border:1px solid #87691b; border-radius:3px; box-shadow:inset 1px 2px #fff0a5; }
 
-#credits-visit { width:min(900px,96vw); height:min(730px,94dvh); padding:0; border:3px outset silver; background:#000; }
-#credits-visit::backdrop { background:#000b; }
-#credits-visit iframe { width:100%; height:100%; display:block; border:0; }
+/* The classic plate has a gold bevel; the Modern instruments have a blue rim. */
+.modern-wide #hud.modern,.hover-rearview { --instrument-edge:url('modern-instrument-rim.png') 8; }
+.modern-wide #hud.retro,#modern-retro-hud,.retro .hover-rearview { --instrument-edge:url('retro-instrument-rim.png') 7; }
+.modern-wide #hud :is(#race-hud,#battle-hud):not([hidden]):not(:has(.hover-ceremony)),
+.modern-wide .retro-inventory,.modern-wide .retro-durations,
+.modern-wide #hud #radar,.hover-rearview { border:3px solid #676574; border-image:var(--instrument-edge) stretch; }
+.hover-rearview { display:block;position:absolute;z-index:10001;box-sizing:border-box;pointer-events:none;
+  left:50%;top:.4rem;transform:translateX(-50%);width:min(360px,92%);height:clamp(54px,9vh,100px);background:#07080c; }
+.hover-rearview[hidden]{display:none}
+#hud.mirror-active :is(#race-hud,#battle-hud){visibility:hidden}
+html:not(.modern-wide) #hud.modern .hover-rearview {top:-24px;width:350px;height:68px}
+html:not(.modern-wide) #hud.retro .hover-rearview {left:30.875%;top:1.5%;width:35.625%;height:14%;transform:none;border:0}

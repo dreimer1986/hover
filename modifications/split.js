@@ -7,7 +7,7 @@ document.documentElement.lang = t('de', 'en');
 const inputs = [
   ['keyboard', t('Tastatur', 'Keyboard')],
   ['touch', 'Touch'],
-  ...Array.from({ length: 4 }, (_, i) => [String(i), 'Controller ' + (i + 1)]),
+
 ];
 for (let i = 0; i < 2; i++) {
   const field = document.createElement('fieldset'),
@@ -20,7 +20,7 @@ for (let i = 0; i < 2; i++) {
   name.value = legend.textContent;
   name.setAttribute('aria-label', t('Name', 'Name'));
   for (const [key, label] of inputs) device.add(new Option(label, key));
-  device.value = i ? '0' : matchMedia('(pointer:coarse)').matches ? 'touch' : 'keyboard';
+  device.value = i ? 'keyboard' : matchMedia('(pointer:coarse)').matches ? 'touch' : 'keyboard';
   device.setAttribute('aria-label', t('Eingabegerät', 'Input device'));
   field.append(legend, name, device);
   seats.append(field);
@@ -31,6 +31,17 @@ function describePads() {
   const pads = Array.from(navigator.getGamepads?.() || []).filter(
     (p) => p?.connected && p.mapping === 'standard',
   );
+  const selectors=Array.from(seats.querySelectorAll('select'));
+  for(const [i,select] of selectors.entries()){
+    for(const option of [...select.options]){
+      if(/^\d+$/.test(option.value)&&!pads.some(p=>String(p.index)===option.value))option.remove();
+    }
+    for(const pad of pads){
+      if(![...select.options].some(o=>o.value===String(pad.index)))select.add(new Option('Controller '+(pad.index+1)+' · '+pad.id,pad.index));
+    }
+    if(!select.dataset.initialized&&i===1&&pads.length)select.value=String(pads[0].index);
+    select.dataset.initialized='1';
+  }
   const label = pads.length
     ? pads.map((p) => 'Controller ' + (p.index + 1) + ' · ' + p.id).join(' / ')
     : t(
@@ -39,6 +50,14 @@ function describePads() {
       );
   if (devices.textContent !== label) devices.textContent = label;
 }
+seats.addEventListener('change',event=>{
+  const selected=event.target;
+  if(selected.tagName==='SELECT'&&/^\d+$/.test(selected.value)){
+    for(const other of seats.querySelectorAll('select'))
+      if(other!==selected&&other.value===selected.value)other.value='keyboard';
+  }
+  describePads();
+});
 describePads();
 setInterval(describePads, 650);
 document.querySelector('#start').textContent = t('Zur Lobby', 'Open lobby');
@@ -71,7 +90,8 @@ document.querySelector('form').onsubmit = (e) => {
     return;
   }
   if(people.every(p=>p.input==='keyboard')){
-    const {keys,player2}=HoverInputProfiles.load(),overlap=Object.values(keys).filter(k=>Object.values(player2.keys).includes(k));
+    people.forEach(p=>p.sharedKeyboard=true);
+    const {sharedLeft,player2}=HoverInputProfiles.load(),overlap=Object.values(sharedLeft.keys).filter(k=>Object.values(player2.keys).includes(k));
     if(overlap.length){
       document.querySelector('output').textContent=t('Doppelt belegte Tasten in den Einstellungen ändern: ','Change overlapping bindings in Settings: ')+overlap.join(', ');
       return;
