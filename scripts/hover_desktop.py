@@ -1,24 +1,50 @@
 #!/usr/bin/env python3
 """Run the extended Hover site in native desktop windows using PySide6."""
+import argparse
+import json
 import os
 import sys
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QIcon
-from PySide6.QtWidgets import QApplication, QFileDialog
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 from PySide6.QtWebEngineCore import QWebEnginePage, QWebEngineProfile, QWebEngineScript, QWebEngineSettings
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
-GAME = QUrl('https://dreimer1986.github.io/hover/play/modified/')
-ICON = Path(__file__).resolve().parents[1] / 'web/assets/images/ui/favicon.ceb3714b.ico'
+SITES = {'nas': 'https://hover.dreimer.de/play/modified/',
+         'github': 'https://dreimer1986.github.io/hover/play/modified/'}
+
+
+def game_url(site):
+    if site in SITES:
+        return QUrl(SITES[site])
+    url = QUrl(site)
+    if (not url.isValid() or not url.host() or url.userInfo() or url.hasQuery() or url.hasFragment()
+            or (url.scheme() != 'https' and not (url.scheme() == 'http' and url.host() in ('localhost','127.0.0.1','::1')))):
+        raise argparse.ArgumentTypeError('Expected nas, github or an HTTPS Hover server URL')
+    if not url.path().rstrip('/').endswith('/play/modified'):
+        url.setPath(url.path().rstrip('/') + '/play/modified/')
+    else:
+        url.setPath(url.path().rstrip('/') + '/')
+    return url
+
+ICON = Path(__file__).resolve().with_name('hover.ico')
+if not ICON.is_file():
+    ICON = Path(__file__).resolve().parents[1] / 'web/assets/images/ui/favicon.ceb3714b.ico'
 
 
 class HoverPage(QWebEnginePage):
+    def __init__(self, desktop, view):
+        super().__init__(desktop.profile, view)
+        self.desktop = desktop
+
+
     def acceptNavigationRequest(self, url, kind, main_frame):
         if not main_frame or url.toString() == 'about:blank':
             return True
-        if url.scheme() == 'https' and url.host() == GAME.host() and url.path().startswith('/hover/'):
+        game = self.desktop.game
+        if (url.scheme(),url.host(),url.port()) == (game.scheme(),game.host(),game.port()) and url.path().startswith(game.path().removesuffix('play/modified/')):
             return True
         if url.scheme() in ('https', 'http') and kind == self.NavigationType.NavigationTypeLinkClicked:
             QDesktopServices.openUrl(url)
@@ -26,16 +52,25 @@ class HoverPage(QWebEnginePage):
 
 
 class Desktop:
-    def __init__(self):
+    def __init__(self, game=None):
+        self.game = game or game_url('nas')
         self.windows = set()
         self.profile = QWebEngineProfile('Hover', QApplication.instance())
         self.profile.downloadRequested.connect(self.download)
+        self.set_defaults()
+        self.main = self.window()
+        self.main.resize(1100, 800)
+        self.main.loadFinished.connect(self.loaded)
+        self.main.setUrl(self.game)
+        self.main.show()
+
+    def set_defaults(self):
         defaults = QWebEngineScript()
         defaults.setName('Initial Retro desktop preferences')
         defaults.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
         defaults.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
         defaults.setSourceCode("""
-            if(location.origin==='https://dreimer1986.github.io' && location.pathname.startsWith('/hover/play/modified/') &&
+            if(location.origin===new URL(GAME_URL).origin && location.pathname.startsWith(GAME_PATH) &&
                !localStorage.getItem('hover-desktop-initialized')){
               const prefs=JSON.parse(localStorage.getItem('hover-preferences')||'{}');
               prefs.retroWindowMode='browser';
@@ -43,18 +78,37 @@ class Desktop:
               localStorage.setItem('hover-menu-theme','retro');
               localStorage.setItem('hover-desktop-initialized','1');
             }
-        """)
+        """.replace('GAME_URL', json.dumps(self.game.toString()))
+           .replace('GAME_PATH', json.dumps(self.game.path())))
+        self.profile.scripts().clear()
         self.profile.scripts().insert(defaults)
-        self.main = self.window()
-        self.main.resize(1100, 800)
-        self.main.setUrl(GAME)
-        self.main.show()
+
+    def loaded(self, success):
+        if success:
+            return
+        box = QMessageBox(self.main)
+        box.setWindowTitle('Hover Desktop')
+        box.setText('Hover konnte nicht geladen werden / Could not load Hover:\n' + self.game.toString())
+        retry = box.addButton(QMessageBox.StandardButton.Retry)
+        alternate = 'github' if self.game == game_url('nas') else 'nas'
+        switch = box.addButton('GitHub Pages' if alternate == 'github' else 'hover.dreimer.de',
+                               QMessageBox.ButtonRole.ActionRole)
+        box.addButton(QMessageBox.StandardButton.Close)
+        box.exec()
+        if box.clickedButton() is retry:
+            self.main.reload()
+        elif box.clickedButton() is switch:
+            self.game = game_url(alternate)
+            self.set_defaults()
+            self.main.setUrl(self.game)
+        else:
+            self.main.close()
 
     def window(self):
         view = QWebEngineView()
         view.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         view.setWindowTitle('Hover!')
-        page = HoverPage(self.profile, view)
+        page = HoverPage(self, view)
         view.setPage(page)
         self.windows.add(view)
         view.destroyed.connect(lambda: self.closed(view))
@@ -124,13 +178,18 @@ def install_menu_entry():
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['--install-menu']:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--site', type=game_url, default='nas', help='nas (default), github, or your HTTPS server URL')
+    parser.add_argument('--install-menu', action='store_true', help='install the Linux applications menu entry')
+    args = parser.parse_args()
+    if args.install_menu:
         install_menu_entry()
         sys.exit(0)
     app = QApplication(sys.argv)
     app.setApplicationName('Hover Desktop')
     app.setOrganizationName('Hover Archive')
-    if ICON.is_file():
-        app.setWindowIcon(QIcon(str(ICON)))
-    desktop = Desktop()
+    icon = Path(getattr(sys, '_MEIPASS', '')) / 'hover.ico' if getattr(sys, 'frozen', False) else ICON
+    if icon.is_file():
+        app.setWindowIcon(QIcon(str(icon)))
+    desktop = Desktop(args.site)
     sys.exit(app.exec())

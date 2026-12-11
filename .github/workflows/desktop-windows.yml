@@ -1,0 +1,42 @@
+name: Package Hover Desktop for Windows
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PySide6==6.12.1 pyinstaller
+      - name: Build native launcher
+        run: |
+          $icon = "web/assets/images/ui/favicon.ceb3714b.ico"
+          Copy-Item $icon hover.ico
+          python -m PyInstaller --noconfirm --onedir --windowed --name HoverDesktop --icon $icon --add-data "hover.ico:." scripts/hover_desktop.py
+      - name: Open the online game with the packaged executable
+        shell: pwsh
+        run: |
+          $env:QTWEBENGINE_REMOTE_DEBUGGING = "127.0.0.1:19832"
+          $env:QTWEBENGINE_CHROMIUM_FLAGS = "--use-angle=swiftshader --enable-unsafe-swiftshader"
+          $p = Start-Process dist/HoverDesktop/HoverDesktop.exe -PassThru
+          try {
+            $deadline = (Get-Date).AddMinutes(3)
+            do {
+              Start-Sleep 2
+              if ($p.HasExited) { throw "Launcher exited with $($p.ExitCode)" }
+              try { $tabs = Invoke-RestMethod http://127.0.0.1:19832/json/list } catch { continue }
+              $game = $tabs | Where-Object { $_.url -eq 'https://hover.dreimer.de/play/modified/' }
+            } until ($game -or (Get-Date) -gt $deadline)
+            if (!$game) { throw "Online game missing" }
+            python -m pip install websocket-client
+            python desktop/check_windows.py $game.webSocketDebuggerUrl
+          } finally { Stop-Process -Id $p.Id -ErrorAction SilentlyContinue }
+      - name: Publish download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Compress-Archive dist/HoverDesktop HoverDesktop-Windows-x64.zip
+          gh release upload multiplayer-v0.18.4 HoverDesktop-Windows-x64.zip --clobber
