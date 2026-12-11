@@ -13,7 +13,32 @@
   const proto=Hover.views.GameView.prototype,ready=proto.onSoundAndGameReady,remove=proto.remove;
   proto.onSoundAndGameReady=function(){
     const result=ready.call(this),opts=this.options,battle=HoverMaps.isBattle(opts.mazeId);
-    if(!battle&&!opts.raceItems)return result;
+    if(!battle&&!opts.raceItems){
+      if(!opts.gameId){
+        const world=this.game.world,pending=[];
+        function watch(pod){
+          const remove=pod.remove;
+          pod.remove=function(){
+            pending.push({point:{X:this.location.x,Y:this.location.y,Z:this.location.z},seconds:3});
+            this.remove=remove;
+            return remove.call(this);
+          };
+        }
+        world.pods.forEach(watch);
+        const update=world.update;
+        world.update=function(dt){
+          for(let i=pending.length-1;i>=0;i--){
+            const entry=pending[i];
+            if((entry.seconds-=dt)<=0){
+              pending.splice(i,1);
+              watch(this.spawnPod(entry.point,1+Math.floor(Math.random()*8)));
+            }
+          }
+          return update.call(this,dt);
+        };
+      }
+      return result;
+    }
     const g=this.game,w=g.world,mp=opts.gameId?HoverMultiplayer:null,own=mp?.playerId||'player';
     const host=!mp||mp.room.host===own;
     const lastPulse=document.getElementById(mp?'mp-last-pulse':'battle-last-pulse')?.checked!==false;
@@ -181,7 +206,7 @@
       }
       const instant=battle&&['shield','boost'].includes(kind);
       cue(bag,instant?effectSounds[kind]:pickupSounds[kind]||'HIT_POD');
-      bag.pickups++;state.kinds[index]=null;slots[index].wait=10;nextSync=0;
+      bag.pickups++;state.kinds[index]=null;slots[index].wait=3;nextSync=0;
     }
     function damage(victim,owner,amount){
       const bag=state.pilots[victim],attacker=state.pilots[owner];

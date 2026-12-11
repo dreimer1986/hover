@@ -1,0 +1,129 @@
+/* Desktop window ownership for the extended Retro edition. */
+(function(){
+  'use strict';
+  const api=HoverEnhanced, root=document.documentElement;
+  const t=(de,en)=>hoverLocale.lang==='de'?de:en;
+  const get=id=>document.getElementById(id)||api.controls.get(id);
+  const popup=new URLSearchParams(location.search).has('retro-window') && !!window.opener;
+  let gameWindow=null,tool=null,pending=null;
+  const label=document.createElement('label'),check=document.createElement('input');
+  check.type='checkbox';check.id='retro-multiwindow';check.checked=HoverPreferences.values.retroWindows;
+  check.dataset.startLayout='retroWindows';
+  check.onchange=()=>HoverPreferences.replace({...HoverPreferences.values,retroWindows:check.checked});
+  label.append(check,' '+t('Spiel in eigenem Fenster öffnen','Open game in a separate window'));
+  get('hover-settings').querySelector('.start-layout').append(label);
+  api.onMenuTheme(retro=>label.hidden=!retro||hoverMobile||popup);
+  function openWindow(url,features){
+    try{return window.open(url,'_blank','popup=yes,resizable=yes,scrollbars=yes,'+features);}catch(_){return null;}
+  }
+  function message(text){
+    const box=document.createElement('dialog');box.className='retro-alert';box.setAttribute('role','alertdialog');
+    const title=document.createElement('strong'),p=document.createElement('p'),ok=document.createElement('button');
+    title.textContent='Hover!';box.setAttribute('aria-label','Hover!');
+    p.textContent=text;ok.textContent='OK';ok.onclick=()=>box.close();
+    box.append(title,p,ok);document.body.append(box);box.onclose=()=>box.remove();box.showModal();ok.focus();
+  }
+  function blocked(){
+    message(t('Der Browser hat das Pop-up blockiert. Erlaube Pop-ups für diese Seite über die Adressleiste oder die Website-Einstellungen und versuche es erneut.',
+      'Your browser blocked the pop-up. Allow pop-ups for this site in the address bar or site settings, then try again.'));
+  }
+  const desktop=document.createElement('div');desktop.id='hover-window-desktop';desktop.hidden=true;
+  const task=document.createElement('button');task.textContent='Hover!';task.onclick=()=>gameWindow?.focus();
+  desktop.append(task);document.body.append(desktop);
+  function restore(){
+    pending=null;gameWindow=null;desktop.hidden=true;
+    HoverAudio.score.update(Hover.router.currentView);
+    window.focus();
+  }
+  const fields=['#modern-craft','#modern-ai','#modern-arena','#modern-flags','#solo-bots','#battle-bots','#battle-last-pulse',
+    '#race-picker .race-track','#race-laps','#race-cup','#race-bots','.race-items','.race-damage'];
+  const find=s=>document.querySelector(s)||(s.startsWith('#')&&api.controls.get(s.slice(1)));
+  function launch(mode,arena){
+    if(popup||hoverMobile||!HoverPreferences.values.retroWindows||!api.menuIsRetro()||window.HoverSeat)return false;
+    if(gameWindow&&!gameWindow.closed){gameWindow.focus();return true;}
+    const url=new URL(location.href);url.hash='';url.search='?retro-window=1';
+    const win=openWindow(url,'width=816,height=650');
+    if(!win){blocked();return true;}
+    gameWindow=win;
+    pending={mode,arena,fields:fields.map(selector=>{
+      const el=find(selector);return el?.type==='checkbox'?el.checked:el?.value;
+    })};
+    desktop.hidden=false;HoverAudio.score.update(Hover.router.currentView);task.focus();win.focus();
+    const timer=setInterval(()=>{if(win.closed){clearInterval(timer);if(gameWindow===win)restore();}},250);
+    return true;
+  }
+  function closeTool(){if(tool&&!tool.closed)tool.close();tool=null;}
+  function externalSettings(){
+    if(!popup||!Hover.router.currentView?.game)return false;
+    if(tool&&!tool.closed){tool.focus();return true;}
+    tool=openWindow('about:blank','width=440,height=500');
+    if(!tool){blocked();return true;}
+    const doc=tool.document;
+    doc.title=t('Hover! – Einstellungen','Hover! – Settings');
+    const css=doc.createElement('link');css.rel='stylesheet';css.href=new URL('modern.css',location.href).href;
+    doc.head.append(css);doc.body.className='retro-tool';
+    const form=doc.createElement('main');
+    for(const input of get('hover-settings').querySelectorAll('[data-preference]')){
+      const row=doc.createElement('label'),range=input.cloneNode(),value=doc.createElement('output');
+      range.value=input.value;value.textContent=range.value;
+      range.oninput=()=>{input.value=range.value;input.dispatchEvent(new Event('input'));value.textContent=range.value;};
+      row.append(input.parentElement.querySelector('span').textContent,range,value);form.append(row);
+    }
+    const ok=doc.createElement('button');ok.textContent='OK';ok.onclick=closeTool;
+    form.append(ok);doc.body.append(form);ok.focus();
+    tool.addEventListener('pagehide',()=>{tool=null;window.focus();});
+    return true;
+  }
+  window.HoverWindows={launch,externalSettings,get desktopActive(){return !!gameWindow&&!gameWindow.closed;},
+    get hasTool(){return !!tool&&!tool.closed;},
+    take(win){if(win!==gameWindow)return null;const p=pending;pending=null;return p;}};
+  window.addEventListener('pagehide',()=>{closeTool();gameWindow?.close();});
+  const bar=document.createElement('nav');bar.className='retro-game-menu';
+  function menu(title,actions){
+    const details=document.createElement('details'),head=document.createElement('summary'),list=document.createElement('div');
+    head.textContent=title;details.append(head,list);bar.append(details);
+    details.ontoggle=()=>{if(details.open)for(const d of bar.children)if(d!==details)d.open=false;};
+    for(const [text,run] of actions){
+      const b=document.createElement('button');b.textContent=text;b.onclick=()=>{details.open=false;run();};list.append(b);
+    }
+  }
+  menu(t('Spiel','Game'),[[t('Hauptmenü','Main menu'),()=>get('hover-menu-items').querySelector('[data-game-home]').click()]]);
+  menu(t('Ansicht','View'),[[t('Großansicht','Wide view'),()=>get('modern-wide').click()],[t('Vollbild','Full screen'),()=>get('modern-full').click()],[t('Karte','Map'),()=>get('modern-map').click()],[t('Außenansicht','Chase camera'),()=>get('modern-camera').click()]]);
+  menu(t('Optionen','Options'),[[t('Stumm an/aus','Toggle mute'),()=>get('modern-sound').click()],[t('Einstellungen …','Settings …'),()=>get('modern-settings').click()]]);
+  if(popup){
+    const inputs=get('modern-input-mode');
+    menu(t('Eingabe','Input'),[...inputs.options].map(opt=>[
+      opt.value==='off'?t('Tastatur','Keyboard'):opt.textContent,
+      ()=>{inputs.value=opt.value;inputs.dispatchEvent(new Event('change'));}
+    ]));
+  }
+  document.addEventListener('pointerdown',e=>{if(!bar.contains(e.target))for(const d of bar.children)d.open=false;});
+  bar.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const d of bar.children)d.open=false;e.stopPropagation();}});
+  const proto=Hover.views.GameView.prototype,render=proto.render;
+  proto.render=function(){
+    const result=render.apply(this,arguments);
+    if(this.options.retro&&!hoverMobile)(popup ? this.el : this.el.querySelector('#gameContainer'))?.append(bar);
+    return result;
+  };
+  if(!popup)return;
+  async function begin(){
+    let data;
+    try{data=window.opener.HoverWindows.take(window);}catch(_){}
+    if(!data){window.close();return;}
+    root.classList.add('retro-game-window');
+    document.title='Hover!';
+    await HoverCrafts.ready;
+    if(!api.menuIsRetro())get('modern-retro').click();
+    if(data.mode==='race')api.startRace();
+    fields.forEach((s,i)=>{const el=find(s),v=data.fields[i];if(el&&v!=null){if(el.type==='checkbox')el.checked=v;else el.value=v;}});
+    api.setWideDefault(false);
+    if(data.mode==='battle')await HoverMaps.startBattle(true,data.arena);
+    else if(data.mode==='race')get('race-launch').click();
+    else await api.start(true);
+  }
+  const home=api.showHome;api.showHome=()=>{if(window.opener){window.close();return;}home();};
+  function resize(){root.style.setProperty('--window-scale',Math.min(innerWidth/800,Math.max(1,innerHeight-23)/600));}
+  resize();addEventListener('resize',resize);
+  function ready(){if(!get('homeView')){setTimeout(ready,25);return;}begin().catch(e=>{message(e.message);});}
+  ready();
+})();

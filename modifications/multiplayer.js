@@ -116,7 +116,7 @@
       try{await connect();const restored=await rpc('resume',resumeToken);playerId=restored.id;room=restored.room;
         if(game&&room.phase==='playing'){
           for(const f of restored.flags){const local=game.world.flags.find(x=>x.networkLocation&&Math.hypot(x.networkLocation.X-f.X,x.networkLocation.Z-f.Z)<10);if(local&&local.captured!==f.captured)game[f.captured?'onFlagCaptured':'onFlagUncaptured']({X:f.X,Y:f.Y,Z:f.Z});}
-          for(const pod of restored.pods)if(!pod.active)game.removePod(pod);
+          for(const pod of restored.pods){game.removePod(pod);if(pod.active)game.spawnPod(pod);}
           game.connected=true;game.updateReceived=true;game.clock.getDelta();game.clock2.getDelta();
         }else if(room.phase==='waiting')showLobby(t('Sitzung wiederhergestellt.','Session restored.'));
         else if(room.phase==='loading'){await dispatch('launch',[room]);}

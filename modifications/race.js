@@ -281,6 +281,10 @@
   };
   go.onclick=async()=>{
     if(go.disabled)return;
+    if(api.controls.get('solo-retro').checked && window.HoverWindows?.launch('race')){
+      if(HoverWindows.desktopActive)picker.close();
+      return;
+    }
     go.disabled=true;
     try{await launchRace();picker.close();}
     catch(error){picker.close();api.controls.get('enhanced-unlock-message').textContent=error.message;}

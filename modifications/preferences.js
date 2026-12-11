@@ -2,7 +2,7 @@
 (function () {
  'use strict';
  const api=HoverEnhanced,de=hoverLocale.lang==='de',t=(a,b)=>de?a:b;
- const layoutDefaults={mobileWide:true,mobileTouch:true,desktopWide:true,desktopTouch:false};
+ const layoutDefaults={mobileWide:true,mobileTouch:true,desktopWide:true,desktopTouch:false,retroWindows:false};
  const device=hoverMobile?'mobile':'desktop';
  const wideKey=device+'Wide',touchKey=device+'Touch';
  const defaults={...layoutDefaults,music:1,engine:1,effects:1,hud:1,camera:430,touchSize:1,touchOpacity:.85,deadzone:.18,sensitivity:1};
@@ -38,7 +38,7 @@
  let pausedView=null,previousFocus=null;
  function clearControls(game){for(const c of game?.craftControllers||[]){for(const k of ['forward','reverse','left','right','fire','jump','cloak','placeWall','hudZoomIn','hudZoomOut'])c[k]=false;c.turn=c.engine=0;}}
  function close(){if(!dialog.open)return;dialog.close();api.menuOpen=false;document.documentElement.classList.remove('settings-open');if(pausedView?.game){pausedView.game.clock.getDelta();clearControls(pausedView.game);}pausedView=null;api.resetInput?.();window.HoverAudio?.setPaused?.(false);previousFocus?.focus?.();}
- function open(){if(dialog.open)return;previousFocus=document.activeElement;const v=Hover.router.currentView;clearControls(v?.game);api.menuOpen=true;pausedView=v?.playing&&!v.options.gameId?v:null;document.getElementById('pause-explanation').textContent=v?.playing?(pausedView?t('Spiel pausiert.','Game paused.'):t('Multiplayer läuft weiter.','Multiplayer continues running.')):t('Einstellungen werden auf diesem Gerät gespeichert.','Settings are saved on this device.');document.documentElement.classList.add('settings-open');HoverAudio?.setPaused?.(!!pausedView);dialog.showModal();dialog.querySelector('[data-command=resume]').focus();}
+ function open(){if(window.HoverWindows?.externalSettings())return;if(dialog.open)return;previousFocus=document.activeElement;const v=Hover.router.currentView;clearControls(v?.game);api.menuOpen=true;pausedView=v?.playing&&!v.options.gameId?v:null;document.getElementById('pause-explanation').textContent=v?.playing?(pausedView?t('Spiel pausiert.','Game paused.'):t('Multiplayer läuft weiter.','Multiplayer continues running.')):t('Einstellungen werden auf diesem Gerät gespeichert.','Settings are saved on this device.');document.documentElement.classList.add('settings-open');HoverAudio?.setPaused?.(!!pausedView);dialog.showModal();dialog.querySelector('[data-command=resume]').focus();}
  api.toggleSettings=()=>dialog.open?close():open();api.isPaused=game=>!!pausedView&&pausedView.game===game;
  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
  dialog.querySelector('[data-command=resume]').onclick=close;
@@ -50,6 +50,11 @@
  const ready=Hover.views.GameView.prototype.onSoundAndGameReady;
  Hover.views.GameView.prototype.onSoundAndGameReady=function(){const game=this.game,frame=game.runFrame;game.runFrame=function(){if(api.isPaused(this)){this.clock.getDelta();return;}return frame.call(this);};return ready.call(this);};
  const remove=Hover.views.GameView.prototype.remove;Hover.views.GameView.prototype.remove=function(){close();return remove.call(this);};
- document.addEventListener('visibilitychange',()=>{const v=Hover.router.currentView;if(document.hidden&&v?.playing&&!v.options.gameId)open();});
+ document.addEventListener('visibilitychange',()=>{const v=Hover.router.currentView;if(document.hidden&&!window.HoverWindows?.hasTool&&v?.playing&&!v.options.gameId)open();});
+ window.addEventListener('storage',e=>{
+  if(e.key==='hover-preferences'){
+   try{values=validate(JSON.parse(e.newValue));render();}catch(_){}
+  }
+ });
  render();applyStartLayout();
 })();

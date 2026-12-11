@@ -102,6 +102,10 @@ class MultiplayerTests(unittest.IsolatedAsyncioTestCase):
         pod = room['pods'][0]; player.state['Position'] = {k: pod[k] for k in ('X','Y','Z')}
         self.assertTrue((await self.rpc(a, 'hitPod', pod))['result'])
         self.assertFalse((await self.rpc(a, 'hitPod', pod))['result'])
+        await asyncio.sleep(2.8)
+        self.assertFalse(pod['active'])
+        await asyncio.sleep(.3)
+        self.assertTrue((await self.rpc(a, 'hitPod', pod))['result'])
         for f in [f for f in room['flags'] if f['Team'] != player.team]:
             player.state['Position'] = {k: f[k] for k in ('X','Y','Z')}
             self.assertTrue((await self.rpc(a, 'capturedFlag', f))['result'])

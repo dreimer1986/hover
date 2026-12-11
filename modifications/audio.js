@@ -52,6 +52,7 @@ if(parent!==window&&new URLSearchParams(location.search).has('seat')){
     document.addEventListener(type, e => { if (e.isTrusted) unlock(); }, {capture:true, passive:true});
   });
   document.addEventListener('visibilitychange', () => {
+    if(window.HoverWindows?.hasTool && document.hidden)return;
     score.visibility();
     if (!context) return;
     if (document.hidden) context.suspend().catch(() => {});

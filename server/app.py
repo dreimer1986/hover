@@ -137,7 +137,7 @@ def crosses_gate(previous, current, index, course=COURSE):
     return abs(lateral) <= width and height-40 <= previous['Y'] + t*(current['Y']-previous['Y']) <= height+640
 
 
-VERSION = '0.17.8'
+VERSION = '0.18.0'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:
@@ -799,6 +799,15 @@ class Service:
             if not pod or distance(c.state['Position'], pod) > 320:
                 return False
             pod['active'] = False
+            round_pods = room['pods']
+            async def respawn():
+                await asyncio.sleep(3)
+                if self.rooms.get(room['code']) is room and room['pods'] is round_pods and room['phase'] == 'playing':
+                    pod.update(active=True, PodType=secrets.randbelow(8) + 1)
+                    await self.broadcast(room, 'spawnPod', pod)
+            task = asyncio.create_task(respawn())
+            self.tasks.add(task)
+            task.add_done_callback(self.tasks.discard)
             await c.send({'event': 'awardPod', 'args': [vector(pod)]})
             await self.broadcast(room, 'removePod', vector(pod), exclude=c)
             return True

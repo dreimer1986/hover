@@ -26,6 +26,10 @@
     button.append(image,document.createTextNode(option.textContent));
     button.onclick=async()=>{
       select.value=option.value;select.dispatchEvent(new Event('change'));
+      if(HoverEnhanced.controls.get('solo-retro').checked && window.HoverWindows?.launch('battle',Number(option.value))){
+        if(HoverWindows.desktopActive)picker.close();
+        return;
+      }
       picker.close();
       try{await HoverMaps.startBattle(HoverEnhanced.controls.get('solo-retro').checked,Number(option.value));}
       catch(error){HoverEnhanced.controls.get('enhanced-unlock-message').textContent=error.message;}

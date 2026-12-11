@@ -529,3 +529,30 @@ html:not(.modern-wide) #hud :is(#race-hud,#battle-hud):has(.hover-ceremony) { to
 .modern-wide.modern-touch.modern-in-game:has(.race-view,.battle-view) #modern-readout {
   bottom:calc(7px + env(safe-area-inset-bottom,0px)); max-width:min(23rem,48vw);
 }
+
+#hover-window-desktop:not([hidden]) { position:fixed; inset:0; z-index:20000; background:#117f80; }
+#hover-window-desktop button { margin:8px; padding:58px 5px 3px; color:white; background:transparent url('../../assets/images/ui/retro.5d65d76a.png') -1047px -980px; width:80px; height:80px; border:0; font:12px Tahoma,sans-serif; text-indent:-9999px; }
+.retro-game-menu { position:absolute; top:24px; left:4px; right:4px; height:23px; z-index:10001; display:flex; background:silver; color:black; font:13px/21px Tahoma,Arial,sans-serif; text-align:left; }
+.retro-game-menu details { position:relative; }
+.retro-game-menu summary { list-style:none; cursor:pointer; padding:0 9px; }
+.retro-game-menu summary::-webkit-details-marker { display:none; }
+.retro-game-menu details[open] summary,.retro-game-menu button:hover { color:white; background:navy; }
+.retro-game-menu details div { position:absolute; min-width:max-content; background:silver; border:2px outset #ddd; }
+.retro-game-menu button { display:block; width:100%; text-align:left; color:black; background:silver; border:0; font:inherit; padding:2px 15px; }
+.view-retro:has(.retro-game-menu) #sound { visibility:hidden; }
+.modern-wide .retro-game-menu { top:0; left:0; right:auto; }
+.retro-game-window body.view-retro #header { display:none; }
+.retro-game-window:not(.modern-wide) .view-retro #gameContainer { top:calc(50% + 11.5px); left:50%; margin:0; transform:translate(-50%,-50%) scale(var(--window-scale)) translateY(-22px); }
+.retro-game-window:not(.modern-wide) .view-retro #gameContainer { clip-path:inset(48px 4px 4px); }
+.retro-game-window .retro-game-menu { position:fixed; top:0; left:0; right:0; }
+.retro-tool,dialog.retro-alert { background:silver; color:black; font:14px Tahoma,Arial,sans-serif; }
+.retro-tool main { padding:14px; }
+.retro-tool label { display:grid; grid-template-columns:1fr 40% 3em; align-items:center; gap:8px; margin-bottom:10px; }
+.retro-tool button,.retro-alert button { background:silver; color:black; border:2px outset white; min-width:75px; padding:3px; }
+dialog.retro-alert { border:2px outset white; padding:3px; max-width:min(420px,90vw); text-align:center; }
+.retro-alert strong { display:block; background:navy; color:white; text-align:left; padding:3px 6px; }
+.retro-alert p { display:flex; align-items:center; gap:14px; padding:4px 12px; text-align:left; line-height:1.4; }
+.retro-alert p::before { content:'×'; display:grid; place-items:center; flex:0 0 32px; height:32px; border-radius:50%; background:#c00; color:white; font:bold 32px/1 Arial; }
+.retro-alert button { margin:0 0 10px; }
+
+.retro-game-window #modern-toolbar { display:none; }

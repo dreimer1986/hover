@@ -60,7 +60,7 @@ const {chromium} = require('playwright-core');
         try{
           for(const [index,kind] of ['pulse','plasma','boost','slow','wall','shield','spring'].entries()){
             Math.random=()=>(index+.4)/7;
-            c.position.copy(start);tick(605);
+            c.position.copy(start);tick(182);
             const stock={boost:['FastSignalPod','POD02'],slow:['SlowSignalPod','POD03'],wall:['WallPod','POD07'],shield:['ShieldPod','POD04'],spring:['SpringPod','POD01']}[kind];
             if(stock){
               const visible=Hover.retro?Hover.sprites.groups[stock[1]].locations.some(p=>p.distanceTo(home)<1):
@@ -90,6 +90,7 @@ const {chromium} = require('playwright-core');
             if(kind==='wall'){
               const wall=g.scene.children.find(m=>m.userData.kind==='wall'&&m.material?.map===Hover.Editor.schemeLoader.getTexture('FORCE_FIELD'));
               if(!wall)throw Error('Missing wall');
+              Math.random=()=>(index+1.4)/7;
               tick(295);if(!g.scene.children.includes(wall))throw Error('Wall expired early');
               tick(5);if(g.scene.children.includes(wall))throw Error('Wall outlived five seconds');
             }

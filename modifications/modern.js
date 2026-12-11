@@ -122,6 +122,7 @@
   $('modern-menu').onclick = () => { release(); Hover.router.home(); };
   let starting = false;
   async function start(retro) {
+    if (retro && window.HoverWindows?.launch('flags')) return;
     if (starting) return;
     starting = true;
     await HoverCrafts.ready;
