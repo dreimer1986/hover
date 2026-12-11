@@ -4,13 +4,12 @@
   const de=hoverLocale.lang==='de',t=(a,b)=>de?a:b;
   const panel=document.createElement('label');
   panel.innerHTML=`${t('Battle-Arena','Battle arena')} <select><option value="51">Neon Battle Arena</option><option value="52">${t('Stadt','City')}</option><option value="53">${t('Kanalisation','Sewer')}</option><option value="54">${t('Burg','Castle')}</option><option value="55">Neon Causeway</option><option value="59">Skyline Gardens</option><option value="61">${t('Rangierbahnhof','Freight Yard')}</option></select>`;
-  HoverEnhanced.controls.get('solo-options').querySelector('div').append(panel);
-  HoverEnhanced.registerHomeMode('enhanced-battle',panel);
+
   const picker=document.createElement('dialog');
   picker.id='battle-picker';
   const heading=document.createElement('h2'),cards=document.createElement('div'),back=document.createElement('button');
   heading.textContent=t('Battle-Arena wählen','Choose a battle arena');
-  back.textContent=t('Zurück','Back');back.onclick=()=>picker.close();
+  back.textContent=t('Abbrechen','Cancel');back.onclick=()=>picker.close();
   const pulse=document.createElement('label');
   pulse.innerHTML='<input id="battle-last-pulse" type="checkbox" checked> '+t('Letzter Puls ab drei Piloten','Last pulse with three or more pilots');
   const opponents=document.createElement('label'),count=document.createElement('select');count.id='battle-bots';

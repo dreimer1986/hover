@@ -1,3 +1,4 @@
+const {startFlagGame}=require('./navigation_helpers.cjs');
 const {click:navigationClick}=require('./navigation_helpers.cjs');
 const pw=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const engine=process.env.BROWSER_ENGINE||'chromium';
@@ -14,7 +15,7 @@ const base=(process.env.HOVER_URL||'http://127.0.0.1:8767/hover/').replace(/\/?$
     const energy=()=>p.evaluate(()=>{const a=HoverAudio.analyser;a.fftSize=2048;const data=new Float32Array(a.fftSize);a.getFloatTimeDomainData(data);return Math.sqrt(data.reduce((s,n)=>s+n*n,0)/data.length);});
     async function audible(){await p.waitForFunction(()=>{const a=HoverAudio.analyser;if(!a)return false;const data=new Float32Array(a.fftSize);a.getFloatTimeDomainData(data);return data.some(v=>Math.abs(v)>.0001);},{},{timeout:5000});return energy();}
     for(const retro of [false,true]) {
-      await p.locator(retro?'#modern-retro':'#modern-play').tap();await p.waitForFunction(()=>Hover.router.currentView.playing);await p.waitForFunction(()=>HoverAudio.context.state==='running',null,{timeout:10000}).catch(async e=>{console.log('audio state',await p.evaluate(()=>({state:HoverAudio.context?.state,errors:HoverAudio.errors})));throw e;});
+      await startFlagGame(p,retro);await p.waitForFunction(()=>Hover.router.currentView.playing);await p.waitForFunction(()=>HoverAudio.context.state==='running',null,{timeout:10000}).catch(async e=>{console.log('audio state',await p.evaluate(()=>({state:HoverAudio.context?.state,errors:HoverAudio.errors})));throw e;});
       await p.waitForTimeout(2200); // let the original delayed music start settle
       assert.deepEqual(await p.evaluate(()=>HoverAudio.errors),[]);
       const music=await p.evaluate(()=>{const s=Hover.audio.getSound('MUSIC');return {present:!!s.file,playing:s.playing};});

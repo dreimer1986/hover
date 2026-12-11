@@ -3,11 +3,22 @@ import asyncio
 import math
 from pathlib import Path
 import time
-from server.app import COURSE, RACE, race_gate, viaduct
+from server.app import COURSE, COURSES, RACE, crosses_gate, race_gate, viaduct
 from server.test_server import MultiplayerTests
 
 
 class RaceTests(MultiplayerTests):
+    def test_original_cup_stair_gates(self):
+        for course in (c for c in COURSES.values() if 'source' in c):
+            gate = course['stairLeg']
+            x,z,dx,dz,height,width = race_gate(course,gate)
+            def cross(y,offset):
+                points = [dict(X=x+d*dx+offset*dz,Y=y,Z=z+d*dz-offset*dx) for d in (-64,64)]
+                return crosses_gate(*points,gate,course)
+            self.assertTrue(cross(height+96,width-1))
+            self.assertFalse(cross(height+96,width+1))
+            self.assertFalse(cross(96,0))
+
     async def test_gates_and_lobby_return(self):
         ws = await self.connect()
         code = (await self.rpc(ws, 'createGame', RACE, 3, 2))['result']

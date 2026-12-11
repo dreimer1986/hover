@@ -1,3 +1,4 @@
+const {startFlagGame}=require('./navigation_helpers.cjs');
 const {click:navigationClick}=require('./navigation_helpers.cjs');
 /* Integration tests against the generated site; no dependencies in the game itself. */
 const { chromium } = require('playwright-core');
@@ -111,7 +112,7 @@ const root = path.resolve(__dirname, '..');
       }
     });
     await check('Retro and return to modern retain working controls and layout', async () => {
-      await navigationClick(desktop,'#modern-menu');await desktop.click('[data-command=home]');await desktop.click('#modern-retro');await desktop.waitForFunction(()=>Hover.retro&&Hover.router.currentView.playing);
+      await navigationClick(desktop,'#modern-menu');await desktop.click('[data-command=home]');await startFlagGame(desktop,true);await desktop.waitForFunction(()=>Hover.retro&&Hover.router.currentView.playing);
       await desktop.waitForTimeout(300);await canvas(desktop,1280,800);
       await desktop.screenshot({path:root+'/verification/modified-retro.png'});
       await navigationClick(desktop,'#modern-menu');await desktop.click('[data-command=home]');await play(desktop);assert.equal(await desktop.evaluate(()=>Hover.retro),false);await canvas(desktop,1280,800);

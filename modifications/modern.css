@@ -383,3 +383,63 @@ html:not(.modern-wide) #hud :is(#race-hud,#battle-hud):has(.hover-ceremony) { to
 #race-picker label:not([hidden]) { display:flex; align-items:center; justify-content:center; gap:.6rem; padding:.45rem; }
 #race-picker button { margin:.6rem .25rem 0; min-height:2.5rem; }
 #race-picker #race-launch { border-color:#ef974a; }
+
+/* The menu desktop is independent of the renderer chosen for a round. */
+.retro-menu {
+  --desktop:#008080;
+  --face:#c0c0c0;
+  --raised:inset 1px 1px #fff,inset -1px -1px #101010,inset 2px 2px #dfdfdf,inset -2px -2px #808080;
+  --sunken:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #202020;
+}
+.retro-menu #homeView { background:var(--desktop); }
+.retro-menu #homeGlow { display:none; }
+.retro-menu :is(#homeContent,#hover-sections,#race-picker,#battle-picker,.hover-dialog,#hover-menu-items) {
+  box-sizing:border-box; color:#111; background:var(--face); border:0; border-radius:0;
+  box-shadow:var(--raised),2px 2px #003f3f; font:14px/1.35 Tahoma,Arial,sans-serif;
+}
+.retro-menu #homeContent { width:min(820px,100%); padding:4px 12px 14px; }
+.retro-menu #homeContent::before {
+  content:"Hover!"; display:block; margin:0 -8px; padding:2px 6px 2px 26px; text-align:left;
+  color:white; background:#000080 url('../../assets/images/UI/favicon.ico') 5px center / 16px no-repeat; font-weight:bold;
+}
+.retro-menu #homeTitle { max-width:32rem; margin:.6rem auto; }
+.retro-menu #homeButtons { gap:.45rem; }
+.retro-menu #modern-launcher,.retro-menu #homeButtons label,.retro-menu #modern-launcher .enhanced-edition { color:#111; }
+.retro-menu #modern-launcher .modern-card { background:none; border:none; box-shadow:none; color:inherit; }
+.retro-menu #modern-launcher :is(p,summary,figcaption),.retro-menu #section-content :is(h2,h3,summary,label,p) { color:inherit; }
+.retro-menu :is(#homeButtons,#modern-launcher,#hover-sections,#modern-toolbar,#race-picker,#battle-picker,#hover-settings,#controller-keyboard) :is(button:not(#enhanced-unlock),a.button),
+.retro-menu #modern-toolbar a {
+  box-sizing:border-box; min-width:0; min-height:2rem; height:auto; padding:.4rem .8rem; margin:.15rem;
+  color:#111; background:var(--face); border:0; border-radius:0; box-shadow:var(--raised);
+  font:14px/1.3 Tahoma,Arial,sans-serif; text-shadow:none;
+}
+.retro-menu :is(#homeButtons,#modern-launcher,#hover-sections,#modern-toolbar,dialog) button:not(#enhanced-unlock):is(:active,[aria-pressed=true]) { box-shadow:var(--sunken); }
+.retro-menu :is(#homeContent,#hover-sections,dialog,#modern-toolbar) :focus-visible { outline:1px dotted currentColor; outline-offset:-4px; }
+.retro-menu :is(#modern-launcher,#homeButtons,#hover-sections,dialog) :is(select,input:not([type=checkbox],[type=range],[type=color],[type=file])) {
+  color:#111; background:white; border:0; border-radius:0; box-shadow:var(--sunken); font:inherit; padding:.35rem .5rem;
+}
+.retro-menu :is(#modern-launcher,#hover-sections,dialog) input[type=checkbox] {
+  appearance:none; display:inline-grid; place-content:center; box-sizing:border-box;
+  width:18px; height:18px; min-height:18px; padding:0; margin:.25rem; flex:none;
+  color:black; background:white; box-shadow:var(--sunken); border:0; border-radius:0;
+}
+.retro-menu :is(#modern-launcher,#hover-sections,dialog) input[type=checkbox]:checked::after { content:'✔'; font:bold 14px/1 Arial,sans-serif; }
+.retro-menu :is(#modern-launcher,#hover-sections,dialog) input:disabled { opacity:.55; }
+.retro-menu :is(#race-picker,#battle-picker,.hover-dialog) { padding:4px 14px 14px; max-height:88dvh; }
+.retro-menu :is(#race-picker,#battle-picker,.hover-dialog) > h2,.retro-menu #hover-sections h1 {
+  margin:0 -10px .65rem; padding:3px 8px; background:#000080; color:#fff; font:bold 15px/1.3 Tahoma,Arial,sans-serif; text-align:left;
+}
+.retro-menu :is(#race-picker,#battle-picker,.hover-dialog)::backdrop { background:#002e2e77; }
+.retro-menu #hover-sections { inset: max(54px,8vh) max(10px,calc((100vw - 850px)/2)) auto; max-height:calc(94dvh - 54px); padding:4px 14px 14px; }
+.retro-menu.section-open body { background:var(--desktop); }
+.retro-menu #hover-sections header { display:flex; flex-direction:column-reverse; align-items:stretch; }
+.retro-menu #section-back { align-self:flex-start; }
+.retro-menu #hover-sections :is(.enhanced-changes,#mp-panel,.practice-options,fieldset) { border-radius:0; background:var(--face); color:#111; box-shadow:none; }
+.retro-menu #mp-panel #mp-players li { border-radius:0; background:#e2e2e2; color:#111; }
+.retro-menu #modern-toolbar #hover-menu-toggle { width:42px; margin-left:auto; }
+@media(pointer:coarse) {
+  .retro-menu :is(#homeButtons,#modern-launcher,#hover-sections,#modern-toolbar,dialog) button:not(#enhanced-unlock) { min-height:42px; }
+}
+.retro-menu #modern-launcher :is(#craft-preview,#craft-preview dl,.craft-stats-help,#enhanced-unlock-message),
+.retro-menu #hover-sections :is(.craft-stats-help,#mp-status) { color:#111; }
+.retro-menu #hover-settings input[type=range] { accent-color:#000080; }

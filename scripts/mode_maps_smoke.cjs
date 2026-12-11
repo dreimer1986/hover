@@ -10,21 +10,28 @@ const {chromium}=require('playwright-core');
       await p.addInitScript(()=>sessionStorage.setItem('hover-input-ready','1'));
       await p.goto(process.env.HOVER_URL||'http://127.0.0.1:8776/play/modified/');
       const group=button=>p.locator('.solo-mode').filter({has:p.locator(button)});
-      const race=p.locator('#race-picker'),ctf=group('#modern-play'),battle=group('#enhanced-battle');
+      const race=p.locator('#race-picker'),ctf=group('#modern-play');
       assert(await race.isHidden());
       await p.click('#enhanced-unlock');
       await ctf.locator('select').selectOption('46');
 
-      await battle.locator('select').selectOption('54');
+      assert.equal(await group('#enhanced-battle').locator('select').count(),0);
+      await group('#enhanced-race').locator('select').selectOption('49');
+      await p.click('#modern-retro');
+      assert(await p.locator('html').evaluate(el=>el.classList.contains('retro-menu')));
+      await p.click('#enhanced-battle');await p.locator('#battle-picker > button').click();
+      await p.click('#hover-menu-toggle');await p.click('#modern-settings');
+      await p.getByRole('button',{name:'OK',exact:true}).click();
+
       async function launch(button,maze){
         await p.click(button);
-        if(button==='#enhanced-race'){await p.selectOption('.race-track','49');await p.check('.race-items');await p.click('#race-launch');}
-        if(button==='#enhanced-battle')await p.locator('#battle-picker button:focus').click();
+        if(button==='#enhanced-race'){assert.equal(await p.locator('.race-track').inputValue(),'49');await p.check('.race-items');await p.click('#race-launch');}
+        if(button==='#enhanced-battle')await p.locator('#battle-picker div button').nth(3).click();
         await p.waitForFunction(()=>Hover.router.currentView.playing);
         const opts=await p.evaluate(()=>{const v=Hover.router.currentView;return [v.game.world.map.MazeId,v.options.raceItems];});
         assert.equal(opts[0],maze);
         if(button==='#enhanced-race')assert.equal(opts[1],true);
-        await p.evaluate(()=>HoverEnhanced.showHome());
+        await p.click('#hover-menu-toggle');await p.click('#hover-menu-items [data-game-home]');
         await p.locator('#enhanced-race').waitFor();
       }
       await launch('#modern-play',46);await launch('#enhanced-race',49);await launch('#enhanced-battle',54);

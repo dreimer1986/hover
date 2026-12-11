@@ -1,3 +1,4 @@
+const {startFlagGame}=require('./navigation_helpers.cjs');
 const {click:navigationClick}=require('./navigation_helpers.cjs');
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
@@ -12,13 +13,13 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
    await p.waitForFunction(()=>Hover.audio.getSound('WINLEVEL').playing);
    await p.selectOption('#modern-flags','6');await p.selectOption('#modern-arena','46');
    await p.evaluate(()=>{Hover.settings.setIntroMessageShown(true);Hover.settings.setSoundEnabled(false);Hover.audio.setEnabled(false);});
-   await p.click('#modern-retro');await p.waitForFunction(()=>Hover.router.currentView.playing);
+   await startFlagGame(p,true);await p.waitForFunction(()=>Hover.router.currentView.playing);
    assert.equal(await p.evaluate(()=>Hover.router.currentView.options.mazeId),46);assert.equal(await p.evaluate(()=>Hover.router.currentView.game.world.flags.length),12);
    await p.waitForFunction(()=>document.querySelector('#flag_counts').width===150);
    await p.evaluate(()=>Hover.router.currentView.game.world.onWin.call());
    await p.waitForSelector('.flag-ceremony .podium-retro');await p.locator('.flag-ceremony button').last().click();
    await p.waitForSelector('#modern-play');
-   await p.selectOption('#modern-flags','3');await p.selectOption('#modern-arena','44');await p.click('#modern-retro');await p.waitForFunction(()=>Hover.router.currentView.playing);await p.waitForFunction(()=>document.querySelector('#flag_counts').width===75);
+   await p.selectOption('#modern-flags','3');await p.selectOption('#modern-arena','44');await startFlagGame(p,true);await p.waitForFunction(()=>Hover.router.currentView.playing);await p.waitForFunction(()=>document.querySelector('#flag_counts').width===75);
    await navigationClick(p,'#modern-menu');await p.click('[data-command=home]');await p.waitForSelector('#modern-play');await p.click('#enhanced-unlock');await p.click('#modern-play');await p.waitForFunction(()=>Hover.router.currentView.playing);
    await p.evaluate(()=>Hover.router.currentView.game.world.onWin.call());await p.waitForFunction(()=>Hover.router.currentView.options.mazeId===46&&Hover.router.currentView.playing,null,{timeout:20000});
    await navigationClick(p,'#modern-menu');await p.click('[data-command=home]');await p.waitForSelector('#modern-play');await p.waitForTimeout(4300);assert.equal(await p.evaluate(()=>Hover.router.currentView.id),'homeView');

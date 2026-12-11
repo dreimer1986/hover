@@ -143,7 +143,15 @@
   window.HoverEnhanced.controls = controls;
   window.HoverEnhanced.ui = ui;
   $('modern-play').onclick = () => start($('solo-retro').checked);
-  $('modern-retro').onclick = () => start(true);
+  const menuTheme=$('modern-retro');
+  function setMenuTheme(retro){
+    root.classList.toggle('retro-menu',retro);
+    menuTheme.textContent=retro?(hoverLocale.lang==='de'?'Modernes Menü':'Modern menu'):(hoverLocale.lang==='de'?'Retro-Menü':'Retro menu');
+    menuTheme.setAttribute('aria-pressed',String(retro));
+    localStorage.setItem('hover-menu-theme',retro?'retro':'modern');
+  }
+  setMenuTheme(localStorage.getItem('hover-menu-theme')==='retro');
+  menuTheme.onclick=()=>setMenuTheme(!root.classList.contains('retro-menu'));
   function active() { return !HoverEnhanced.menuOpen && !HoverEnhanced.mapOpen && touch && view && view.playing && controller && !document.hidden; }
   function applyDirections() {
     if (!controller) return;

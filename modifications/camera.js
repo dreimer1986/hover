@@ -17,7 +17,7 @@
    let distance=window.HoverPreferences?.values.camera||430,camera=null;
    // Never push the camera inside the craft when a wall is immediately behind it.
    for(;distance>=240;distance-=40){const candidate=new THREE.Vector3(pos.x+Math.sin(craft.angle)*distance,pos.y+distance*.3,pos.z+Math.cos(craft.angle)*distance);if(g.raisedRaceDeck){
-     const surface=g.world.getGroundHeightBelowPoint(new THREE.Vector3(candidate.x,10000,candidate.z));
+     const surface=g.world.getGroundHeightBelowPoint(new THREE.Vector3(candidate.x,candidate.y+96,candidate.z));
      candidate.y=Math.max(candidate.y,surface+64);
    }
    if(!g.world.getCollisionXYZ(pos.x,pos.y,pos.z,candidate.x,candidate.y,candidate.z)){camera=candidate;break;}}

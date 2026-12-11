@@ -1,3 +1,4 @@
+const {startFlagGame}=require('./navigation_helpers.cjs');
 const {chromium,devices}=require('playwright-core');
 const assert=require('node:assert/strict');
 const {click}=require('./navigation_helpers.cjs');
@@ -31,7 +32,7 @@ const {click}=require('./navigation_helpers.cjs');
       await page.reload();await check(true,mobile);
       assert.equal(await page.evaluate(()=>HoverPreferences.values.camera),600);
       await page.evaluate(()=>Hover.settings.setIntroMessageShown(true));
-      await page.click(mobile?'#modern-retro':'#modern-play');
+      await startFlagGame(page,mobile);
       await page.waitForFunction(()=>Hover.router.currentView.playing);
       await page.waitForFunction(touch=>!document.querySelector('#modern-controls').hidden===touch,mobile);
       const canvas=await page.evaluate(()=>Hover.router.currentView.game.renderer.domElement.getBoundingClientRect().toJSON());

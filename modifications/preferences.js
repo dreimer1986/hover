@@ -12,7 +12,7 @@
  values=validate(values);
  const prefs=window.HoverPreferences={get values(){return values;},defaults,validate,replace(raw){values=validate(raw);save();render();applyStartLayout();}};
  const dialog=document.createElement('dialog');dialog.id='hover-settings';dialog.className='hover-dialog';
- dialog.innerHTML=`<h2>${t('Pause & Einstellungen','Pause & settings')}</h2><p id="pause-explanation"></p><div class="preference-fields"></div><div class="preference-buttons"><button data-command="resume">${t('Zurück','Back')}</button><button data-command="reset">${t('Standardwerte','Restore defaults')}</button><button data-command="home">${t('Partie verlassen','Leave match')}</button></div>`;
+ dialog.innerHTML=`<h2>${t('Pause & Einstellungen','Pause & settings')}</h2><p id="pause-explanation"></p><div class="preference-fields"></div><div class="preference-buttons"><button data-command="resume">OK</button><button data-command="reset">${t('Standardwerte','Restore defaults')}</button><button data-command="home">${t('Partie verlassen','Leave match')}</button></div>`;
  document.body.appendChild(dialog);
  const labels={music:t('Musik','Music'),engine:t('Motor','Engine'),effects:t('Effekte','Effects'),hud:t('HUD-Größe','HUD size'),camera:t('Außenkamera-Abstand','Chase camera distance'),touchSize:t('Touch-Größe','Touch size'),touchOpacity:t('Touch-Deckkraft','Touch opacity'),deadzone:t('Stick-Totzone','Stick dead zone'),sensitivity:t('Stick-Empfindlichkeit','Stick sensitivity')};
  const startLayout=document.createElement('fieldset');

@@ -109,3 +109,9 @@ Select **Race**, enable items and select **Weapon damage and repair lane**. Each
 In this variant the marked lane continuously restores energy during a pass. Flying its full length at 1,920 course units per second restores about 75 of 100 points. A slower pass restores more, up to 100. In the Original Cup the courses omit the steering pads.
 
 The host selects weapon damage in the lobby. When creating a lobby the host can enable a vote on the next mode. After a single game or the final race of a cup, a majority of connected human pilots can switch between CTF, Race and Battle. A tie keeps the current choice. The host starts the next game.
+
+## Retro menus and Original Cup
+
+**Retro menu** on the home screen switches to a Windows 95 desktop theme. The same menus and controls remain available, including multiplayer and the workshop. Choose race graphics independently in race setup. **Main menu** in the in-game toolbar returns to game selection.
+
+Each Original Cup circuit takes a longer route through the outer corridors. Narrower gates lead up a staircase, across an elevated checkpoint and off the far edge. Earlier course records are kept separate from times on the revised layout.

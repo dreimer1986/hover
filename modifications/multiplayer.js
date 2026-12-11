@@ -220,10 +220,10 @@
     }
     for(const option of $('mp-arena').options)option.hidden=discipline(+option.value)!==discipline(room.maze);
     if(room.arcadeVersion<3)for(const id of ['mp-arena','mp-vote'])$(id).querySelector('option[value="59"]').hidden=true;
-    if((room.arcadeVersion||0)<5)for(const id of ['mp-arena','mp-vote'])for(const o of $(id).options)if(+o.value>=62&&+o.value<=65)o.hidden=true;
+    if((room.arcadeVersion||0)<7)for(const id of ['mp-arena','mp-vote'])for(const o of $(id).options)if(+o.value>=62&&+o.value<=65)o.hidden=true;
     if(room.arcadeVersion<4)for(const id of ['mp-arena','mp-vote'])for(const value of [60,61])$(id).querySelector('option[value="'+value+'"]').hidden=true;
     $('mp-ready').disabled=!waiting||busy;$('mp-ready').setAttribute('aria-pressed',String(!!room.players.find(p=>p.id===playerId)?.lobbyReady));$('mp-ready').textContent=room.players.find(p=>p.id===playerId)?.lobbyReady?t('Nicht mehr bereit','Not ready'):t('Bereit','Ready');
-    for(const o of $('mp-rotation').options)o.hidden=!!o.value&&(discipline(Number(o.value.split(',')[0]))!==discipline(room.maze)||racing&&room.arcadeVersion<2||o.value.includes('60')&&room.arcadeVersion<4||o.value.startsWith('62')&&(room.arcadeVersion||0)<5);
+    for(const o of $('mp-rotation').options)o.hidden=!!o.value&&(discipline(Number(o.value.split(',')[0]))!==discipline(room.maze)||racing&&room.arcadeVersion<2||o.value.includes('60')&&room.arcadeVersion<4||o.value.startsWith('62')&&(room.arcadeVersion||0)<7);
     $('mp-rotation').parentNode.hidden=battle;
     $('mp-rotation').disabled=!host||!waiting||busy;$('mp-rotation').value=(room.rotation||[]).join(',');$('mp-vote-send').disabled=$('mp-vote').disabled=!waiting||(racing&&!!room.rotation?.length);
     $('mp-vote-status').textContent=Object.entries(room.votes||{}).map(([id,map])=>(room.players.find(p=>p.id===id)?.name||'?')+': '+({44:1,46:2,47:3,48:4,49:'Switchback Circuit',50:'Skyline Viaduct',59:'Skyline Gardens',60:'Tidal Power Station',61:'Freight Yard'}[map]||battleArenas[map-51])).join(' · ');

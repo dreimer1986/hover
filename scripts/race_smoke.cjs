@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox','--enable-unsafe-swiftshader']});
   try{
-    for(const course of [49,50,60])for(const retro of [false,true]){
+    for(const course of [49,50,60,62,63,64,65])for(const retro of [false,true]){
       const page=await browser.newPage();
       await page.addInitScript(()=>sessionStorage.setItem('hover-input-ready','1'));
       await page.goto(process.env.HOVER_URL||'http://127.0.0.1:8781/play/modified/');
@@ -36,7 +36,7 @@ const assert=require('node:assert/strict');
         HoverRace.driver(pilot,'hard');
         game.craftControllers[0].update=dt=>{pilot.update(dt);return true;};
         let peak=0,sawFinalLap=false;
-        for(let i=0;i<35000;i++){
+        for(let i=0;i<65000;i++){
           game.updatePhysics(1/60);
           peak=Math.max(peak,game.world.getGroundHeightBelowPoint(game.craft.position));
           if(hud.firstElementChild.textContent.includes(laps+'/'+laps))sawFinalLap=true;
@@ -47,7 +47,8 @@ const assert=require('node:assert/strict');
       assert(result.sawFinalLap);
       console.log(course,retro,result);
       assert.match(result.hud,/1\/|2\/|3\//);
-      if(course!==49)assert(result.peak>=480);
+      if(course>=62)assert(result.peak>=256);
+      else if(course!==49)assert(result.peak>=480);
       await page.close();
     }
   }finally{await browser.close();}

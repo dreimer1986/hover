@@ -109,3 +109,9 @@ Unter **Rennen** die Items aktivieren und **Waffenschaden und Reparaturspur** au
 In dieser Variante repariert die markierte Spur das Schiff während der Durchfahrt. Bei 1.920 Streckeneinheiten pro Sekunde bringt die volle Spurlänge etwa 75 von 100 Punkten. Wer langsamer fährt, erhält mehr, höchstens bis zur vollen Energie. Im Original Cup entfallen die Kacheln, die das Schiff drehen.
 
 Im Multiplayer wählt der Gastgeber den Waffenschaden. Beim Erstellen der Lobby kann er die Moduswahl freigeben. Nach einem Einzelspiel oder dem letzten Cup-Rennen kann eine Mehrheit der verbundenen menschlichen Piloten zwischen CTF, Rennen und Battle wechseln. Bei Gleichstand bleibt die aktuelle Wahl bestehen. Der Gastgeber startet das nächste Spiel.
+
+## Retro-Menüs und Original Cup
+
+**Retro-Menü** auf dem Startbildschirm schaltet auf die Windows-95-Oberfläche um. Dort stehen dieselben Menüs und Einstellungen zur Verfügung, einschließlich Multiplayer und Werkstatt. Die Grafik für ein Rennen lässt sich separat im Renndialog wählen. **Hauptmenü** im Spielmenü führt zur Modusauswahl zurück.
+
+Jede Strecke des Original Cups führt weiter durch die äußeren Gänge. Schmalere Tore weisen den Weg über eine Treppe, durch einen erhöhten Checkpoint und über die Kante zurück auf die Fahrbahn. Bestzeiten der alten Strecken bleiben getrennt von den Zeiten auf dem neuen Kurs.

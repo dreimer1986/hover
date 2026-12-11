@@ -8,6 +8,10 @@ Vorgeschlagene Reihenfolge / Suggested order: Einstellungen und Pause → vollst
 
 - [ ] Bei jeder umgesetzten Erweiterung die ausklappbare Liste der Änderungen gegenüber dem Originalspiel und die Funktionsübersicht auf Deutsch und Englisch aktualisieren. Vor jeder Veröffentlichung beide mit dem Spielstand abgleichen. / Whenever an enhancement ships, update the expandable list of changes from the original game and the feature overview in both German and English. Check both against the game before each release.
 
+## Nach Freigabe des Retro-Menüs / After retro menu review
+
+- [ ] Für die vorhandenen modernen Menügeräusche passende Retro-Fassungen ergänzen. / Add retro counterparts for the existing modern menu sounds.
+
 ## Nach dem Spieltest / After playtesting
 
 - [ ] In der erweiterten Fassung am Startbildschirm mit gedrückter Strg-Taste und der Buchstabenfolge IBMAB eine versteckte Credits-Karte öffnen. Sie zeigt ausschließlich Daniels Foto. / In the enhanced edition, hold Ctrl and type IBMAB on the start screen to open a hidden credits map featuring only Daniel’s photo.

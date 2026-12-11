@@ -4,8 +4,11 @@
  const api=HoverEnhanced,de=hoverLocale.lang==='de',t=(a,b)=>de?a:b,toolbar=document.getElementById('modern-toolbar');
  const burger=document.createElement('button');burger.id='hover-menu-toggle';burger.type='button';burger.textContent='☰';burger.setAttribute('aria-label',t('Menü öffnen','Open menu'));burger.setAttribute('aria-expanded','false');burger.setAttribute('aria-controls','hover-menu-items');
  const menu=document.createElement('div');menu.id='hover-menu-items';menu.hidden=true;
- const archive=toolbar.querySelector('a');
- for(const el of [archive,...['modern-wide','modern-full','modern-touch','modern-input-mode','modern-map','modern-camera','modern-settings'].map(id=>document.getElementById(id))])if(el)menu.append(el);
+ const archive=toolbar.querySelector('a'),home=document.createElement('button');
+ home.dataset.gameHome='';home.textContent='← '+t('Hauptmenü','Main menu');home.hidden=true;
+ home.onclick=async()=>{if(api.sectionOpen){api.closeSection();return;}if(window.HoverMultiplayer?.room)await HoverMultiplayer.leave();api.showHome();};
+
+ for(const el of [archive,home,...['modern-wide','modern-full','modern-touch','modern-input-mode','modern-map','modern-camera','modern-settings'].map(id=>document.getElementById(id))])if(el)menu.append(el);
  document.getElementById('modern-menu').remove();
  const sound=document.getElementById('modern-sound');sound.textContent=t('Ton an/aus ♪','Sound on/off ♪');document.querySelector('#hover-settings .preference-buttons').append(sound);
  toolbar.prepend(burger,menu);
@@ -47,6 +50,7 @@
  returnButton.onclick=()=>{api.showHome();api.revealSection('workshop');};
  const update=api.updateInput;api.updateInput=function(game,view){
   const playing=!!view?.game,workshop=view?.options?.practice==='workshop';returnButton.hidden=!workshop;
+  home.hidden=!playing&&!current;archive.hidden=!home.hidden;
   for(const link of links)link.hidden=playing;
   const guide=get('practice-guide');if(guide&&workshop)guide.hidden=true;
   const preview=get('craft-preview'),options=get('enhanced-single-options');if(preview&&options&&preview.parentElement!==options.parentElement)options.after(preview);

@@ -42,7 +42,23 @@
           new THREE.Face3(i,i+3,i+2,undefined,new THREE.Color(color)));
       }
     }
-    if(imported)return {course,corners,gates,size,risers,deck,pacing:HoverRacePacing(course.corners)};
+    if(imported){
+      if(course.stairLeg!==undefined){
+        const i=course.stairLeg,g=gates[i],a=corners[i],b=corners[(i+1)%size];
+        g.height=256;
+        const at=(f,side,y)=>point(a.X+(b.X-a.X)*f+g.dz*side,a.Z+(b.Z-a.Z)*f-g.dx*side,y);
+        const width=g.width+48;
+        for(let n=0;n<8;n++){
+          const from=.12+.045*n,to=n===7?.69:from+.045,y=(n+1)*32;
+          const top=[at(from,-width,y),at(from,width,y),at(to,width,y),at(to,-width,y)];
+          const base=top.map(p=>({...p,Y:0}));
+          floors.push({Texture:'FBASE_01',Points:[top[0],top[3],top[2],top[1],top[0]]});
+          quad(top,n%2?0xa9bac7:0xc2cbd3);
+          for(const [u,v] of [[0,1],[1,2],[2,3],[3,0]])quad([top[u],top[v],base[v],base[u]],0x818e98);
+        }
+      }
+      return {course,corners,gates,size,risers,deck,floors,pacing:HoverRacePacing(course.corners)};
+    }
     const edges = [-1,1].map(side => corners.map((p,i) => {
       const a = gates[(i+size-1)%size], b = gates[i];
       const scale = side*(course.widths?.[i]??course.halfWidth)/(1+a.dx*b.dx+a.dz*b.dz);
@@ -126,7 +142,7 @@
     if(!c?.source)return loadMaze.call(this,id,callback);
     return loadMaze.call(this,c.source,original=>{
       const maze={...original,MazeId:c.id,Name:c.name,Flags:[],Pods:[],Spawns:c.Spawns,
-        Floors:original.Floors.filter(floor=>!floor.Texture.includes('SLED')),Walls:[...original.Walls]};
+        Floors:original.Floors.filter(floor=>!floor.Texture.includes('SLED')).concat(tracks.get(c.id).floors),Walls:[...original.Walls]};
       for(const [[x,z],[u,v]] of c.barriers)maze.Walls.push({...Hover.json.mazes[44].Walls[0],DoubleSided:true,Texture:original.Walls[0].Texture,A:point(x,z),B:point(u,v,384)});
       Hover.json.mazes[c.id]=maze;callback(maze);
     });
@@ -248,11 +264,15 @@
   }
   const graphics=raceToggle('race-retro','Retro'),opponents=raceToggle('race-bots',t('KI-Gegner','AI opponents'));
   const go=document.createElement('button'),back=document.createElement('button');
-  go.id='race-launch';go.textContent=t('Rennen starten','Start race');back.textContent=t('Zurück','Back');back.onclick=()=>picker.close();
+  go.id='race-launch';go.textContent=t('Rennen starten','Start race');back.textContent=t('Abbrechen','Cancel');back.onclick=()=>picker.close();
   picker.append(heading,cupLabel,panel,lapLabel,graphics,opponents,items,damage,go,back);document.body.append(picker);
   const mapKey='hover-solo-map-enhanced-race',saved=sessionStorage.getItem(mapKey);
   if([...track.options].some(o=>o.value===saved))track.value=saved;
-  track.onchange=()=>sessionStorage.setItem(mapKey,track.value);
+  const homePanel=panel.cloneNode(true),homeTrack=homePanel.querySelector('select');
+  homeTrack.className='home-race-track';
+  api.registerHomeMode('enhanced-race',homePanel);
+  homeTrack.onchange=()=>{track.value=homeTrack.value;};
+  track.onchange=()=>{homeTrack.value=track.value;sessionStorage.setItem(mapKey,track.value);};
   api.startRace=()=>{
     panel.hidden=!api.levelUnlocked;cupLabel.hidden=api.levelUnlocked;
     graphics.firstElementChild.checked=api.controls.get('solo-retro').checked;
@@ -364,7 +384,7 @@
     g.craft.fire=()=>{};g.craft.placeWall=()=>{};
     const geometry=new THREE.CubeGeometry(1,1,1);
     const risers=tracks.get(course.id).risers;
-    if(risers.faces.length){
+    if(risers.faces.length||tracks.get(course.id).deck.faces.length){
       const material=new THREE.MeshBasicMaterial({color:Hover.retro?0xa2a3a6:0x7794ad,vertexColors:THREE.FaceColors,side:THREE.DoubleSide});
       const fronts=new THREE.Mesh(risers,material);fronts.frustumCulled=false;g.scene.add(fronts);
       const deck=new THREE.Mesh(tracks.get(course.id).deck,new THREE.MeshBasicMaterial({
@@ -422,7 +442,7 @@
     for(const bot of g.world.drones){
       driver(bot,this.options.aiDifficulty||'normal');
     }
-    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+(this.options.customMap||course.id)+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro)+(totalLaps===3?'':':laps-'+totalLaps)+(this.options.raceDamage?':damage':this.options.raceItems?':items':'');
+    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+(this.options.customMap||course.id)+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro)+(totalLaps===3?'':':laps-'+totalLaps)+(this.options.raceDamage?':damage':this.options.raceItems?':items':'')+(course.source?':route-v2':'');
     const ghost=!mp&&!bots.length?HoverGhosts.session(g,key,this.options.customMapName||course.name):null;
     this.closeGhost=()=>ghost?.close();
     const splits=[];let reference=[];

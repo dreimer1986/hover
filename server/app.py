@@ -121,7 +121,7 @@ def race_gate(course, index):
     length = math.hypot(u-x, v-z)
     heights, widths = course.get('heights'), course.get('widths')
     return ((x+u)/2, (z+v)/2, (u-x)/length, (v-z)/length,
-            (heights[i]+heights[j])/2 if heights else 0,
+            256 if course.get('stairLeg')==i else (heights[i]+heights[j])/2 if heights else 0,
             (widths[i]+widths[j])/2 if widths else course['halfWidth'])
 
 
@@ -137,7 +137,7 @@ def crosses_gate(previous, current, index, course=COURSE):
     return abs(lateral) <= width and height-40 <= previous['Y'] + t*(current['Y']-previous['Y']) <= height+640
 
 
-VERSION = '0.16.1'
+VERSION = '0.17.0'
 try:
     from .crafts import validate as validate_craft, POLICY as CRAFT_POLICY
 except ImportError:
@@ -250,7 +250,7 @@ class Service:
                 'name': room['name'], 'public': room['public'], 'rotation': room.get('rotation', []), 'votes': room.get('votes', {}),
                 'customMapVersion': 1, 'sharedMap': ({k:room['shared'][k] for k in ('hash','id','name')} if room.get('shared') else None),
                 'crafts': [{k: m[k] for k in ('hash', 'id', 'name')} for m in room['crafts'].values()],
-                'flagCount': room['flagCount'], 'arcadeVersion':6, 'raceDamage':room.get('raceDamage',False), 'modeVoting':room.get('modeVoting',False), 'modeVotes':room.get('modeVotes',{}), 'modeDecided':room.get('modeDecided',False), 'report':room.get('report'), 'raceItems':room.get('raceItems',False), 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
+                'flagCount': room['flagCount'], 'arcadeVersion':7, 'raceDamage':room.get('raceDamage',False), 'modeVoting':room.get('modeVoting',False), 'modeVotes':room.get('modeVotes',{}), 'modeDecided':room.get('modeDecided',False), 'report':room.get('report'), 'raceItems':room.get('raceItems',False), 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
                 'aiDifficulty': room.get('aiDifficulty', 'normal'),
                 'players': [{'bot': c.bot, 'id': c.id, 'name': c.name, 'team': c.team, 'ready': c.ready, 'lobbyReady': c.lobby_ready, 'connected': c.disconnected_at is None, 'profile': c.profile} for c in room['players']]}
 
