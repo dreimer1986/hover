@@ -7,6 +7,7 @@ COPY modifications modifications
 COPY models/maps/Neon-Causeway-open-battle-layout.hovermap.json models/maps/
 COPY web web
 COPY archive/windows/release-downloads.json archive/windows/release-downloads.json
+COPY archive/credits-1995/player-profiles.json archive/credits-1995/player-profiles.json
 RUN python scripts/build_site.py
 
 FROM python:3.13-slim

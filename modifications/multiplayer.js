@@ -31,7 +31,8 @@
       <label>Arena<select id="mp-arena"><option value="44">1 · ${t('Stadt','City')}</option><option value="46">2 · ${t('Kanalisation','Sewer')}</option><option value="47">3 · ${t('Burg','Castle')}</option><option value="48">4 · Neon Causeway</option><option value="49">⏱ Switchback Circuit · ${t('Flach','Flat')}</option><option value="50">⏱ Skyline Viaduct · ${t('Treppe','Stairs')}</option></select></label>
       <label>${t('Grafik','Graphics')}<select id="mp-mode"><option value="modern">Modern</option><option value="retro">Retro</option></select></label>
       <label><span id="mp-count-label"></span><select id="mp-flags"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label></div>
-      <p id="mp-settings-owner" role="note"></p><div id="mp-bots" class="modern-options"><label>${t('Bots · Rot','Bots · Red')}<select id="mp-bots-red">${[0,1,2,3,4].map(n=>`<option>${n}</option>`).join('')}</select></label><label>${t('Bots · Blau','Bots · Blue')}<select id="mp-bots-blue">${[0,1,2,3,4].map(n=>`<option>${n}</option>`).join('')}</select></label><label>${t('KI-Stärke','AI difficulty')}<select id="mp-ai"><option value="easy">${t('Leicht','Easy')}</option><option value="normal" selected>Normal</option><option value="hard">${t('Schwer','Hard')}</option></select></label><button id="mp-bots-apply">${t('Bots / KI übernehmen','Apply bots / AI')}</button></div><p id="mp-bots-help">${t('Bots belegen freie Spielerplätze (höchstens vier je Team) und sind automatisch bereit. Der Gastgeber muss die Partie im Browser geöffnet lassen.','Bots occupy free player slots (at most four per team) and are ready automatically. The host must keep the match open in the browser.')}</p><label>Hovercraft<select id="mp-craft"></select></label>
+      <label>${t('Fahrwerte der Originalschiffe','Original craft handling')}<select id="mp-driving"><option value="web">Web 2013</option><option value="1995">Windows 1995</option></select></label>
+      <p id="mp-settings-owner"  role="note"></p><div id="mp-bots" class="modern-options"><label>${t('Bots · Rot','Bots · Red')}<select id="mp-bots-red">${[0,1,2,3,4].map(n=>`<option>${n}</option>`).join('')}</select></label><label>${t('Bots · Blau','Bots · Blue')}<select id="mp-bots-blue">${[0,1,2,3,4].map(n=>`<option>${n}</option>`).join('')}</select></label><label>${t('KI-Stärke','AI difficulty')}<select id="mp-ai"><option value="easy">${t('Leicht','Easy')}</option><option value="normal" selected>Normal</option><option value="hard">${t('Schwer','Hard')}</option></select></label><button id="mp-bots-apply">${t('Bots / KI übernehmen','Apply bots / AI')}</button></div><p id="mp-bots-help">${t('Bots belegen freie Spielerplätze (höchstens vier je Team) und sind automatisch bereit. Der Gastgeber muss die Partie im Browser geöffnet lassen.','Bots occupy free player slots (at most four per team) and are ready automatically. The host must keep the match open in the browser.')}</p><label>Hovercraft<select id="mp-craft"></select></label>
       <div id="mp-host-settings"><label>${t('Lobbyname','Lobby name')}<input id="mp-edit-name" maxlength="40"></label><label class="mp-checkbox"><input id="mp-edit-public" type="checkbox">${t('Öffentlich','Public')}</label><button id="mp-update-name" type="button">${t('Lobbydaten speichern','Save lobby settings')}</button><button id="mp-share" type="button">${t('Eigene Schiffe teilen / aktualisieren','Share / refresh custom crafts')}</button></div>
       <label>${t('Einladungslink','Invitation link')}<input id="mp-invite" readonly></label>
       <button id="mp-begin" type="button">${t('Runde starten','Start round')}</button>
@@ -87,7 +88,7 @@
     if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw Error(t('HTTPS-Serveradresse erforderlich.','An HTTPS server address is required.'));
     const loopback=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname);
     if(url.protocol!=='https:'&&!(local&&loopback&&location.protocol==='http:'))throw Error(t('Bitte den HTTPS-Endpunkt des Reverse Proxys verwenden.','Please use the HTTPS endpoint of the reverse proxy.'));
-    url.pathname='/ws';url.search='';url.hash='';url.protocol=url.protocol==='https:'?'wss:':'ws:';return url;
+    url.pathname='/ws';url.search='?handling=1995';url.hash='';url.protocol=url.protocol==='https:'?'wss:':'ws:';return url;
   }
   async function connect(){
     if(socket?.readyState===WebSocket.OPEN&&socket.url===endpoint().href)return;
@@ -199,6 +200,9 @@
       button.setAttribute('aria-pressed',String(room.modeVotes?.[playerId]===button.value));
     }
     const waiting=room.phase==='waiting',host=room.host===playerId;
+    $('mp-driving').value=room.retailHandling?'1995':'web';
+    $('mp-driving').parentElement.hidden=typeof room.retailHandling!=='boolean';
+    $('mp-driving').disabled=!host||!waiting||busy;
     const racing=isRace(room.maze);
     const battle=isBattle(room.maze),ffa=racing||battle;
     arenaPreview.hidden=!battle||room.maze===58;
@@ -308,6 +312,7 @@
     if(racing&&room.arcadeVersion>=6)settings.push($('mp-items').checked&&$('mp-damage').checked);
     guarded(()=>rpc('configureRoom',...settings));
   };
+  $('mp-driving').onchange=()=>{const enabled=$('mp-driving').value==='1995';guarded(()=>rpc('configureHandling',enabled));};
   $('mp-ready').onclick=()=>guarded(()=>rpc('setReady',!room.players.find(p=>p.id===playerId)?.lobbyReady));
   $('mp-vote-send').onclick=()=>guarded(()=>rpc('voteMap',Number($('mp-vote').value)));
   $('mp-rotation').onchange=()=>{const rotation=$('mp-rotation').value.split(',').filter(Boolean).map(Number);guarded(()=>rpc('rotation',rotation));};

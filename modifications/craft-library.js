@@ -115,7 +115,7 @@ const used=Object.values(points()).reduce((a,b)=>a+b,0);$('craft-budget').textCo
  $('craft-export').onclick=()=>action(async()=>{const e=selected();if(!e)throw Error('Select a custom craft');await format.validate(e.json);download(e.name.replace(/[^\w-]/g,'_')+'.hovercraft.json',e.json);message(t('Export erstellt.','Export created.'));});
  $('craft-export-geometry').onclick=()=>action(async()=>{const e=selected();if(!e)throw Error('Select a custom craft');download(e.name.replace(/[^\w-]/g,'_')+'.js',JSON.stringify(e.data.geometry));message(t('Geometrie exportiert. Das vollständige Paket enthält zusätzlich Textur und Fahrwerte.','Geometry exported. The complete package also includes texture and handling values.'));});
  $('craft-delete').onclick=()=>action(async()=>{const e=selected();if(!e)throw Error('Select a custom craft');if(e.builtin)throw Error(t('Das mitgelieferte Schiff bleibt erhalten. Bearbeitete Kopien können gelöscht werden.','The bundled craft is retained. Edited copies can be deleted.'));if(e.persistent)await transaction('readwrite',s=>s.delete(e.hash));if(window.HoverMultiplayer?.room?.crafts.some(m=>m.hash===e.hash)){e.persistent=false;select.querySelector('option[value="'+key(e)+'"]').textContent=e.name+t(' · Sitzung',' · Session');}else{entries.delete(e.hash);delete Hover.Profiles[key(e)];select.querySelector('option[value="'+key(e)+'"]').remove();select.value='Easy';}select.dispatchEvent(new Event('change'));message(t('Lokale Kopie entfernt. Bereits geteilte Lobby-Kopien bleiben bis zum Sitzungsende bestehen.','Local copy removed. Shared lobby copies remain until the session ends.'));});
- const originalFromId=Hover.Profiles.fromId;Hover.Profiles.fromId=id=>{for(const e of entries.values())if(e.id===id)return profile(e);return originalFromId(id);};
+ const originalFromId=Hover.Profiles.fromId;Hover.Profiles.fromId=id=>{for(const e of entries.values())if(e.id===id)return profile(e);return hoverDrivingProfile(originalFromId(id),!!window.HoverMultiplayer?.room?.retailHandling);};
  const ready=(async()=>{
   policy=await format.policyReady;
   for(const [file,style] of [['ReactOS-Silver',t('Ausgewogen','Balanced')],['Crep_',t('Wendig','Agile')],['Spacer',t('Tourer','Touring')],['Streamer',t('Sprinter','Sprinter')]]){
@@ -153,7 +153,7 @@ const used=Object.values(points()).reduce((a,b)=>a+b,0);$('craft-budget').textCo
         if(!available.length)available=pool.slice();
         choices[i]=available.splice(Math.floor(Math.random()*available.length),1)[0];
       }
-      const craft=d.craft,profile=Hover.Profiles[choices[i]];
+      const craft=d.craft,profile=hoverDrivingProfile(Hover.Profiles[choices[i]],this.options.retailHandling);
       craft.profile=profile;
       for(const field of Object.keys(policy.parameters))craft[field]=profile[field];
       installMesh(craft);

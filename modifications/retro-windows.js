@@ -182,6 +182,10 @@
       range.oninput=()=>{input.value=range.value;input.dispatchEvent(new Event('input'));value.textContent=range.value;};
       row.append(input.parentElement.querySelector('span').textContent,range,value);form.append(row);
     }
+    const driving=get('solo-driving');
+    const drivingLabel=doc.importNode(driving.parentElement,true),select=drivingLabel.querySelector('select');
+    select.value=driving.value;select.onchange=()=>{driving.value=select.value;driving.dispatchEvent(new Event('change'));};
+    form.append(drivingLabel);
     HoverBindings.mountEditor(form);
     const ok=doc.createElement('button');ok.textContent='OK';ok.onclick=closeTool;
     form.append(ok);doc.body.append(form);ok.focus();

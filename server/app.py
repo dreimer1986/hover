@@ -190,6 +190,7 @@ def select_flags(locations, count):
 class Client:
     def __init__(self, ws):
         self.bot = False
+        self.supports_retail_handling = False
         self.ws = ws
         self.id = secrets.token_hex(8)
         self.room = None
@@ -250,7 +251,7 @@ class Service:
                 'name': room['name'], 'public': room['public'], 'rotation': room.get('rotation', []), 'votes': room.get('votes', {}),
                 'customMapVersion': 1, 'sharedMap': ({k:room['shared'][k] for k in ('hash','id','name')} if room.get('shared') else None),
                 'crafts': [{k: m[k] for k in ('hash', 'id', 'name')} for m in room['crafts'].values()],
-                'flagCount': room['flagCount'], 'arcadeVersion':7, 'raceDamage':room.get('raceDamage',False), 'modeVoting':room.get('modeVoting',False), 'modeVotes':room.get('modeVotes',{}), 'modeDecided':room.get('modeDecided',False), 'report':room.get('report'), 'raceItems':room.get('raceItems',False), 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
+                'flagCount': room['flagCount'], 'arcadeVersion':7, 'retailHandling':room.get('retailHandling',False), 'raceDamage':room.get('raceDamage',False), 'modeVoting':room.get('modeVoting',False), 'modeVotes':room.get('modeVotes',{}), 'modeDecided':room.get('modeDecided',False), 'report':room.get('report'), 'raceItems':room.get('raceItems',False), 'raceLaps':room['raceLaps'], 'retro': room['retro'], 'lastResult': room['lastResult'],
                 'aiDifficulty': room.get('aiDifficulty', 'normal'),
                 'players': [{'bot': c.bot, 'id': c.id, 'name': c.name, 'team': c.team, 'ready': c.ready, 'lobbyReady': c.lobby_ready, 'connected': c.disconnected_at is None, 'profile': c.profile} for c in room['players']]}
 
@@ -346,6 +347,8 @@ class Service:
             if c.room or not old or old.disconnected_at is None or time.monotonic() - old.disconnected_at > self.reconnect_seconds or not old.room:
                 raise ValueError('Session expired')
             room = old.room
+            if room.get('retailHandling') and not c.supports_retail_handling:
+                raise ValueError('Update Hover to play with Windows 1995 handling')
             for key in ('id', 'name', 'profile', 'team', 'ready', 'lobby_ready', 'state', 'resume_token', 'room'):
                 setattr(c, key, getattr(old, key))
             room['players'][room['players'].index(old)] = c
@@ -445,6 +448,8 @@ class Service:
             room = self.rooms.get(code.upper())
             if not room or room['phase'] != 'waiting':
                 raise ValueError('Room not found or already started')
+            if room.get('retailHandling') and not c.supports_retail_handling:
+                raise ValueError('Update Hover to play with Windows 1995 handling')
             if len(self.sessions) >= self.max_clients:
                 raise ValueError('Server is full')
             if len(room['players']) >= room['capacity']:
@@ -489,7 +494,7 @@ class Service:
         if method == 'leave':
             await self.leave(c)
             return True
-        if method in ('chooseTeam', 'configureRoom', 'configureBots', 'closeLobby'):
+        if method in ('chooseTeam', 'configureRoom', 'configureBots', 'configureHandling', 'closeLobby'):
             room = c.room
             if not room or room['phase'] != 'waiting':
                 raise ValueError('Wait until the round has ended')
@@ -520,6 +525,14 @@ class Service:
                         room.pop('series', None)
                     room.update(maze=maze, flagCount=count, retro=retro, raceLaps=laps, raceItems=items, raceDamage=damage)
                     for player in room['players']: player.lobby_ready = player.bot
+                elif method == 'configureHandling':
+                    if len(args) != 1 or type(args[0]) is not bool:
+                        raise ValueError('Invalid handling profile')
+                    if args[0] and any(not p.bot and not p.supports_retail_handling for p in room['players']):
+                        raise ValueError('All players need the updated Hover client for Windows 1995 handling')
+                    room['retailHandling'] = args[0]
+                    for player in room['players']:
+                        player.lobby_ready = player.bot
                 elif method == 'configureBots':
                     red, blue, difficulty = args
                     if type(red) is not int or type(blue) is not int or not 0 <= red <= 4 or not 0 <= blue <= 4 or difficulty not in ('easy', 'normal', 'hard'):
@@ -901,7 +914,9 @@ class Service:
             raise web.HTTPServiceUnavailable(text='Server is full')
         ws = web.WebSocketResponse(heartbeat=20, max_msg_size=18*1024*1024, compress=False)
         await ws.prepare(request)
-        c = Client(ws); self.clients.add(c)
+        c = Client(ws)
+        c.supports_retail_handling = request.query.get('handling') == '1995'
+        self.clients.add(c)
         try:
             async for msg in ws:
                 if msg.type != WSMsgType.TEXT:
@@ -918,7 +933,7 @@ class Service:
                         raise ValueError('Invalid message')
                     if len(msg.data.encode()) > 16384 and data['method'] not in ('shareCraft','shareMap'):
                         raise ValueError('Message too large')
-                    if data['method'] not in ('ping', 'resume', 'setReady', 'voteMode', 'voteMap', 'rotation', 'kick', 'quickMessage', 'listRooms', 'shareCraft', 'getCraft', 'selectCraft', 'renameLobby', 'createGame', 'join', 'leave', 'chooseTeam', 'configureRoom', 'configureBots', 'closeLobby', 'beginRoom') and c.room and data.get('round') != c.room['round']:
+                    if data['method'] not in ('ping', 'resume', 'setReady', 'voteMode', 'voteMap', 'rotation', 'kick', 'quickMessage', 'listRooms', 'shareCraft', 'getCraft', 'selectCraft', 'renameLobby', 'createGame', 'join', 'leave', 'chooseTeam', 'configureRoom', 'configureBots', 'configureHandling', 'closeLobby', 'beginRoom') and c.room and data.get('round') != c.room['round']:
                         raise ValueError('Stale round')
                     if data['method']=='shareCraft' and len(msg.data)>2000000: raise ValueError('Craft too large')
                     result = await self.call(c, data['method'], data['args'])

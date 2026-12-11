@@ -446,7 +446,7 @@
     for(const bot of g.world.drones){
       driver(bot,this.options.aiDifficulty||'normal');
     }
-    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+(this.options.customMap||course.id)+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro)+(totalLaps===3?'':':laps-'+totalLaps)+(this.options.raceDamage?':damage':this.options.raceItems?':items':'')+(course.source?':route-v2':'');
+    const key=(course.id===49&&!bots.length?'hover-switchback-solo-v3:':'hover-race-'+(this.options.customMap||course.id)+(bots.length?'-grid-v2:':'-solo:'))+g.craftProfile.modelName+':'+Number(Hover.retro)+(totalLaps===3?'':':laps-'+totalLaps)+(this.options.raceDamage?':damage':this.options.raceItems?':items':'')+(course.source?':route-v2':'')+(this.options.retailHandling?':1995':'');
     const ghost=!mp&&!bots.length?HoverGhosts.session(g,key,this.options.customMapName||course.name):null;
     this.closeGhost=()=>ghost?.close();
     const splits=[];let reference=[];

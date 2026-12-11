@@ -56,9 +56,11 @@
     if(!window.HoverCrafts)return;
     await HoverCrafts.ready;if(generation!==previewGeneration)return;
     if(!preview.querySelector('.craft-stats-help'))preview.appendChild(HoverCrafts.createStatsHelp('craft-stats-help'));
-    const custom=HoverCrafts.entry(key),stats=custom?HoverCrafts.stats(custom):HoverCrafts.profileStats(Hover.Profiles[key]);
+    const custom=HoverCrafts.entry(key),retail=!!window.HoverPreferences?.values.retailHandling;
+    const profile=hoverDrivingProfile(Hover.Profiles[key],retail);
+    const stats=custom?HoverCrafts.stats(custom):HoverCrafts.profileStats(profile);
     const number=value=>new Intl.NumberFormat(de?'de-DE':'en-US',{maximumFractionDigits:1}).format(value);
-    preview.querySelector('.craft-stats-caption').textContent=(custom?t('Fahrpunkte: ','Handling points: '):t('Vergleichspunkte (umgerechnet): ','Equivalent handling points: '))+number(stats.reduce((sum,s)=>sum+s.value,0))+' / '+HoverCrafts.pointBudget();
+    preview.querySelector('.craft-stats-caption').textContent=(custom?t('Fahrpunkte: ','Handling points: '):t('Vergleichspunkte (umgerechnet): ','Equivalent handling points: '))+number(stats.reduce((sum,s)=>sum+s.value,0))+' / '+HoverCrafts.pointBudget()+(!custom&&retail?' · Windows 1995':'');
     preview.querySelector('dl').replaceChildren(...stats.flatMap(stat=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=stat.label;dd.textContent=number(stat.value)+' / 10';dd.dataset.parameter=stat.key;return [dt,dd];}));
     try{
       const craft=await loadCraft(key);if(generation!==previewGeneration){if(craft.group.userData.customPreview)HoverCrafts.disposePreview(craft.group);return;}
@@ -78,7 +80,7 @@
     renderer.domElement.setAttribute('role','img');renderer.domElement.setAttribute('aria-label',t('Vorschau des gewählten Hovercrafts','Selected hovercraft preview'));
     preview.prepend(renderer.domElement);scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(35,480/270,.1,10000);
     scene.add(new THREE.AmbientLight(0xaaaaaa));const light=new THREE.PointLight(0xffffff,.9);light.position.set(200,400,600);scene.add(light);
-    select.addEventListener('change',showCraft);showCraft();
+    select.addEventListener('change',showCraft);window.addEventListener('hover-driving-changed',showCraft);showCraft();
   };
   const button=document.createElement('button');button.id='modern-map';button.type='button';button.hidden=true;
   button.textContent=t('Karte · M','Map · M');button.setAttribute('aria-pressed','false');button.setAttribute('aria-controls','large-map');

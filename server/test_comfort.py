@@ -39,6 +39,28 @@ class ComfortTests(MultiplayerTests):
         self.assertNotIn(guest['token'], service.sessions)
         self.assertEqual(room['phase'], 'waiting')
 
+    async def test_host_handling_and_older_clients(self):
+        async def updated():
+            ws = await self.session.ws_connect(self.server.make_url('/ws?handling=1995'))
+            self.sockets.append(ws)
+            return ws
+
+        host, guest, old = await updated(), await updated(), await self.connect()
+        code = (await self.rpc(host, 'createGame', 44, 3, 2))['result']
+        await self.rpc(host, 'join', code, 0, 'Host')
+        await self.rpc(guest, 'join', code, 0, 'Guest')
+        self.assertIn('error', await self.rpc(guest, 'configureHandling', True))
+        await self.rpc(guest, 'setReady', True)
+        self.assertIn('result', await self.rpc(host, 'configureHandling', True))
+        room = self.server.app['service'].rooms[code]
+        self.assertTrue(room['retailHandling'])
+        self.assertFalse(room['players'][1].lobby_ready)
+        self.assertIn('error', await self.rpc(old, 'join', code, 0, 'Legacy'))
+        await self.rpc(host, 'configureHandling', False)
+        self.assertIn('result', await self.rpc(old, 'join', code, 0, 'Legacy'))
+        self.assertIn('error', await self.rpc(host, 'configureHandling', True))
+        self.assertFalse(room['retailHandling'])
+
     async def test_host_transfer_and_countdown_cancellation(self):
         service = self.server.app['service']
         service.countdown_seconds = 1
