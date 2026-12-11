@@ -14,6 +14,8 @@ Unter **Tastenbelegung & Controller** eine Aktion auswählen, dann die gewünsch
 
 Im Spiel schalten **V** die Großansicht, **C** die Außenansicht und **F** das Vollbild um. Diese Tastaturaktionen lassen sich ebenfalls neu belegen. Vorhandene Belegungen werden übernommen; bei Konflikten erhalten die neuen Aktionen freie Tasten. Browser-Tastenkombinationen mit Strg/Alt/Cmd bleiben frei.
 
+In den Retro-Einstellungen wählst du die klassische Ansicht oder das separate Browserfenster. Im selben Dialog sind die Desktop-Apps für Windows und Linux verfügbar. Beide öffnen Hover auf der NAS und unterstützen Online-Lobbys. [Einrichtung](README.md#online-mit-eigenen-desktopfenstern)
+
 ## Training und Werkstatt
 
 **☰ → Training → Training starten** öffnet eine eigene kleine Arena. Optional vorher Retro aktivieren. Fahre los, springe, tarne dich, platziere eine Wand, sammle ein Extra und schließlich die blauen Flaggen. Anzeigen erklären Vorrat, Dauer und Radar. Es gibt keine Gegner in der Übung.

@@ -16,15 +16,31 @@
   const label=document.createElement('label'),modeSelect=document.createElement('select');
   modeSelect.id='retro-window-mode';
   for(const [value,title] of [
-    ['classic',t('Klassische Ansicht','Classic view')],
+    ['classic',t('Klassisch · im Retro-Desktop gezeichnet','Classic · drawn on the Retro desktop')],
     ['drawn',t('Verschiebbares Fenster im Retro-Desktop','Movable window on the Retro desktop')],
-    ['browser',t('Separates Browserfenster','Separate browser window')]
+    ['browser',window.hoverNativeDesktop?t('Eigenes Desktopfenster','Native desktop window'):t('Separates Browserfenster mit Browserleiste','Separate window with browser bar')]
   ])modeSelect.add(new Option(title,value));
   modeSelect.value=HoverPreferences.retroWindowMode;
   modeSelect.onchange=()=>HoverPreferences.replace({...HoverPreferences.values,retroWindowMode:modeSelect.value});
   label.append(t('Spielfenster','Game window'),modeSelect);
   get('hover-settings').querySelector('.start-layout').append(label);
-  api.onMenuTheme(retro=>label.hidden=!retro||hoverMobile||popup);
+  const downloads=document.createElement('details');
+  const summary=document.createElement('summary');
+  summary.textContent=t('Desktop-App ohne Browserleiste herunterladen','Download desktop app without browser bar');
+  downloads.append(summary);
+  const release='https://github.com/dreimer1986/hover/releases/download/multiplayer-v0.18.4/HoverDesktop-';
+  for(const [name,file,instruction] of [
+    ['Windows (x64)','Windows-x64.zip',t('ZIP entpacken und HoverDesktop.exe öffnen.','Extract the ZIP and open HoverDesktop.exe.')],
+    ['Linux','Linux.zip',t('ZIP entpacken, im Ordner sh install-linux.sh ausführen und Hover Desktop im Anwendungsmenü öffnen.',
+      'Extract the ZIP, run sh install-linux.sh in that folder and open Hover Desktop from the applications menu.')]
+  ]){
+    const row=document.createElement('p'),link=document.createElement('a');
+    link.href=release+file;link.textContent=name;row.append(link,' · '+instruction);downloads.append(row);
+  }
+  const online=document.createElement('p');
+  online.textContent=t('Beide starten hover.dreimer.de mit Online-Multiplayer.','Both open hover.dreimer.de with online multiplayer.');
+  downloads.append(online);label.after(downloads);
+  api.onMenuTheme(retro=>{label.hidden=!retro||hoverMobile||popup;downloads.hidden=label.hidden||!!window.hoverNativeDesktop;});
   function openWindow(url,features){
     try{return window.open(url,'_blank','popup=yes,resizable=yes,scrollbars=yes,'+features);}catch(_){return null;}
   }

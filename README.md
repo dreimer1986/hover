@@ -28,12 +28,19 @@ Pause, Training, Bestzeiten, Controller-Menüs, Werkstatt-Testfahrt, Sicherung u
 
 Auf [hover.dreimer.de](https://hover.dreimer.de/) **Multiplayer** wählen, Namen eingeben, Lobby erstellen oder per Raumcode beitreten. Teams selbst wählen; der Gastgeber legt Arena, Grafik und Flaggenzahl fest. Nach jeder Runde bleibt die Lobby geöffnet. **Lobby beenden · Punkte** zeigt die Endabrechnung.
 
-Der Python-/WebSocket-Server läuft ohne Microsoft-Dienste im Docker-Container auf **8080/TCP**, öffentlich hinter einem HTTPS-Reverse-Proxy. [Installation und Aktualisierung auf Synology](SERVER.md) · [Container v0.18.3 herunterladen](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.18.3).
+Der Python-/WebSocket-Server läuft ohne Microsoft-Dienste im Docker-Container auf **8080/TCP**, öffentlich hinter einem HTTPS-Reverse-Proxy. [Installation und Aktualisierung auf Synology](SERVER.md) · [Container v0.18.4 herunterladen](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.18.4).
 
+
+## Online mit eigenen Desktopfenstern
+
+Unter **Retro → Einstellungen → Spielfenster** kannst du die klassische gezeichnete Ansicht oder ein separates Browserfenster wählen. Direkt darunter stehen die Downloads für echte Desktopfenster ohne Browserleiste.
+
+- [Windows x64](https://github.com/dreimer1986/hover/releases/download/multiplayer-v0.18.4/HoverDesktop-Windows-x64.zip) — ZIP vollständig entpacken und **HoverDesktop.exe** öffnen. Für eine Desktopverknüpfung im Explorer die EXE rechts anklicken und **Senden an → Desktop (Verknüpfung erstellen)** wählen.
+- [Linux](https://github.com/dreimer1986/hover/releases/download/multiplayer-v0.18.4/HoverDesktop-Linux.zip) — ZIP entpacken und im entpackten Ordner `sh install-linux.sh` ausführen. Anschließend **Hover Desktop** im Anwendungsmenü starten. Der Installer verwendet Python 3 mit PySide6 und Qt WebEngine. Fehlt PySide6, benötigt er Python 3.10+ mit `venv` und einen Internetzugang.
+
+Beide Starter öffnen **https://hover.dreimer.de/play/modified/**. Unter **Multiplayer** eine Online-Lobby erstellen oder mit dem Raumcode beitreten. Die Desktop-App speichert Einstellungen und eigene Schiffe in ihrem eigenen Profil.
 
 ## Lokal starten
-
-**Echte Desktopfenster:** Mit Python 3 und PySide6 (einschließlich Qt WebEngine) startet `python3 scripts/hover_desktop.py` die Online-Fassung als Desktop-Anwendung. Das Retro-Menü, die Partie und ihre Dialoge verwenden eigene Betriebssystemfenster mit Titelleiste. Unter Linux richtet `python3 scripts/hover_desktop.py --install-menu` den Eintrag **Hover Desktop** im Anwendungsmenü ein. Die Anwendung speichert Einstellungen und Bibliothek in einem eigenen Profil.
 
 Python 3.10 oder neuer; für die statische Website keine zusätzlichen Build-Abhängigkeiten:
 

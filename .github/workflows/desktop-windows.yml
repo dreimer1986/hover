@@ -1,5 +1,11 @@
 name: Package Hover Desktop for Windows
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing release for the Windows desktop ZIP
+        default: multiplayer-v0.18.4
+        required: true
 permissions:
   contents: write
 jobs:
@@ -37,6 +43,7 @@ jobs:
       - name: Publish download
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           Compress-Archive dist/HoverDesktop HoverDesktop-Windows-x64.zip
-          gh release upload multiplayer-v0.18.4 HoverDesktop-Windows-x64.zip --clobber
+          gh release upload $env:RELEASE_TAG HoverDesktop-Windows-x64.zip --clobber

@@ -28,12 +28,19 @@ Pause, training, personal records, controller menus, workshop test drives, backu
 
 Open [hover.dreimer.de](https://hover.dreimer.de/), choose **Multiplayer**, enter a name and create a lobby or join using a room code. Choose your team; the host selects the arena, graphics and flag count. The lobby stays open after each round. **End lobby · Scores** displays the final totals.
 
-The Python/WebSocket server runs without Microsoft services in a Docker container on **8080/TCP**, exposed through an HTTPS reverse proxy. [Synology installation and updates](SERVER.en.md) · [Download container v0.18.3](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.18.3).
+The Python/WebSocket server runs without Microsoft services in a Docker container on **8080/TCP**, exposed through an HTTPS reverse proxy. [Synology installation and updates](SERVER.en.md) · [Download container v0.18.4](https://github.com/dreimer1986/hover/releases/tag/multiplayer-v0.18.4).
 
+
+## Play online in native desktop windows
+
+In **Retro → Settings → Game window**, choose the classic drawn view or a separate browser window. The desktop apps are available directly below for players who want native windows without a browser bar.
+
+- [Windows x64](https://github.com/dreimer1986/hover/releases/download/multiplayer-v0.18.4/HoverDesktop-Windows-x64.zip) — extract the entire ZIP and open **HoverDesktop.exe**. To add a desktop shortcut, right-click the executable in Explorer and choose **Send to → Desktop (create shortcut)**.
+- [Linux](https://github.com/dreimer1986/hover/releases/download/multiplayer-v0.18.4/HoverDesktop-Linux.zip) — extract the ZIP, run `sh install-linux.sh` in the extracted folder, then open **Hover Desktop** from the applications menu. The installer uses Python 3 with PySide6 and Qt WebEngine. If PySide6 is missing, it needs Python 3.10+ with `venv` and an internet connection.
+
+Both launchers open **https://hover.dreimer.de/play/modified/**. Choose **Multiplayer** to create an online lobby or join with its room code. The desktop app saves settings and custom ships in its own profile.
 
 ## Run locally
-
-**Native desktop windows:** With Python 3 and PySide6 (including Qt WebEngine), run `python3 scripts/hover_desktop.py` to open the online edition as a desktop application. The Retro menu, game and dialogs use separate operating system windows with title bars. On Linux, run `python3 scripts/hover_desktop.py --install-menu` to add **Hover Desktop** to the applications menu. The application stores preferences and library data in a separate profile.
 
 Python 3.10 or newer; the static website has no additional build dependencies:
 

@@ -14,6 +14,8 @@ In **Bindings & controller**, select an action and press its new key/button. Dup
 
 During play, **V** toggles wide view, **C** chase view and **F** fullscreen. These keyboard actions are also rebindable. Existing assignments are preserved; new actions receive unused keys on conflicts. Browser shortcuts with Ctrl/Alt/Cmd remain available.
 
+Retro settings offer the classic drawn view and separate browser windows. The same dialog includes the Windows and Linux desktop downloads. Both open the NAS edition and support online lobbies. [Setup](README.en.md#play-online-in-native-desktop-windows)
+
 ## Training and workshop
 
 **☰ → Training → Start training** opens a separate small arena; select Retro first if desired. Drive, jump, cloak, place a wall, collect a pickup and finally collect the blue flags. Prompts explain inventory, duration gauges and radar. There are no opponents.

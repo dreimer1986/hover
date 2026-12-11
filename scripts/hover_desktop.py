@@ -70,14 +70,15 @@ class Desktop:
         defaults.setInjectionPoint(QWebEngineScript.InjectionPoint.DocumentCreation)
         defaults.setWorldId(QWebEngineScript.ScriptWorldId.MainWorld)
         defaults.setSourceCode("""
-            if(location.origin===new URL(GAME_URL).origin && location.pathname.startsWith(GAME_PATH) &&
-               !localStorage.getItem('hover-desktop-initialized')){
+            (()=>{if(location.origin===new URL(GAME_URL).origin && location.pathname.startsWith(GAME_PATH)){
+              window.hoverNativeDesktop=true;
+              if(localStorage.getItem('hover-desktop-initialized')) return;
               const prefs=JSON.parse(localStorage.getItem('hover-preferences')||'{}');
               prefs.retroWindowMode='browser';
               localStorage.setItem('hover-preferences',JSON.stringify(prefs));
               localStorage.setItem('hover-menu-theme','retro');
               localStorage.setItem('hover-desktop-initialized','1');
-            }
+            }})();
         """.replace('GAME_URL', json.dumps(self.game.toString()))
            .replace('GAME_PATH', json.dumps(self.game.path())))
         self.profile.scripts().clear()
