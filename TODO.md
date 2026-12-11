@@ -4,6 +4,10 @@
 
 Vorgeschlagene Reihenfolge / Suggested order: Einstellungen und Pause → vollständige Controller-Bedienung → Werkstatt-Testfahrt → Multiplayer-Komfort → Bestzeiten → Karteneditor. Rennstrecken zunächst technisch erproben, dann Zeitfahren, danach Multiplayer-Rennen; Renn-KI zuletzt und separat. / Settings and pause → full controller navigation → workshop test drive → multiplayer usability → personal records → map editor. Validate track feasibility first, then time trials, multiplayer races, and finally racing AI as a separate project.
 
+## Laufende Pflege / Ongoing maintenance
+
+- [ ] Bei jeder umgesetzten Erweiterung die ausklappbare Liste der Änderungen gegenüber dem Originalspiel und die Funktionsübersicht auf Deutsch und Englisch aktualisieren. Vor jeder Veröffentlichung beide mit dem Spielstand abgleichen. / Whenever an enhancement ships, update the expandable list of changes from the original game and the feature overview in both German and English. Check both against the game before each release.
+
 ## Nach dem Spieltest / After playtesting
 
 - [ ] In der erweiterten Fassung am Startbildschirm mit gedrückter Strg-Taste und der Buchstabenfolge IBMAB eine versteckte Credits-Karte öffnen. Sie zeigt ausschließlich Daniels Foto. / In the enhanced edition, hold Ctrl and type IBMAB on the start screen to open a hidden credits map featuring only Daniel’s photo.
